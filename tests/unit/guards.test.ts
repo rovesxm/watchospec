@@ -4,7 +4,7 @@ import type { Profile } from "@/types/database";
 
 const baseProfile: Profile = {
   id: "user-1",
-  email: "Somkhandai09@gmail.com",
+  email: "somkhandai09@gmail.com",
   full_name: "Owner",
   avatar_url: null,
   role: "owner",
@@ -17,7 +17,7 @@ describe("evaluateOwnerAccess", () => {
   it("rejects when Supabase is not configured", () => {
     const res = evaluateOwnerAccess({
       supabaseConfigured: false,
-      user: { id: "user-1", email: "Somkhandai09@gmail.com" },
+      user: { id: "user-1", email: "somkhandai09@gmail.com" },
       profile: baseProfile,
       ownerEmail: "somkhandai09@gmail.com",
     });
@@ -50,7 +50,7 @@ describe("evaluateOwnerAccess", () => {
   it("rejects owner email if database profile role is still 'user'", () => {
     const res = evaluateOwnerAccess({
       supabaseConfigured: true,
-      user: { id: "user-1", email: "Somkhandai09@gmail.com" },
+      user: { id: "user-1", email: "somkhandai09@gmail.com" },
       profile: { ...baseProfile, role: "user" },
       ownerEmail: "somkhandai09@gmail.com",
     });
@@ -61,7 +61,7 @@ describe("evaluateOwnerAccess", () => {
   it("rejects suspended owner account", () => {
     const res = evaluateOwnerAccess({
       supabaseConfigured: true,
-      user: { id: "user-1", email: "Somkhandai09@gmail.com" },
+      user: { id: "user-1", email: "somkhandai09@gmail.com" },
       profile: { ...baseProfile, is_suspended: true },
       ownerEmail: "somkhandai09@gmail.com",
     });
@@ -69,13 +69,16 @@ describe("evaluateOwnerAccess", () => {
     if (!res.ok) expect(res.status).toBe(403);
   });
 
-  it("allows verified owner email with active 'owner' profile role (case-insensitive)", () => {
+  it("normalizes and allows verified owner email regardless of case/whitespace", () => {
     const res = evaluateOwnerAccess({
       supabaseConfigured: true,
-      user: { id: "user-1", email: "somkhandai09@gmail.com" },
+      user: { id: "user-1", email: "  Somkhandai09@GMAIL.com " },
       profile: baseProfile,
-      ownerEmail: "Somkhandai09@gmail.com",
+      ownerEmail: "  Somkhandai09@gmail.com  ",
     });
     expect(res.ok).toBe(true);
+    if (res.ok) {
+      expect(res.context.email).toBe("somkhandai09@gmail.com");
+    }
   });
 });

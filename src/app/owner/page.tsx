@@ -10,23 +10,26 @@ export default async function OwnerOverviewPage() {
   let totalUsers = 0;
   let totalWatches = 0;
   let totalBrands = 0;
+  let totalComparisons = 0;
 
   if (supabase) {
-    const [usersRes, watchesRes, brandsRes] = await Promise.all([
+    const [usersRes, watchesRes, brandsRes, cmpRes] = await Promise.all([
       supabase.from("profiles").select("id", { count: "exact", head: true }),
       supabase.from("watches").select("id", { count: "exact", head: true }),
       supabase.from("brands").select("id", { count: "exact", head: true }),
+      supabase.from("saved_comparisons").select("id", { count: "exact", head: true }),
     ]);
     totalUsers = usersRes.count ?? 0;
     totalWatches = watchesRes.count ?? 0;
     totalBrands = brandsRes.count ?? 0;
+    totalComparisons = cmpRes.count ?? 0;
   }
 
   const businessMetrics = [
     { label: "Total Users", value: totalUsers, phase: "Live (Phase 1)" },
     { label: "Total Watches", value: totalWatches, phase: "Live (Phase 2)" },
     { label: "Total Brands", value: totalBrands, phase: "Live (Phase 2)" },
-    { label: "Saved Comparisons", value: 0, phase: "Activates Phase 3" },
+    { label: "Saved Comparisons", value: totalComparisons, phase: "Live (Phase 3)" },
     { label: "Affiliate Clicks", value: 0, phase: "Activates Phase 4" },
     { label: "Daily Votes", value: 0, phase: "Activates Phase 5" },
     { label: "Marketplace Listings", value: 0, phase: "Activates Phase 7" },

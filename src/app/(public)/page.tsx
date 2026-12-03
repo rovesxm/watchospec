@@ -9,13 +9,21 @@ import {
   getPublishedWatches,
   getUserFavoriteWatchIds,
 } from "@/lib/data/catalogue";
+import { getTrendingComparisons } from "@/lib/data/comparisons";
 import { getSiteSettings } from "@/lib/data/site-settings";
 
 export default async function HomePage() {
-  const [{ settings }, { watches }, { brands }, authUser] = await Promise.all([
+  const [
+    { settings },
+    { watches },
+    { brands },
+    { comparisons: trendingComparisons },
+    authUser,
+  ] = await Promise.all([
     getSiteSettings(),
     getPublishedWatches(),
     getPublishedBrands(),
+    getTrendingComparisons(),
     getCurrentUserContext(),
   ]);
 
@@ -30,6 +38,7 @@ export default async function HomePage() {
       <HomepageSections
         watches={watches}
         brands={brands}
+        trendingComparisons={trendingComparisons}
         favoriteWatchIds={favoriteWatchIds}
         isSignedIn={Boolean(authUser)}
       />

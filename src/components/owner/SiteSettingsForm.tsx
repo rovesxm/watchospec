@@ -34,6 +34,9 @@ export function SiteSettingsForm({ initial }: { initial: SiteSettings }) {
   const [accentHex, setAccentHex] = React.useState(
     initial.festival_accent_color ?? "#A8864A"
   );
+  const [proModePrice, setProModePrice] = React.useState(
+    String(initial.pro_mode_price_inr ?? 49)
+  );
   const [saving, setSaving] = React.useState(false);
 
   const contrastCheck = evaluateAccentContrast(accentHex);
@@ -53,6 +56,7 @@ export function SiteSettingsForm({ initial }: { initial: SiteSettings }) {
           festival_banner_headline: festivalHeadline,
           festival_banner_link: festivalLink,
           festival_accent_color: accentHex,
+          pro_mode_price_inr: proModePrice,
         }),
       });
       const data = await res.json();
@@ -159,6 +163,23 @@ export function SiteSettingsForm({ initial }: { initial: SiteSettings }) {
         ) : (
           <Alert variant="danger">{contrastCheck.reason}</Alert>
         )}
+      </Card>
+
+      <Card variant="surface" className="p-6 space-y-4">
+        <h2 className="font-editorial text-xl text-[var(--text-primary)]">
+          Pro Mode Pricing
+        </h2>
+        <p className="text-xs text-[var(--text-secondary)]">
+          One-time unlock fee for Pro Mode in INR (default ₹49).
+        </p>
+        <Input
+          label="Pro Mode Price (₹ INR, one-time)"
+          type="number"
+          min={0}
+          value={proModePrice}
+          onChange={(e) => setProModePrice(e.target.value)}
+          required
+        />
       </Card>
 
       <Button type="submit" variant="primary" loading={saving}>

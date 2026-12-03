@@ -19,6 +19,7 @@ import type {
   SiteSettings,
   WatchWithRelations,
 } from "@/types/database";
+import type { TrendingComparisonView } from "@/lib/data/comparisons";
 
 export function FestivalBannerSection({ settings }: { settings: SiteSettings }) {
   if (!settings.festival_banner_enabled || !settings.festival_banner_headline) {
@@ -57,11 +58,13 @@ export function FestivalBannerSection({ settings }: { settings: SiteSettings }) 
 export function HomepageSections({
   watches,
   brands,
+  trendingComparisons,
   favoriteWatchIds,
   isSignedIn,
 }: {
   watches: WatchWithRelations[];
   brands: Brand[];
+  trendingComparisons: TrendingComparisonView[];
   favoriteWatchIds: string[];
   isSignedIn: boolean;
 }) {
@@ -195,44 +198,38 @@ export function HomepageSections({
               </div>
 
               <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {[
-                  {
-                    left: "Seiko 5 Sports Automatic",
-                    right: "Tissot PRX Powermatic 80",
-                    slugs: "seiko-5-sports-srpd,tissot-prx-powermatic-80",
-                  },
-                  {
-                    left: "Casio Duro MDV-106",
-                    right: "Citizen Promaster Eco-Drive",
-                    slugs: "casio-duro-mdv-106,citizen-promaster-eco-drive",
-                  },
-                ].map((pair) => (
-                  <Link
-                    key={pair.slugs}
-                    href={`/compare?watches=${pair.slugs}`}
-                    className="group flex items-center justify-between gap-3 rounded-[5px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/45 p-3.5 transition-colors hover:border-[var(--accent-color)]"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-semibold text-[var(--text-primary)]">
-                        {pair.left}
-                      </p>
-                      <p className="text-[11px] text-[var(--text-secondary)]">
-                        Preview specs
-                      </p>
-                    </div>
-                    <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--text-primary)] text-[10px] font-bold text-[var(--bg-primary)]">
-                      VS
-                    </span>
-                    <div className="min-w-0 flex-1 text-right">
-                      <p className="truncate text-xs font-semibold text-[var(--text-primary)]">
-                        {pair.right}
-                      </p>
-                      <p className="text-[11px] text-[var(--text-secondary)]">
-                        Preview specs
-                      </p>
-                    </div>
-                  </Link>
-                ))}
+                {trendingComparisons.slice(0, 2).map((cmp) => {
+                  const left = cmp.watches[0];
+                  const right = cmp.watches[1];
+                  if (!left || !right) return null;
+                  return (
+                    <Link
+                      key={cmp.id}
+                      href={`/compare?watches=${cmp.shareSlug}`}
+                      className="group flex items-center justify-between gap-3 rounded-[5px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/45 p-3.5 transition-colors hover:border-[var(--accent-color)]"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-xs font-semibold text-[var(--text-primary)]">
+                          {left.brand.name} {left.name}
+                        </p>
+                        <p className="text-[11px] text-[var(--text-secondary)]">
+                          {left.case_diameter_mm ? `${left.case_diameter_mm} mm` : "View specs"}
+                        </p>
+                      </div>
+                      <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--text-primary)] text-[10px] font-bold text-[var(--bg-primary)]">
+                        VS
+                      </span>
+                      <div className="min-w-0 flex-1 text-right">
+                        <p className="truncate text-xs font-semibold text-[var(--text-primary)]">
+                          {right.brand.name} {right.name}
+                        </p>
+                        <p className="text-[11px] text-[var(--text-secondary)]">
+                          {right.case_diameter_mm ? `${right.case_diameter_mm} mm` : "View specs"}
+                        </p>
+                      </div>
+                    </Link>
+                  );
+                })}
               </div>
             </Card>
           </div>

@@ -52,11 +52,11 @@ describe("WatchoSpec UI Component Library", () => {
 
   it("renders OwnerShell sidebar navigation and owner email", () => {
     render(
-      <OwnerShell ownerEmail="Somkhandai09@gmail.com">
+      <OwnerShell ownerEmail="somkhandai09@gmail.com">
         <div>Owner Content</div>
       </OwnerShell>
     );
-    expect(screen.getByText("Somkhandai09@gmail.com")).toBeInTheDocument();
+    expect(screen.getByText("somkhandai09@gmail.com")).toBeInTheDocument();
     expect(screen.getByText("Site Settings")).toBeInTheDocument();
     expect(screen.getByText("Owner Content")).toBeInTheDocument();
   });

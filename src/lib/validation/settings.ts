@@ -10,7 +10,11 @@ const optionalUrl = z
   );
 
 export const siteSettingsSchema = z.object({
-  contact_gmail: z.string().trim().email("Enter a valid contact Gmail address."),
+  contact_gmail: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .email("Enter a valid contact Gmail address."),
   footer_tagline: z
     .string()
     .trim()
@@ -31,6 +35,13 @@ export const siteSettingsSchema = z.object({
       const check = evaluateAccentContrast(hex);
       return check.valid && check.passesUiAA;
     }, "Accent color must be a valid 6-digit hex passing WCAG AA UI contrast (>= 3.0:1) on both light and dark surfaces."),
+  pro_mode_price_inr: z
+    .union([z.number(), z.string()])
+    .transform((v) => Math.round(Number(v)))
+    .refine(
+      (n) => Number.isFinite(n) && n >= 0 && n <= 100000,
+      "Pro Mode price must be a non-negative INR integer."
+    ),
 });
 
 export type SiteSettingsInput = z.infer<typeof siteSettingsSchema>;

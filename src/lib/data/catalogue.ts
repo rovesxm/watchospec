@@ -484,7 +484,8 @@ export async function getPublishedWatches(
       brand:brands(*),
       images:watch_images(*),
       sources:watch_sources(*),
-      specifications:watch_specifications(*)
+      specifications:watch_specifications(*),
+      specoscore:specoscores(*)
     `
     )
     .eq("status", "published");
@@ -501,6 +502,9 @@ export async function getPublishedWatches(
     images: (w.images ?? []).sort((a, b) => a.sort_order - b.sort_order),
     sources: w.sources ?? [],
     specifications: w.specifications ?? [],
+    specoscore: Array.isArray(w.specoscore)
+      ? (w.specoscore[0] ?? null)
+      : (w.specoscore ?? null),
   }));
 
   return {
@@ -539,7 +543,8 @@ export async function getWatchBySlug(slug: string): Promise<{
       brand:brands(*),
       images:watch_images(*),
       sources:watch_sources(*),
-      specifications:watch_specifications(*)
+      specifications:watch_specifications(*),
+      specoscore:specoscores(*)
     `
     )
     .eq("slug", slug)
@@ -556,6 +561,9 @@ export async function getWatchBySlug(slug: string): Promise<{
   );
   watch.sources = (watch.sources ?? []) as WatchSource[];
   watch.specifications = (watch.specifications ?? []) as WatchSpecification[];
+  watch.specoscore = Array.isArray(watch.specoscore)
+    ? (watch.specoscore[0] ?? null)
+    : (watch.specoscore ?? null);
 
   const { watches: all } = await getPublishedWatches({
     category: watch.category,

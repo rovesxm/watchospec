@@ -33,7 +33,10 @@ export function evaluateOwnerAccess(params: {
     return { ok: false, status: 401, reason: "Authentication required." };
   }
 
-  if (params.user.email.trim().toLowerCase() !== params.ownerEmail.toLowerCase()) {
+  if (
+    params.user.email.trim().toLowerCase() !==
+    params.ownerEmail.trim().toLowerCase()
+  ) {
     return { ok: false, status: 403, reason: "Owner email mismatch." };
   }
 
@@ -49,7 +52,7 @@ export function evaluateOwnerAccess(params: {
     ok: true,
     context: {
       userId: params.user.id,
-      email: params.user.email,
+      email: params.user.email.trim().toLowerCase(),
       profile: params.profile,
     },
   };
@@ -76,7 +79,7 @@ export async function getCurrentUserContext(): Promise<AuthContext | null> {
 
   return {
     userId: user.id,
-    email: user.email,
+    email: user.email.trim().toLowerCase(),
     profile,
   };
 }

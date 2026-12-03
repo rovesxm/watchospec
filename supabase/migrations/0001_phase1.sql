@@ -63,16 +63,17 @@ SECURITY DEFINER
 SET search_path = public
 AS $$
 DECLARE
+  normalized_email text := lower(trim(COALESCE(NEW.email, '')));
   assigned_role text := 'user';
 BEGIN
-  IF lower(COALESCE(NEW.email, '')) = lower('Somkhandai09@gmail.com') THEN
+  IF normalized_email = 'somkhandai09@gmail.com' THEN
     assigned_role := 'owner';
   END IF;
 
   INSERT INTO public.profiles (id, email, full_name, avatar_url, role)
   VALUES (
     NEW.id,
-    NEW.email,
+    normalized_email,
     COALESCE(NEW.raw_user_meta_data ->> 'full_name', NEW.raw_user_meta_data ->> 'name'),
     NEW.raw_user_meta_data ->> 'avatar_url',
     assigned_role
@@ -125,7 +126,7 @@ CREATE POLICY "profiles_owner_manage"
 -- ============================================================================
 CREATE TABLE IF NOT EXISTS public.site_settings (
   id integer PRIMARY KEY DEFAULT 1 CHECK (id = 1),
-  contact_gmail text NOT NULL DEFAULT 'Somkhandai09@gmail.com',
+  contact_gmail text NOT NULL DEFAULT 'somkhandai09@gmail.com',
   footer_tagline text NOT NULL DEFAULT 'Know Your Watch. Compare Smarter. Buy Better.',
   social_links jsonb NOT NULL DEFAULT '{"instagram":"","youtube":"","x":""}'::jsonb,
   festival_banner_enabled boolean NOT NULL DEFAULT false,

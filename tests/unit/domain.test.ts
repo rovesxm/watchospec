@@ -59,27 +59,46 @@ describe("Indian formatting helpers", () => {
 describe("siteSettingsSchema validation", () => {
   it("rejects low-contrast festival accent color", () => {
     const parsed = siteSettingsSchema.safeParse({
-      contact_gmail: "Somkhandai09@gmail.com",
+      contact_gmail: "somkhandai09@gmail.com",
       footer_tagline: "Know Your Watch. Compare Smarter. Buy Better.",
       social_links: { instagram: "", youtube: "", x: "" },
       festival_banner_enabled: true,
       festival_banner_headline: "Festive Guide",
       festival_banner_link: "",
       festival_accent_color: "#F5F2EB",
+      pro_mode_price_inr: 49,
     });
     expect(parsed.success).toBe(false);
   });
 
-  it("accepts valid aged brass / midnight green accent color", () => {
+  it("accepts valid aged brass / midnight green accent color, normalizes Gmail, and accepts Pro Mode ₹49 price", () => {
     const parsed = siteSettingsSchema.safeParse({
-      contact_gmail: "Somkhandai09@gmail.com",
+      contact_gmail: "  Somkhandai09@GMAIL.com ",
       footer_tagline: "Know Your Watch. Compare Smarter. Buy Better.",
       social_links: { instagram: "", youtube: "", x: "" },
       festival_banner_enabled: false,
       festival_banner_headline: "",
       festival_banner_link: "",
       festival_accent_color: "#A8864A",
+      pro_mode_price_inr: 49,
     });
     expect(parsed.success).toBe(true);
+    if (parsed.success) {
+      expect(parsed.data.contact_gmail).toBe("somkhandai09@gmail.com");
+    }
+  });
+
+  it("rejects negative Pro Mode price", () => {
+    const parsed = siteSettingsSchema.safeParse({
+      contact_gmail: "somkhandai09@gmail.com",
+      footer_tagline: "Know Your Watch. Compare Smarter. Buy Better.",
+      social_links: { instagram: "", youtube: "", x: "" },
+      festival_banner_enabled: false,
+      festival_banner_headline: "",
+      festival_banner_link: "",
+      festival_accent_color: "#A8864A",
+      pro_mode_price_inr: -10,
+    });
+    expect(parsed.success).toBe(false);
   });
 });

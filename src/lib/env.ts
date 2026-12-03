@@ -31,7 +31,7 @@ export function isAnalyticsConfigured(): boolean {
 }
 
 export function getOwnerEmail(): string {
-  return (process.env.OWNER_EMAIL || "Somkhandai09@gmail.com")
+  return (process.env.OWNER_EMAIL || "somkhandai09@gmail.com")
     .trim()
     .toLowerCase();
 }

@@ -143,6 +143,7 @@ Singleton configuration row (`id integer PRIMARY KEY DEFAULT 1 CHECK (id = 1)`) 
 - `festival_accent_color text` *(validated against WCAG AA contrast before saving)*
 - `specoscore_weights jsonb NOT NULL` *(default weights summing to 100 across the 9 SpecoScore categories)*
 - `pro_guide_settings jsonb NOT NULL` *(configurable wrist-to-case/lug-to-lug formula constants)*
+- `pro_mode_price_inr integer NOT NULL DEFAULT 49 CHECK (pro_mode_price_inr >= 0)` *(one-time Pro Mode price in INR, editable in `/owner/settings`)*
 - `updated_at timestamptz NOT NULL DEFAULT now()`
 
 ---
@@ -266,7 +267,7 @@ User bookmarked watches.
 - **Phase 4:** `affiliate_products` (unique per watch+retailer or product key, `affiliate_url`, `price_inr`, `original_price_inr`, `price_as_of`, `availability`, `is_deal`, `is_featured`), `affiliate_clicks` (`product_id`, `clicked_at`, `referrer`).
 - **Phase 5:** `reviews`, `awards`, `award_categories`, `voting_competitions`, `votes` (`UNIQUE (competition_id, user_id, vote_date_ist)`), `hero_slides`.
 - **Phase 7:** `marketplace_listings`, `listing_images`, `listing_reports`, `listing_inquiries`.
-- **Phase 8:** `boost_packages`, `boost_orders`, `payment_transactions` (`UNIQUE (gateway_payment_id)`).
+- **Phase 8:** `boost_packages`, `boost_orders`, `pro_mode_purchases` (or `payment_transactions` with `purpose = 'boost' | 'pro_mode'`, `UNIQUE (gateway_payment_id)`).
 
 ---
 
@@ -343,6 +344,7 @@ To ensure transparent, non-dogmatic fit guidance (B7):
   - Everyday / Field / GMT: `[-1 mm, +2 mm]`
   - Diver / Chronograph / Tool: `[+0 mm, +4 mm]`
 - Output clearly notes that dial bezel-to-case ratio, lug curvature, and personal preference affect fit, and queries real `published` watches matching budget, style, and computed ranges.
+- **Pro Mode Pricing (Owner-Configurable):** Pro Mode is priced at **₹49 (one-time)** by default, stored in `site_settings.pro_mode_price_inr`, and editable directly from the `/owner` panel (with Razorpay server-side verification integrated in Phase 8 alongside boosts).
 
 ---
 

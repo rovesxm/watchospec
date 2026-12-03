@@ -48,12 +48,13 @@ export interface SiteSettings {
   festival_accent_color: string | null;
   specoscore_weights: SpecoScoreWeights;
   pro_guide_settings: ProGuideSettings;
+  pro_mode_price_inr: number;
   updated_at: string;
 }
 
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   id: 1,
-  contact_gmail: "Somkhandai09@gmail.com",
+  contact_gmail: "somkhandai09@gmail.com",
   footer_tagline: "Know Your Watch. Compare Smarter. Buy Better.",
   social_links: {
     instagram: "",
@@ -82,6 +83,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
     lug_to_lug_min_ratio: 0.72,
     diameter_base_ratio: 0.235,
   },
+  pro_mode_price_inr: 49,
   updated_at: "2026-12-04T00:00:00.000Z",
 };
 
@@ -238,9 +240,43 @@ export interface Favorite {
   created_at: string;
 }
 
+export interface SpecoScoreRecord {
+  id: string;
+  watch_id: string;
+  movement_quality: number | null;
+  crystal: number | null;
+  case_and_material: number | null;
+  water_resistance: number | null;
+  lume: number | null;
+  build_quality: number | null;
+  complications: number | null;
+  brand_heritage: number | null;
+  value_for_money: number | null;
+  computed_score: number | null;
+  is_incomplete: boolean;
+  owner_override_score: number | null;
+  explanation: string | null;
+  methodology_version: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SavedComparison {
+  id: string;
+  user_id: string | null;
+  title: string | null;
+  share_slug: string;
+  watch_ids: string[];
+  is_trending: boolean;
+  is_sample: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface WatchWithRelations extends Watch {
   brand: Brand;
   images: WatchImage[];
   sources: WatchSource[];
   specifications: WatchSpecification[];
+  specoscore?: SpecoScoreRecord | null;
 }

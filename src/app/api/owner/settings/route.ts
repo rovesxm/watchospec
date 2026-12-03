@@ -36,6 +36,7 @@ export async function PATCH(request: NextRequest) {
       festival_banner_headline: parsed.data.festival_banner_headline,
       festival_banner_link: parsed.data.festival_banner_link,
       festival_accent_color: parsed.data.festival_accent_color,
+      pro_mode_price_inr: parsed.data.pro_mode_price_inr,
     })
     .eq("id", 1);
 

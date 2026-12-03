@@ -18,6 +18,12 @@ import {
   formatINR,
   formatSpecValue,
 } from "@/lib/domain/format";
+import {
+  SPECOSCORE_CATEGORIES,
+  computeSpecoScore,
+  extractSpecoScoreInputs,
+} from "@/lib/domain/specoscore";
+import { getSiteSettings } from "@/lib/data/site-settings";
 
 export async function generateMetadata({
   params,
@@ -40,9 +46,10 @@ export default async function WatchDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const [{ watch, related }, authUser] = await Promise.all([
+  const [{ watch, related }, authUser, { settings }] = await Promise.all([
     getWatchBySlug(slug),
     getCurrentUserContext(),
+    getSiteSettings(),
   ]);
 
   if (!watch) notFound();
@@ -51,6 +58,13 @@ export default async function WatchDetailPage({
   const isFavorited = favoriteIds.includes(watch.id);
   const primaryImage =
     watch.images.find((img) => img.is_primary) ?? watch.images[0] ?? null;
+
+  const specoInputs = extractSpecoScoreInputs(watch.specoscore);
+  const specoComputed = computeSpecoScore(
+    specoInputs,
+    settings.specoscore_weights,
+    watch.specoscore?.owner_override_score
+  );
 
   const specGroups: Array<{
     title: string;
@@ -325,6 +339,67 @@ export default async function WatchDetailPage({
             ))}
           </div>
 
+          {/* SpecoScore Card (B5) */}
+          <Card variant="surface" className="p-5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <h2 className="font-editorial text-lg text-[var(--text-primary)]">
+                  SpecoScore
+                </h2>
+                {specoComputed.isIncomplete ? (
+                  <Badge variant="warning">
+                    Incomplete data ({specoComputed.scoredCount}/9)
+                  </Badge>
+                ) : (
+                  <Badge variant="deep" className="tabular-nums">
+                    {specoComputed.effectiveScore} / 100
+                  </Badge>
+                )}
+              </div>
+              <Link
+                href="/specoscore"
+                className="text-xs font-medium text-[var(--accent-text)] underline underline-offset-4"
+              >
+                Methodology →
+              </Link>
+            </div>
+
+            {watch.specoscore?.explanation ? (
+              <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                {watch.specoscore.explanation}
+              </p>
+            ) : (
+              <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                WatchoSpec&apos;s own weighted evaluation across 9 pillars—not
+                a scientific measurement. Missing category scores keep the total
+                marked incomplete rather than inventing a rating.
+              </p>
+            )}
+
+            {specoComputed.scoredCount > 0 && (
+              <div className="grid grid-cols-1 gap-2 pt-1 sm:grid-cols-3">
+                {SPECOSCORE_CATEGORIES.map((cat) => {
+                  const val = specoInputs[cat.key];
+                  return (
+                    <div
+                      key={cat.key}
+                      className="rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/50 px-3 py-2 text-xs"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="truncate text-[var(--text-secondary)]">
+                          {cat.label}
+                        </span>
+                        <span className="font-semibold text-[var(--text-primary)] tabular-nums">
+                          {val !== null && val !== undefined ? val : "N/A"}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </Card>
+
           {/* Where to buy (Phase 4) + Official URL */}
           <Card variant="surface" className="p-5 space-y-3">
             <div className="flex items-center justify-between">
@@ -443,12 +518,20 @@ export default async function WatchDetailPage({
         )}
       </section>
 
-      {/* Related Watches */}
+      {/* Related Watches & Quick Comparisons */}
       {related.length > 0 && (
-        <section className="space-y-5 border-t border-[var(--border-hairline)] pt-10">
-          <h2 className="font-editorial text-2xl text-[var(--text-primary)]">
-            Related Watches
-          </h2>
+        <section className="space-y-6 border-t border-[var(--border-hairline)] pt-10">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="font-editorial text-2xl text-[var(--text-primary)]">
+              Related Watches &amp; Comparisons
+            </h2>
+            <Link
+              href={`/compare?watches=${[watch.slug, related[0]?.slug].filter(Boolean).join(",")}`}
+              className="text-xs font-medium text-[var(--accent-text)] underline underline-offset-4"
+            >
+              Compare {watch.name} vs {related[0]?.name} →
+            </Link>
+          </div>
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {related.map((item) => (
               <WatchCard
