@@ -21,9 +21,9 @@ import { ThemeToggle } from "@/components/layout/ThemeProvider";
 
 const OWNER_NAV = [
   { href: "/owner", label: "Overview", icon: LayoutDashboard, phase: "P1" },
+  { href: "/owner/watches", label: "Watches & CSV", icon: Watch, phase: "P2" },
+  { href: "/owner/brands", label: "Brands", icon: Compass, phase: "P2" },
   { href: "/owner/settings", label: "Site Settings", icon: Settings, phase: "P1" },
-  { href: "/owner#watches", label: "Watches & CSV", icon: Watch, phase: "P2" },
-  { href: "/owner#brands", label: "Brands", icon: Compass, phase: "P2" },
   { href: "/owner#affiliates", label: "Affiliates & Deals", icon: Link2, phase: "P4" },
   { href: "/owner#editorial", label: "Editorial & Awards", icon: Award, phase: "P5" },
   { href: "/owner#marketplace", label: "Marketplace Mod", icon: Store, phase: "P7" },

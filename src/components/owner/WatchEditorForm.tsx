@@ -1,0 +1,536 @@
+"use client";
+
+import * as React from "react";
+import { useRouter } from "next/navigation";
+import Image from "next/image";
+import { Trash2, Upload } from "lucide-react";
+import {
+  Badge,
+  Button,
+  ButtonLink,
+  Card,
+  Input,
+  Select,
+} from "@/components/ui";
+import { useToast } from "@/components/ui/Toast";
+import {
+  AVAILABILITY_VALUES,
+  CATEGORY_VALUES,
+  MOVEMENT_VALUES,
+  STATUS_VALUES,
+} from "@/lib/validation/catalogue";
+import type { Brand, WatchWithRelations } from "@/types/database";
+
+export function WatchEditorForm({
+  brands,
+  existing,
+}: {
+  brands: Brand[];
+  existing?: WatchWithRelations | null;
+}) {
+  const router = useRouter();
+  const { pushToast } = useToast();
+
+  const [brandId, setBrandId] = React.useState(
+    existing?.brand_id ?? brands[0]?.id ?? ""
+  );
+  const [name, setName] = React.useState(existing?.name ?? "");
+  const [modelNumber, setModelNumber] = React.useState(
+    existing?.model_number ?? ""
+  );
+  const [referenceNumber, setReferenceNumber] = React.useState(
+    existing?.reference_number ?? ""
+  );
+  const [collection, setCollection] = React.useState(
+    existing?.collection ?? ""
+  );
+  const [category, setCategory] = React.useState(
+    existing?.category ?? "everyday"
+  );
+  const [availability, setAvailability] = React.useState(
+    existing?.availability ?? "unknown"
+  );
+  const [status, setStatus] = React.useState(existing?.status ?? "draft");
+  const [priceInr, setPriceInr] = React.useState(
+    existing?.price_inr !== null && existing?.price_inr !== undefined
+      ? String(existing.price_inr)
+      : ""
+  );
+  const [priceAsOf, setPriceAsOf] = React.useState(existing?.price_as_of ?? "");
+  const [movementType, setMovementType] = React.useState(
+    existing?.movement_type ?? ""
+  );
+  const [calibre, setCalibre] = React.useState(existing?.calibre ?? "");
+  const [powerReserveHours, setPowerReserveHours] = React.useState(
+    existing?.power_reserve_hours !== null &&
+      existing?.power_reserve_hours !== undefined
+      ? String(existing.power_reserve_hours)
+      : ""
+  );
+  const [caseDiameter, setCaseDiameter] = React.useState(
+    existing?.case_diameter_mm !== null &&
+      existing?.case_diameter_mm !== undefined
+      ? String(existing.case_diameter_mm)
+      : ""
+  );
+  const [caseThickness, setCaseThickness] = React.useState(
+    existing?.case_thickness_mm !== null &&
+      existing?.case_thickness_mm !== undefined
+      ? String(existing.case_thickness_mm)
+      : ""
+  );
+  const [lugToLug, setLugToLug] = React.useState(
+    existing?.lug_to_lug_mm !== null && existing?.lug_to_lug_mm !== undefined
+      ? String(existing.lug_to_lug_mm)
+      : ""
+  );
+  const [lugWidth, setLugWidth] = React.useState(
+    existing?.lug_width_mm !== null && existing?.lug_width_mm !== undefined
+      ? String(existing.lug_width_mm)
+      : ""
+  );
+  const [caseMaterial, setCaseMaterial] = React.useState(
+    existing?.case_material ?? ""
+  );
+  const [crystalMaterial, setCrystalMaterial] = React.useState(
+    existing?.crystal_material ?? ""
+  );
+  const [dialColor, setDialColor] = React.useState(existing?.dial_color ?? "");
+  const [strapMaterial, setStrapMaterial] = React.useState(
+    existing?.strap_material ?? ""
+  );
+  const [waterRes, setWaterRes] = React.useState(
+    existing?.water_resistance_display ?? ""
+  );
+  const [warrantyMonths, setWarrantyMonths] = React.useState(
+    existing?.warranty_months !== null &&
+      existing?.warranty_months !== undefined
+      ? String(existing.warranty_months)
+      : ""
+  );
+  const [officialUrl, setOfficialUrl] = React.useState(
+    existing?.official_url ?? ""
+  );
+  const [sourceName, setSourceName] = React.useState("");
+  const [sourceUrl, setSourceUrl] = React.useState("");
+  const [verifiedDate, setVerifiedDate] = React.useState(
+    existing?.last_verified_at ?? ""
+  );
+  const [saving, setSaving] = React.useState(false);
+
+  // Image upload fields
+  const [imgFile, setImgFile] = React.useState<File | null>(null);
+  const [imgAlt, setImgAlt] = React.useState("");
+  const [imgSource, setImgSource] = React.useState("");
+  const [imgLicense, setImgLicense] = React.useState("");
+  const [uploadingImg, setUploadingImg] = React.useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      const endpoint = existing
+        ? `/api/owner/watches/${existing.id}`
+        : "/api/owner/watches";
+      const res = await fetch(endpoint, {
+        method: existing ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          brand_id: brandId,
+          name,
+          model_number: modelNumber,
+          reference_number: referenceNumber,
+          collection,
+          category,
+          availability,
+          status,
+          price_inr: priceInr || null,
+          price_as_of: priceAsOf || null,
+          movement_type: movementType || null,
+          calibre,
+          power_reserve_hours: powerReserveHours || null,
+          case_diameter_mm: caseDiameter || null,
+          case_thickness_mm: caseThickness || null,
+          lug_to_lug_mm: lugToLug || null,
+          lug_width_mm: lugWidth || null,
+          case_material: caseMaterial,
+          crystal_material: crystalMaterial,
+          dial_color: dialColor,
+          strap_material: strapMaterial,
+          water_resistance_input: waterRes,
+          warranty_months: warrantyMonths || null,
+          official_url: officialUrl,
+          last_verified_at: verifiedDate || null,
+          source_name: sourceName,
+          source_url: sourceUrl,
+          verified_date: verifiedDate || null,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        pushToast(data.error ?? "Could not save watch.", "danger");
+        return;
+      }
+      pushToast(existing ? "Watch updated." : "Watch created.", "success");
+      router.push(`/owner/watches/${data.watch.id}`);
+      router.refresh();
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleImageUpload = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!existing || !imgFile) return;
+    setUploadingImg(true);
+    try {
+      const fd = new FormData();
+      fd.set("file", imgFile);
+      fd.set("watch_id", existing.id);
+      fd.set("alt_text", imgAlt || `${existing.brand.name} ${existing.name}`);
+      fd.set("image_source", imgSource);
+      fd.set("license_note", imgLicense);
+      fd.set("is_primary", existing.images.length === 0 ? "true" : "false");
+
+      const res = await fetch("/api/owner/watches/images", {
+        method: "POST",
+        body: fd,
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        pushToast(data.error ?? "Upload failed.", "danger");
+        return;
+      }
+      pushToast("Watch image uploaded.", "success");
+      setImgFile(null);
+      setImgAlt("");
+      setImgSource("");
+      setImgLicense("");
+      router.refresh();
+    } finally {
+      setUploadingImg(false);
+    }
+  };
+
+  const handleDeleteImage = async (id: string) => {
+    const res = await fetch("/api/owner/watches/images", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id }),
+    });
+    if (res.ok) {
+      pushToast("Image removed.", "info");
+      router.refresh();
+    }
+  };
+
+  return (
+    <div className="space-y-8 max-w-4xl">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-hairline)] pb-4">
+        <div>
+          <h1 className="font-editorial text-2xl text-[var(--text-primary)]">
+            {existing ? `Edit ${existing.name}` : "Add New Watch"}
+          </h1>
+          <p className="text-xs text-[var(--text-secondary)]">
+            Leave unverified fields blank—WatchoSpec displays &ldquo;Not
+            available&rdquo; automatically.
+          </p>
+        </div>
+        <ButtonLink href="/owner/watches" variant="secondary" size="sm">
+          Back to Watches
+        </ButtonLink>
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-6">
+        <Card variant="surface" className="p-6 space-y-4">
+          <h2 className="font-editorial text-lg">Identity &amp; Status</h2>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Select
+              label="Brand"
+              value={brandId}
+              onChange={(e) => setBrandId(e.target.value)}
+              options={brands.map((b) => ({ value: b.id, label: b.name }))}
+            />
+            <Input
+              label="Watch Name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+            />
+            <Input
+              label="Model Number"
+              value={modelNumber}
+              onChange={(e) => setModelNumber(e.target.value)}
+            />
+            <Input
+              label="Reference Number"
+              value={referenceNumber}
+              onChange={(e) => setReferenceNumber(e.target.value)}
+            />
+            <Input
+              label="Collection"
+              value={collection}
+              onChange={(e) => setCollection(e.target.value)}
+            />
+            <Select
+              label="Category"
+              value={category}
+              onChange={(e) => setCategory(e.target.value as typeof category)}
+              options={CATEGORY_VALUES.map((c) => ({
+                value: c,
+                label: c.replace("_", " "),
+              }))}
+            />
+            <Select
+              label="Availability"
+              value={availability}
+              onChange={(e) =>
+                setAvailability(e.target.value as typeof availability)
+              }
+              options={AVAILABILITY_VALUES.map((a) => ({
+                value: a,
+                label: a.replace("_", " "),
+              }))}
+            />
+            <Select
+              label="Publish Status"
+              value={status}
+              onChange={(e) => setStatus(e.target.value as typeof status)}
+              options={STATUS_VALUES.map((s) => ({ value: s, label: s }))}
+            />
+          </div>
+        </Card>
+
+        <Card variant="surface" className="p-6 space-y-4">
+          <h2 className="font-editorial text-lg">INR Pricing &amp; Movement</h2>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <Input
+              label="Price (INR)"
+              type="number"
+              min={0}
+              value={priceInr}
+              onChange={(e) => setPriceInr(e.target.value)}
+            />
+            <Input
+              label="Price As Of (YYYY-MM-DD)"
+              type="date"
+              value={priceAsOf}
+              onChange={(e) => setPriceAsOf(e.target.value)}
+            />
+            <Select
+              label="Movement Type"
+              value={movementType}
+              onChange={(e) => setMovementType(e.target.value)}
+              options={[
+                { value: "", label: "Not available" },
+                ...MOVEMENT_VALUES.map((m) => ({
+                  value: m,
+                  label: m.replace("_", " "),
+                })),
+              ]}
+            />
+            <Input
+              label="Calibre"
+              value={calibre}
+              onChange={(e) => setCalibre(e.target.value)}
+            />
+            <Input
+              label="Power Reserve / Battery (Hours)"
+              type="number"
+              step="0.5"
+              value={powerReserveHours}
+              onChange={(e) => setPowerReserveHours(e.target.value)}
+            />
+            <Input
+              label="Warranty (Months)"
+              type="number"
+              min={0}
+              value={warrantyMonths}
+              onChange={(e) => setWarrantyMonths(e.target.value)}
+            />
+          </div>
+        </Card>
+
+        <Card variant="surface" className="p-6 space-y-4">
+          <h2 className="font-editorial text-lg">Dimensions &amp; Materials</h2>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <Input
+              label="Case Diameter (mm)"
+              type="number"
+              step="0.1"
+              value={caseDiameter}
+              onChange={(e) => setCaseDiameter(e.target.value)}
+            />
+            <Input
+              label="Thickness (mm)"
+              type="number"
+              step="0.1"
+              value={caseThickness}
+              onChange={(e) => setCaseThickness(e.target.value)}
+            />
+            <Input
+              label="Lug-to-Lug (mm)"
+              type="number"
+              step="0.1"
+              value={lugToLug}
+              onChange={(e) => setLugToLug(e.target.value)}
+            />
+            <Input
+              label="Lug Width (mm)"
+              type="number"
+              step="0.5"
+              value={lugWidth}
+              onChange={(e) => setLugWidth(e.target.value)}
+            />
+            <Input
+              label="Case Material"
+              value={caseMaterial}
+              onChange={(e) => setCaseMaterial(e.target.value)}
+              placeholder="316L Stainless Steel / Titanium"
+            />
+            <Input
+              label="Crystal Material"
+              value={crystalMaterial}
+              onChange={(e) => setCrystalMaterial(e.target.value)}
+              placeholder="Sapphire / Hardlex / Mineral / Acrylic"
+            />
+            <Input
+              label="Dial Color"
+              value={dialColor}
+              onChange={(e) => setDialColor(e.target.value)}
+            />
+            <Input
+              label="Strap / Bracelet"
+              value={strapMaterial}
+              onChange={(e) => setStrapMaterial(e.target.value)}
+            />
+            <Input
+              label="Water Resistance (e.g. 10 ATM or 100 m)"
+              value={waterRes}
+              onChange={(e) => setWaterRes(e.target.value)}
+            />
+          </div>
+        </Card>
+
+        <Card variant="surface" className="p-6 space-y-4">
+          <h2 className="font-editorial text-lg">Source Citation &amp; Verification</h2>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Input
+              label="Official Brand Page URL"
+              value={officialUrl}
+              onChange={(e) => setOfficialUrl(e.target.value)}
+            />
+            <Input
+              label="Last Verified Date"
+              type="date"
+              value={verifiedDate}
+              onChange={(e) => setVerifiedDate(e.target.value)}
+            />
+            <Input
+              label="Attach Source Name (optional)"
+              value={sourceName}
+              onChange={(e) => setSourceName(e.target.value)}
+              placeholder="Seiko India Spec Sheet"
+            />
+            <Input
+              label="Attach Source URL (optional)"
+              value={sourceUrl}
+              onChange={(e) => setSourceUrl(e.target.value)}
+              placeholder="https://..."
+            />
+          </div>
+        </Card>
+
+        <Button type="submit" variant="primary" loading={saving}>
+          {existing ? "Save Changes" : "Create Watch"}
+        </Button>
+      </form>
+
+      {existing && (
+        <Card variant="surface" className="p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="font-editorial text-lg">
+              Licensed Watch Photography ({existing.images.length})
+            </h2>
+            <Badge variant="default">Max 5 MB · JPEG/PNG/WebP/AVIF</Badge>
+          </div>
+
+          {existing.images.length > 0 && (
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+              {existing.images.map((img) => (
+                <div
+                  key={img.id}
+                  className="rounded-[5px] border border-[var(--border-hairline)] p-2 space-y-2"
+                >
+                  <div className="relative aspect-[4/5] overflow-hidden rounded-[4px]">
+                    <Image
+                      src={img.public_url}
+                      alt={img.alt_text}
+                      fill
+                      sizes="180px"
+                      className="object-cover"
+                    />
+                  </div>
+                  <p className="truncate text-[11px] text-[var(--text-secondary)]">
+                    {img.image_source}
+                  </p>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleDeleteImage(img.id)}
+                  >
+                    <Trash2 className="h-3.5 w-3.5 text-[var(--status-danger)]" />
+                    Remove
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <form
+            onSubmit={handleImageUpload}
+            className="grid grid-cols-1 gap-3 border-t border-[var(--border-hairline)] pt-4 sm:grid-cols-2"
+          >
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/avif"
+              onChange={(e) => setImgFile(e.target.files?.[0] ?? null)}
+              className="sm:col-span-2 text-xs"
+              required
+            />
+            <Input
+              label="Image Source"
+              value={imgSource}
+              onChange={(e) => setImgSource(e.target.value)}
+              placeholder="Brand Press Kit / Owner Studio"
+              required
+            />
+            <Input
+              label="License / Permission Note"
+              value={imgLicense}
+              onChange={(e) => setImgLicense(e.target.value)}
+              placeholder="Used with brand press permission"
+              required
+            />
+            <Input
+              label="Alt Text"
+              value={imgAlt}
+              onChange={(e) => setImgAlt(e.target.value)}
+              placeholder={`${existing.brand.name} ${existing.name} dial view`}
+            />
+            <div className="flex items-end">
+              <Button
+                type="submit"
+                variant="secondary"
+                loading={uploadingImg}
+                disabled={!imgFile}
+              >
+                <Upload className="h-4 w-4" /> Upload Image
+              </Button>
+            </div>
+          </form>
+        </Card>
+      )}
+    </div>
+  );
+}

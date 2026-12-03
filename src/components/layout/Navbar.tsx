@@ -327,7 +327,7 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
                 {matchedBrands.map((b) => (
                   <Link
                     key={b.slug}
-                    href={`/brands?highlight=${b.slug}`}
+                    href={`/brands/${b.slug}`}
                     onClick={() => setSearchOpen(false)}
                     className="rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2.5 py-1 text-xs font-medium hover:border-[var(--accent-color)]"
                   >
@@ -354,7 +354,7 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
                 {matchedWatches.map((w) => (
                   <li key={w.slug}>
                     <Link
-                      href={`/watches?q=${encodeURIComponent(w.name)}`}
+                      href={`/watches/${w.slug}`}
                       onClick={() => setSearchOpen(false)}
                       className="flex items-center justify-between px-3 py-2.5 text-sm hover:bg-[var(--bg-subtle)]"
                     >

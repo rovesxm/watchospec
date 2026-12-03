@@ -8,21 +8,28 @@ export default async function OwnerOverviewPage() {
   const supabase = await createServerSupabaseClient();
 
   let totalUsers = 0;
+  let totalWatches = 0;
+  let totalBrands = 0;
+
   if (supabase) {
-    const { count } = await supabase
-      .from("profiles")
-      .select("id", { count: "exact", head: true });
-    totalUsers = count ?? 0;
+    const [usersRes, watchesRes, brandsRes] = await Promise.all([
+      supabase.from("profiles").select("id", { count: "exact", head: true }),
+      supabase.from("watches").select("id", { count: "exact", head: true }),
+      supabase.from("brands").select("id", { count: "exact", head: true }),
+    ]);
+    totalUsers = usersRes.count ?? 0;
+    totalWatches = watchesRes.count ?? 0;
+    totalBrands = brandsRes.count ?? 0;
   }
 
   const businessMetrics = [
     { label: "Total Users", value: totalUsers, phase: "Live (Phase 1)" },
-    { label: "Total Watches", value: 0, phase: "Activates Phase 2" },
+    { label: "Total Watches", value: totalWatches, phase: "Live (Phase 2)" },
+    { label: "Total Brands", value: totalBrands, phase: "Live (Phase 2)" },
     { label: "Saved Comparisons", value: 0, phase: "Activates Phase 3" },
+    { label: "Affiliate Clicks", value: 0, phase: "Activates Phase 4" },
     { label: "Daily Votes", value: 0, phase: "Activates Phase 5" },
     { label: "Marketplace Listings", value: 0, phase: "Activates Phase 7" },
-    { label: "Affiliate Clicks", value: 0, phase: "Activates Phase 4" },
-    { label: "Boost Purchases", value: 0, phase: "Activates Phase 8" },
     { label: "Boost Revenue (₹)", value: "₹0", phase: "Activates Phase 8" },
   ];
 
@@ -86,9 +93,14 @@ export default async function OwnerOverviewPage() {
             delegated to Vercel Analytics / Google Analytics.
           </p>
         </div>
-        <ButtonLink href="/owner/settings" variant="primary" size="sm">
-          Edit Site Settings
-        </ButtonLink>
+        <div className="flex flex-wrap gap-2">
+          <ButtonLink href="/owner/watches" variant="primary" size="sm">
+            Manage Watches &amp; CSV
+          </ButtonLink>
+          <ButtonLink href="/owner/settings" variant="secondary" size="sm">
+            Site Settings
+          </ButtonLink>
+        </div>
       </div>
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -119,18 +131,25 @@ export default async function OwnerOverviewPage() {
 
       <Card variant="subtle" className="p-5 space-y-2 text-xs text-[var(--text-secondary)]">
         <p className="font-semibold text-[var(--text-primary)]">
-          Upcoming Owner Panel Modules
+          Owner Panel Roadmap
         </p>
         <p>
-          Watch &amp; Brand CRUD + CSV bulk import/export unlock in Phase 2,
-          Affiliate links in Phase 4, Reviews/Awards/Voting/Hero slides in Phase
-          5, Marketplace moderation in Phase 7, and Boosts in Phase 8.{" "}
+          Manage{" "}
           <Link
-            href="/owner/settings"
+            href="/owner/watches"
             className="text-[var(--accent-text)] underline underline-offset-4"
           >
-            Manage Site Settings now →
-          </Link>
+            Watches &amp; CSV
+          </Link>{" "}
+          and{" "}
+          <Link
+            href="/owner/brands"
+            className="text-[var(--accent-text)] underline underline-offset-4"
+          >
+            Brands
+          </Link>{" "}
+          (Phase 2). Affiliate links activate in Phase 4, Reviews/Awards/Voting
+          in Phase 5, Marketplace moderation in Phase 7, and Boosts in Phase 8.
         </p>
       </Card>
     </div>

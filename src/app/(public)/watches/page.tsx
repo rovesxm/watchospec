@@ -1,19 +1,35 @@
 import type { Metadata } from "next";
 import { Breadcrumb } from "@/components/ui";
-import { StarterCatalogueClient } from "@/components/watches/StarterCatalogueClient";
+import { CatalogueClient } from "@/components/watches/CatalogueClient";
+import {
+  getPublishedBrands,
+  getPublishedWatches,
+  getUserFavoriteWatchIds,
+} from "@/lib/data/catalogue";
+import { getCurrentUserContext } from "@/lib/auth/guards";
 
 export const metadata: Metadata = {
   title: "Watch Catalogue",
   description:
-    "Explore traditional wristwatches on WatchoSpec with verified Indian retail prices and sourced specifications.",
+    "Explore traditional wristwatches on WatchoSpec with verified Indian retail prices, sourced specs, and comparison tools.",
 };
 
 export default async function WatchesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; brand?: string }>;
 }) {
   const params = await searchParams;
+
+  const [{ watches, source }, { brands }, authUser] = await Promise.all([
+    getPublishedWatches(),
+    getPublishedBrands(),
+    getCurrentUserContext(),
+  ]);
+
+  const favoriteWatchIds = await getUserFavoriteWatchIds(
+    authUser?.userId ?? null
+  );
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 space-y-6">
@@ -24,11 +40,20 @@ export default async function WatchesPage({
           Watch Catalogue
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-[var(--text-secondary)]">
-          Traditional wristwatches across Casio, Titan, Seiko, Timex, Citizen,
-          G-Shock, HMT, and Tissot.
+          Filter traditional wristwatches by brand, INR price, movement, case
+          diameter, category, and water resistance.
         </p>
       </div>
-      <StarterCatalogueClient initialQuery={params.q ?? ""} />
+
+      <CatalogueClient
+        watches={watches}
+        brands={brands}
+        favoriteWatchIds={favoriteWatchIds}
+        isSignedIn={Boolean(authUser)}
+        usingFallback={source === "fallback"}
+        initialQuery={params.q ?? ""}
+        initialBrand={params.brand ?? "all"}
+      />
     </div>
   );
 }

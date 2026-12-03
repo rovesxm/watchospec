@@ -11,14 +11,14 @@ import {
   Vote,
 } from "lucide-react";
 import { Badge, ButtonLink, Card } from "@/components/ui";
-import { WatchPreviewCard } from "@/components/watches/WatchPreviewCard";
+import { WatchCard } from "@/components/watches/WatchCard";
 import { WatchPlaceholder } from "@/components/watches/WatchPlaceholder";
-import {
-  STARTER_BRANDS,
-  STARTER_WATCH_PREVIEWS,
-  YEAR_END_AWARD_CATEGORIES,
-} from "@/lib/data/sample-preview";
-import type { SiteSettings } from "@/types/database";
+import { YEAR_END_AWARD_CATEGORIES } from "@/lib/data/sample-preview";
+import type {
+  Brand,
+  SiteSettings,
+  WatchWithRelations,
+} from "@/types/database";
 
 export function FestivalBannerSection({ settings }: { settings: SiteSettings }) {
   if (!settings.festival_banner_enabled || !settings.festival_banner_headline) {
@@ -54,36 +54,53 @@ export function FestivalBannerSection({ settings }: { settings: SiteSettings }) 
   );
 }
 
-export function HomepageSections() {
+export function HomepageSections({
+  watches,
+  brands,
+  favoriteWatchIds,
+  isSignedIn,
+}: {
+  watches: WatchWithRelations[];
+  brands: Brand[];
+  favoriteWatchIds: string[];
+  isSignedIn: boolean;
+}) {
+  const featuredWatches = watches.slice(0, 4);
+  const favSet = new Set(favoriteWatchIds);
+
   return (
     <div>
-      {/* 1. Starter Catalogue Strip */}
+      {/* 1. Catalogue Strip */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-3 border-b border-[var(--border-hairline)] pb-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="editorial-kicker">01 · Starter Catalogue Preview</p>
+            <p className="editorial-kicker">01 · Watch Catalogue</p>
             <h2 className="mt-1 font-editorial text-2xl text-[var(--text-primary)] sm:text-3xl">
               Traditional wristwatches for India
             </h2>
             <p className="mt-1 text-sm text-[var(--text-secondary)]">
-              Starter preview records for your selected brands. Prices and specs
-              display &ldquo;Not available&rdquo; until verified entries are
-              published in Phase 2.
+              Every specification cites its primary source. Unverified prices or
+              attributes always display &ldquo;Not available&rdquo;.
             </p>
           </div>
           <ButtonLink href="/watches" variant="tertiary">
-            View catalogue roadmap <ArrowRight className="h-4 w-4" />
+            Explore full catalogue <ArrowRight className="h-4 w-4" />
           </ButtonLink>
         </div>
 
         <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {STARTER_WATCH_PREVIEWS.slice(0, 4).map((watch) => (
-            <WatchPreviewCard key={watch.slug} watch={watch} />
+          {featuredWatches.map((watch) => (
+            <WatchCard
+              key={watch.id}
+              watch={watch}
+              initialFavorited={favSet.has(watch.id)}
+              isSignedIn={isSignedIn}
+            />
           ))}
         </div>
       </section>
 
-      {/* 2. Year-End Awards Flashcards (Dribbble cream-framed flashcard inspiration) */}
+      {/* 2. Year-End Awards Flashcards */}
       <section className="border-y border-[var(--border-hairline)] bg-[#16302B] text-[#F7F4EE]">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-3 border-b border-white/15 pb-5 sm:flex-row sm:items-end sm:justify-between">
@@ -96,8 +113,7 @@ export function HomepageSections() {
               </h2>
               <p className="mt-1 max-w-2xl text-sm text-[#D8D3C8]">
                 Seven distinct categories curated annually by the owner. Winners
-                and runners-up publish once verified reviews and catalogue models
-                are finalized.
+                and runners-up publish once Phase 5 awards are finalized.
               </p>
             </div>
             <Link
@@ -144,7 +160,7 @@ export function HomepageSections() {
         </div>
       </section>
 
-      {/* 3. Trending Comparisons (91mobiles structured slot aesthetic) */}
+      {/* 3. Trending Comparisons */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
           <div className="lg:col-span-5 space-y-4">
@@ -178,7 +194,6 @@ export function HomepageSections() {
                 <Badge variant="sample">Preview Slots</Badge>
               </div>
 
-              {/* 91mobiles-inspired VS pairing slots */}
               <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {[
                   {
@@ -227,8 +242,10 @@ export function HomepageSections() {
       {/* 4. Daily Vote & Pro Guide Asymmetric Split */}
       <section className="border-y border-[var(--border-hairline)] bg-[var(--bg-subtle)]/55">
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:px-8">
-          {/* Daily Watch Vote */}
-          <Card variant="surface" className="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between">
+          <Card
+            variant="surface"
+            className="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between"
+          >
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <span className="editorial-kicker">04 · Daily Watch Vote</span>
@@ -253,8 +270,10 @@ export function HomepageSections() {
             </div>
           </Card>
 
-          {/* Pro Guide Teaser */}
-          <Card variant="surface" className="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between">
+          <Card
+            variant="surface"
+            className="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between"
+          >
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <span className="editorial-kicker">05 · Pro Fit Guide</span>
@@ -296,24 +315,26 @@ export function HomepageSections() {
         </div>
 
         <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-8">
-          {STARTER_BRANDS.map((brand) => (
+          {brands.slice(0, 8).map((brand) => (
             <Link
-              key={brand.slug}
-              href={`/brands?highlight=${brand.slug}`}
+              key={brand.id}
+              href={`/brands/${brand.slug}`}
               className="flex flex-col justify-between rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 transition-colors hover:border-[var(--accent-color)]"
             >
               <div className="flex items-center justify-between gap-1">
                 <Compass className="h-4 w-4 text-[var(--accent-text)]" />
-                <span className="text-[10px] uppercase tracking-wider text-[var(--text-secondary)]">
-                  Sample
-                </span>
+                {brand.is_sample && (
+                  <span className="text-[10px] uppercase tracking-wider text-[var(--text-secondary)]">
+                    Sample
+                  </span>
+                )}
               </div>
               <div className="mt-4">
                 <p className="font-editorial text-base font-medium text-[var(--text-primary)]">
                   {brand.name}
                 </p>
                 <p className="text-[11px] text-[var(--text-secondary)]">
-                  {brand.country}
+                  {brand.country ?? "Not available"}
                 </p>
               </div>
             </Link>
@@ -324,7 +345,6 @@ export function HomepageSections() {
       {/* 6. Marketplace Highlights & Latest Reviews */}
       <section className="border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)]/40">
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:px-8">
-          {/* Marketplace Highlights */}
           <div className="lg:col-span-6 space-y-5">
             <div className="flex items-end justify-between border-b border-[var(--border-hairline)] pb-3">
               <div>
@@ -364,7 +384,6 @@ export function HomepageSections() {
             </Card>
           </div>
 
-          {/* Latest Reviews */}
           <div className="lg:col-span-6 space-y-5">
             <div className="flex items-end justify-between border-b border-[var(--border-hairline)] pb-3">
               <div>

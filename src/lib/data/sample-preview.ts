@@ -46,7 +46,7 @@ export const STARTER_WATCH_PREVIEWS: StarterWatchPreview[] = [
     isSample: true,
   },
   {
-    slug: "titan-edge-ceramic",
+    slug: "titan-edge-slim-dress",
     brand: "Titan",
     name: "Edge Slim Dress",
     category: "Dress",
