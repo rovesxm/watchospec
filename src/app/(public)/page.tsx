@@ -14,7 +14,7 @@ import { getSiteSettings } from "@/lib/data/site-settings";
 
 export default async function HomePage() {
   const [
-    { settings },
+    { settings, source: settingsSource },
     { watches },
     { brands },
     { comparisons: trendingComparisons },
@@ -33,7 +33,10 @@ export default async function HomePage() {
 
   return (
     <>
-      <FestivalBannerSection settings={settings} />
+      <FestivalBannerSection
+        settings={settings}
+        isSampleFallback={settingsSource === "fallback"}
+      />
       <HeroCarousel />
       <HomepageSections
         watches={watches}

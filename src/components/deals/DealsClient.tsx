@@ -1,0 +1,385 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { ExternalLink, SlidersHorizontal, Tag } from "lucide-react";
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  Drawer,
+  EmptyState,
+  Input,
+  Select,
+} from "@/components/ui";
+import { WatchPlaceholder } from "@/components/watches/WatchPlaceholder";
+import {
+  computeDiscountPercent,
+  filterAffiliateDeals,
+  formatRetailerLabel,
+} from "@/lib/domain/affiliates";
+import { formatAvailability } from "@/lib/domain/catalogue";
+import { formatINR, formatIndianDate } from "@/lib/domain/format";
+import type {
+  AffiliateProductWithWatch,
+  AffiliateRetailer,
+  Brand,
+  MovementType,
+} from "@/types/database";
+
+const LOCAL_CLICKS_KEY = "watchospec-local-affiliate-clicks";
+
+export function DealsClient({
+  products,
+  brands,
+  usingFallback,
+}: {
+  products: AffiliateProductWithWatch[];
+  brands: Brand[];
+  usingFallback: boolean;
+}) {
+  const [q, setQ] = React.useState("");
+  const [brand, setBrand] = React.useState("all");
+  const [retailer, setRetailer] = React.useState<AffiliateRetailer | "all">("all");
+  const [movement, setMovement] = React.useState<MovementType | "all">("all");
+  const [maxBudget, setMaxBudget] = React.useState("");
+  const [onlyDeals, setOnlyDeals] = React.useState(false);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = React.useState(false);
+  const [localClicks, setLocalClicks] = React.useState<Record<string, number>>({});
+
+  React.useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(LOCAL_CLICKS_KEY);
+      if (raw) {
+        setLocalClicks(JSON.parse(raw) as Record<string, number>);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const recordLocalClick = (productId: string) => {
+    if (!usingFallback) return;
+    setLocalClicks((prev) => {
+      const next = { ...prev, [productId]: (prev[productId] ?? 0) + 1 };
+      try {
+        window.localStorage.setItem(LOCAL_CLICKS_KEY, JSON.stringify(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
+
+  const filtered = React.useMemo(
+    () =>
+      filterAffiliateDeals(products, {
+        q,
+        brand,
+        retailer,
+        movement,
+        maxBudget: maxBudget ? Number(maxBudget) : null,
+        onlyDeals,
+      }),
+    [products, q, brand, retailer, movement, maxBudget, onlyDeals]
+  );
+
+  const resetFilters = () => {
+    setQ("");
+    setBrand("all");
+    setRetailer("all");
+    setMovement("all");
+    setMaxBudget("");
+    setOnlyDeals(false);
+  };
+
+  const filterControls = (
+    <div className="space-y-4">
+      <Select
+        label="Retailer"
+        value={retailer}
+        onChange={(e) =>
+          setRetailer(e.target.value as AffiliateRetailer | "all")
+        }
+        options={[
+          { value: "all", label: "All retailers" },
+          { value: "amazon_in", label: "Amazon India" },
+          { value: "flipkart", label: "Flipkart" },
+          { value: "brand_store", label: "Official Brand Store" },
+          { value: "authorized_retailer", label: "Authorized Retailer" },
+        ]}
+      />
+
+      <Select
+        label="Brand"
+        value={brand}
+        onChange={(e) => setBrand(e.target.value)}
+        options={[
+          { value: "all", label: "All brands" },
+          ...brands.map((b) => ({ value: b.slug, label: b.name })),
+        ]}
+      />
+
+      <Select
+        label="Movement"
+        value={movement}
+        onChange={(e) => setMovement(e.target.value as MovementType | "all")}
+        options={[
+          { value: "all", label: "All movements" },
+          { value: "automatic", label: "Automatic" },
+          { value: "manual", label: "Manual" },
+          { value: "quartz", label: "Quartz" },
+          { value: "solar_quartz", label: "Solar Quartz" },
+          { value: "digital", label: "Digital" },
+        ]}
+      />
+
+      <Input
+        label="Max Budget (₹ INR)"
+        type="number"
+        min={0}
+        placeholder="e.g. 25000"
+        value={maxBudget}
+        onChange={(e) => setMaxBudget(e.target.value)}
+      />
+
+      <label className="flex items-center gap-2 text-xs font-medium text-[var(--text-primary)]">
+        <input
+          type="checkbox"
+          checked={onlyDeals}
+          onChange={(e) => setOnlyDeals(e.target.checked)}
+          className="h-4 w-4 accent-[var(--brand-deep)]"
+        />
+        Discounted / deal-flagged only
+      </label>
+
+      <Button
+        variant="ghost"
+        size="sm"
+        className="w-full"
+        onClick={resetFilters}
+      >
+        Reset filters
+      </Button>
+    </div>
+  );
+
+  return (
+    <div className="space-y-6">
+      {/* Mandatory Affiliate Disclosure (Rule B6) */}
+      <Alert variant="info" title="Affiliate Disclosure">
+        WatchoSpec does not sell, stock, or ship watches directly. Outbound
+        links to Amazon India, Flipkart, and partner stores may contain
+        owner-configured affiliate tags—WatchoSpec may earn a referral
+        commission at no extra cost to you.{" "}
+        <Link
+          href="/legal/affiliate-disclosure"
+          className="underline underline-offset-4 font-medium"
+        >
+          Read full disclosure
+        </Link>
+        .
+      </Alert>
+
+      {usingFallback && (
+        <Alert variant="warning" title="Sample Affiliate Catalogue">
+          Showing starter <strong>SAMPLE DATA</strong> links with local click
+          counting in <code>localStorage</code>. Replace URLs with your real
+          Amazon Associates (<code>?tag=</code>) and Flipkart (
+          <code>?affid=</code>) affiliate links in <code>/owner/affiliates</code>{" "}
+          once Supabase is connected.
+        </Alert>
+      )}
+
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+        <div className="flex-1">
+          <Input
+            label="Search deals"
+            placeholder="Search by watch, brand, reference, or retailer…"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+          />
+        </div>
+        <Button
+          variant="secondary"
+          className="lg:hidden"
+          onClick={() => setMobileFiltersOpen(true)}
+        >
+          <SlidersHorizontal className="h-4 w-4" /> Filters
+        </Button>
+      </div>
+
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <aside className="hidden lg:col-span-3 lg:block">
+          <Card variant="surface" className="sticky top-24 p-5 space-y-4">
+            <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
+              <h2 className="font-editorial text-lg">Filter Deals</h2>
+              <span className="text-xs text-[var(--text-secondary)] tabular-nums">
+                {filtered.length} found
+              </span>
+            </div>
+            {filterControls}
+          </Card>
+        </aside>
+
+        <div className="lg:col-span-9 space-y-5">
+          {filtered.length === 0 ? (
+            <EmptyState
+              title="No matching affiliate listings"
+              description="Try widening your INR budget or clearing your retailer/brand filters."
+              actionLabel="Reset filters"
+              onAction={resetFilters}
+            />
+          ) : (
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              {filtered.map((item) => {
+                const discountPct = computeDiscountPercent(
+                  item.price_inr,
+                  item.original_price_inr
+                );
+                const img =
+                  item.watch.images.find((i) => i.is_primary) ??
+                  item.watch.images[0] ??
+                  null;
+                const displayClicks =
+                  item.click_count + (localClicks[item.id] ?? 0);
+
+                return (
+                  <Card
+                    key={item.id}
+                    variant="editorial"
+                    className="flex flex-col justify-between overflow-hidden"
+                  >
+                    <div>
+                      <div className="relative aspect-[4/5] border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
+                        <Link
+                          href={`/watches/${item.watch.slug}`}
+                          className="block h-full w-full relative"
+                        >
+                          {img ? (
+                            <Image
+                              src={img.public_url}
+                              alt={img.alt_text}
+                              fill
+                              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                              className="object-cover"
+                            />
+                          ) : (
+                            <WatchPlaceholder label="Image pending" />
+                          )}
+                        </Link>
+                        <div className="absolute left-2.5 top-2.5 flex flex-wrap gap-1">
+                          {item.is_sample && (
+                            <Badge variant="sample">Sample Data</Badge>
+                          )}
+                          {item.is_featured && (
+                            <Badge variant="deep">Featured</Badge>
+                          )}
+                        </div>
+                        {discountPct !== null && (
+                          <div className="absolute right-2.5 top-2.5">
+                            <Badge variant="success" className="tabular-nums">
+                              {discountPct}% off
+                            </Badge>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="space-y-2.5 p-4">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent-text)]">
+                            {item.watch.brand.name}
+                          </span>
+                          <Badge variant="brass">
+                            {formatRetailerLabel(item.retailer)}
+                          </Badge>
+                        </div>
+
+                        <h3 className="font-editorial text-lg leading-snug text-[var(--text-primary)]">
+                          <Link
+                            href={`/watches/${item.watch.slug}`}
+                            className="hover:underline underline-offset-4"
+                          >
+                            {item.product_title || item.watch.name}
+                          </Link>
+                        </h3>
+
+                        <div className="space-y-0.5 pt-1">
+                          <div className="flex items-baseline gap-2">
+                            <span className="text-lg font-semibold text-[var(--text-primary)] tabular-nums">
+                              {item.price_inr !== null
+                                ? formatINR(item.price_inr)
+                                : "Not available"}
+                            </span>
+                            {discountPct !== null &&
+                              item.original_price_inr !== null && (
+                                <span className="text-xs text-[var(--text-secondary)] line-through tabular-nums">
+                                  {formatINR(item.original_price_inr)}
+                                </span>
+                              )}
+                          </div>
+                          <p className="text-[11px] text-[var(--text-secondary)]">
+                            {item.price_as_of
+                              ? `as of ${formatIndianDate(item.price_as_of)} · `
+                              : ""}
+                            Live store price may vary
+                          </p>
+                        </div>
+
+                        <div className="flex items-center justify-between text-[11px] text-[var(--text-secondary)] pt-1">
+                          <span>
+                            {item.direct_product_url
+                              ? "Direct product link"
+                              : "Search fallback"}{" "}
+                            · {formatAvailability(item.availability)}
+                          </span>
+                          <span className="tabular-nums">
+                            {displayClicks} clicks
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="border-t border-[var(--border-hairline)] p-4">
+                      <a
+                        href={`/api/affiliate/click/${item.id}`}
+                        target="_blank"
+                        rel="noopener noreferrer sponsored"
+                        onClick={() => recordLocalClick(item.id)}
+                        className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-[5px] bg-[var(--brand-deep)] px-4 text-xs font-medium text-[var(--brand-deep-foreground)] transition-colors hover:bg-[var(--brand-deep-hover)]"
+                      >
+                        <Tag className="h-3.5 w-3.5" />
+                        View on {formatRetailerLabel(item.retailer)}
+                        <ExternalLink className="h-3.5 w-3.5" />
+                      </a>
+                    </div>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+
+      <Drawer
+        open={mobileFiltersOpen}
+        onClose={() => setMobileFiltersOpen(false)}
+        title="Filter Deals"
+        side="bottom"
+      >
+        <div className="space-y-4 pb-6">
+          {filterControls}
+          <Button
+            variant="primary"
+            className="w-full"
+            onClick={() => setMobileFiltersOpen(false)}
+          >
+            Show {filtered.length} deals
+          </Button>
+        </div>
+      </Drawer>
+    </div>
+  );
+}

@@ -24,6 +24,11 @@ import {
   extractSpecoScoreInputs,
 } from "@/lib/domain/specoscore";
 import { getSiteSettings } from "@/lib/data/site-settings";
+import { getAffiliateProductsForWatch } from "@/lib/data/affiliates";
+import {
+  computeDiscountPercent,
+  formatRetailerLabel,
+} from "@/lib/domain/affiliates";
 
 export async function generateMetadata({
   params,
@@ -55,6 +60,7 @@ export default async function WatchDetailPage({
   if (!watch) notFound();
 
   const favoriteIds = await getUserFavoriteWatchIds(authUser?.userId ?? null);
+  const { products: affiliateOffers } = await getAffiliateProductsForWatch(watch.id);
   const isFavorited = favoriteIds.includes(watch.id);
   const primaryImage =
     watch.images.find((img) => img.is_primary) ?? watch.images[0] ?? null;
@@ -288,8 +294,8 @@ export default async function WatchDetailPage({
             </div>
             <p className="text-xs text-[var(--text-secondary)]">
               {watch.price_as_of
-                ? `Price recorded as of ${formatIndianDate(watch.price_as_of)}. The retailer's current price may differ.`
-                : "Retailer price has not been entered yet. Current retailer pricing may differ."}
+                ? `Price recorded as of ${formatIndianDate(watch.price_as_of)}. Live store price may vary.`
+                : "Retailer price has not been entered yet. Live store price may vary."}
             </p>
           </Card>
 
@@ -400,19 +406,86 @@ export default async function WatchDetailPage({
             )}
           </Card>
 
-          {/* Where to buy (Phase 4) + Official URL */}
-          <Card variant="surface" className="p-5 space-y-3">
-            <div className="flex items-center justify-between">
+          {/* Where to buy + Official URL (Rule B6) */}
+          <Card variant="surface" className="p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-editorial text-lg text-[var(--text-primary)]">
                 Where to Buy &amp; Official Reference
               </h2>
-              <Badge variant="default">Affiliates in Phase 4</Badge>
+              <Link
+                href="/legal/affiliate-disclosure"
+                className="text-[11px] text-[var(--text-secondary)] underline underline-offset-4 hover:text-[var(--text-primary)]"
+              >
+                Affiliate disclosure
+              </Link>
             </div>
-            <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-              Verified affiliate links for Amazon India, Flipkart, and brand
-              stores appear here in Phase 4. WatchoSpec does not sell or ship
-              watches directly.
+
+            {affiliateOffers.length === 0 ? (
+              <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                No retailer links have been published for this model yet.
+                WatchoSpec never invents stock or store links.
+              </p>
+            ) : (
+              <div className="divide-y divide-[var(--border-hairline)] rounded-[5px] border border-[var(--border-hairline)]">
+                {affiliateOffers.map((offer) => {
+                  const discount = computeDiscountPercent(
+                    offer.price_inr,
+                    offer.original_price_inr
+                  );
+                  return (
+                    <div
+                      key={offer.id}
+                      className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs"
+                    >
+                      <div className="space-y-0.5">
+                        <div className="flex items-center gap-2">
+                          <span className="font-semibold text-[var(--text-primary)]">
+                            {formatRetailerLabel(offer.retailer)}
+                          </span>
+                          {offer.is_sample && (
+                            <Badge variant="sample">Sample</Badge>
+                          )}
+                          {discount !== null && (
+                            <Badge variant="success">{discount}% off</Badge>
+                          )}
+                        </div>
+                        <p className="text-[11px] text-[var(--text-secondary)]">
+                          {offer.price_inr !== null
+                            ? formatINR(offer.price_inr)
+                            : "Price pending"}{" "}
+                          {offer.price_as_of
+                            ? `as of ${formatIndianDate(offer.price_as_of)}`
+                            : ""}
+                          {" · "}
+                          {offer.direct_product_url
+                            ? "Direct listing"
+                            : "Search fallback"}
+                          {" · "}
+                          {formatAvailability(offer.availability)}
+                          {" · Live store price may vary"}
+                        </p>
+                      </div>
+
+                      <a
+                        href={`/api/affiliate/click/${offer.id}`}
+                        target="_blank"
+                        rel="noopener noreferrer sponsored"
+                        className="inline-flex h-8 items-center gap-1.5 rounded-[4px] bg-[var(--brand-deep)] px-3 text-xs font-medium text-[var(--brand-deep-foreground)] hover:bg-[var(--brand-deep-hover)]"
+                      >
+                        Buy on {formatRetailerLabel(offer.retailer)}
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            <p className="text-[11px] text-[var(--text-secondary)]">
+              WatchoSpec does not sell or ship watches directly. Retailer prices
+              and availability may differ from the snapshot date above.
             </p>
+
             {watch.official_url && (
               <a
                 href={watch.official_url}

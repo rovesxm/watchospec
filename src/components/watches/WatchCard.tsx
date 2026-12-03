@@ -157,8 +157,8 @@ export function WatchCard({
               </p>
               <p className="text-[11px] text-[var(--text-secondary)]">
                 {watch.price_as_of
-                  ? `as of ${formatIndianDate(watch.price_as_of)}`
-                  : "Price pending"}
+                  ? `as of ${formatIndianDate(watch.price_as_of)} · Live store price may vary`
+                  : "Price pending · Live store price may vary"}
               </p>
             </div>
             <span className="rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-secondary)] capitalize">

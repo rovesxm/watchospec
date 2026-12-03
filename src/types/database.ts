@@ -43,9 +43,13 @@ export interface SiteSettings {
   social_links: SocialLinks;
   festival_banner_enabled: boolean;
   festival_banner_headline: string | null;
+  festival_banner_subtext: string | null;
   festival_banner_image_url: string | null;
   festival_banner_link: string | null;
+  festival_banner_overlay_opacity: number;
   festival_accent_color: string | null;
+  amazon_affiliate_tag: string | null;
+  flipkart_affiliate_tag: string | null;
   specoscore_weights: SpecoScoreWeights;
   pro_guide_settings: ProGuideSettings;
   pro_mode_price_inr: number;
@@ -63,9 +67,13 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   },
   festival_banner_enabled: false,
   festival_banner_headline: "",
+  festival_banner_subtext: "",
   festival_banner_image_url: "",
   festival_banner_link: "",
+  festival_banner_overlay_opacity: 65,
   festival_accent_color: "#A8864A",
+  amazon_affiliate_tag: "",
+  flipkart_affiliate_tag: "",
   specoscore_weights: {
     movement_quality: 18,
     crystal: 10,
@@ -271,6 +279,36 @@ export interface SavedComparison {
   is_sample: boolean;
   created_at: string;
   updated_at: string;
+}
+
+export type AffiliateRetailer =
+  | "amazon_in"
+  | "flipkart"
+  | "brand_store"
+  | "authorized_retailer";
+
+export interface AffiliateProduct {
+  id: string;
+  watch_id: string;
+  retailer: AffiliateRetailer;
+  product_title: string | null;
+  direct_product_url: string | null;
+  affiliate_url: string;
+  affiliate_tag_applied: string | null;
+  price_inr: number | null;
+  original_price_inr: number | null;
+  price_as_of: string | null;
+  availability: WatchAvailability;
+  is_deal: boolean;
+  is_featured: boolean;
+  click_count: number;
+  is_sample: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AffiliateProductWithWatch extends AffiliateProduct {
+  watch: WatchWithRelations;
 }
 
 export interface WatchWithRelations extends Watch {

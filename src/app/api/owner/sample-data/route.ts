@@ -16,6 +16,15 @@ export async function DELETE() {
     return NextResponse.json({ error: "Supabase unavailable." }, { status: 503 });
   }
 
+  const { error: affErr, count: removedAffiliates } = await supabase
+    .from("affiliate_products")
+    .delete({ count: "exact" })
+    .eq("is_sample", true);
+
+  if (affErr) {
+    return NextResponse.json({ error: affErr.message }, { status: 400 });
+  }
+
   const { error: watchErr, count: removedWatches } = await supabase
     .from("watches")
     .delete({ count: "exact" })
@@ -35,6 +44,7 @@ export async function DELETE() {
   }
 
   return NextResponse.json({
+    removedAffiliates: removedAffiliates ?? 0,
     removedWatches: removedWatches ?? 0,
     removedBrands: removedBrands ?? 0,
   });

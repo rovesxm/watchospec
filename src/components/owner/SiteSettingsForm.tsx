@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Alert, Button, Card, Input } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
+import { FestivalBanner } from "@/components/home/FestivalBanner";
 import { evaluateAccentContrast } from "@/lib/domain/contrast";
 import type { SiteSettings } from "@/types/database";
 
@@ -28,11 +29,26 @@ export function SiteSettingsForm({ initial }: { initial: SiteSettings }) {
   const [festivalHeadline, setFestivalHeadline] = React.useState(
     initial.festival_banner_headline ?? ""
   );
+  const [festivalSubtext, setFestivalSubtext] = React.useState(
+    initial.festival_banner_subtext ?? ""
+  );
+  const [festivalImageUrl, setFestivalImageUrl] = React.useState(
+    initial.festival_banner_image_url ?? ""
+  );
   const [festivalLink, setFestivalLink] = React.useState(
     initial.festival_banner_link ?? ""
   );
+  const [overlayOpacity, setOverlayOpacity] = React.useState(
+    initial.festival_banner_overlay_opacity ?? 65
+  );
   const [accentHex, setAccentHex] = React.useState(
     initial.festival_accent_color ?? "#A8864A"
+  );
+  const [amazonTag, setAmazonTag] = React.useState(
+    initial.amazon_affiliate_tag ?? ""
+  );
+  const [flipkartTag, setFlipkartTag] = React.useState(
+    initial.flipkart_affiliate_tag ?? ""
   );
   const [proModePrice, setProModePrice] = React.useState(
     String(initial.pro_mode_price_inr ?? 49)
@@ -54,8 +70,13 @@ export function SiteSettingsForm({ initial }: { initial: SiteSettings }) {
           social_links: { instagram, youtube, x: xUrl },
           festival_banner_enabled: festivalEnabled,
           festival_banner_headline: festivalHeadline,
+          festival_banner_subtext: festivalSubtext,
+          festival_banner_image_url: festivalImageUrl,
           festival_banner_link: festivalLink,
+          festival_banner_overlay_opacity: overlayOpacity,
           festival_accent_color: accentHex,
+          amazon_affiliate_tag: amazonTag,
+          flipkart_affiliate_tag: flipkartTag,
           pro_mode_price_inr: proModePrice,
         }),
       });
@@ -71,8 +92,20 @@ export function SiteSettingsForm({ initial }: { initial: SiteSettings }) {
     }
   };
 
+  const previewSettings: SiteSettings = {
+    ...initial,
+    festival_banner_enabled: true,
+    festival_banner_headline:
+      festivalHeadline || "Independence Day Horology Edit",
+    festival_banner_subtext: festivalSubtext,
+    festival_banner_image_url: festivalImageUrl,
+    festival_banner_link: festivalLink || "/deals",
+    festival_banner_overlay_opacity: overlayOpacity,
+    festival_accent_color: accentHex,
+  };
+
   return (
-    <form onSubmit={handleSave} className="space-y-6 max-w-3xl">
+    <form onSubmit={handleSave} className="space-y-6 max-w-4xl">
       <Card variant="surface" className="p-6 space-y-4">
         <h2 className="font-editorial text-xl text-[var(--text-primary)]">
           Contact &amp; Footer
@@ -113,13 +146,38 @@ export function SiteSettingsForm({ initial }: { initial: SiteSettings }) {
       </Card>
 
       <Card variant="surface" className="p-6 space-y-4">
+        <h2 className="font-editorial text-xl text-[var(--text-primary)]">
+          Default Affiliate Tags
+        </h2>
+        <p className="text-xs text-[var(--text-secondary)]">
+          Applied automatically when adding or replacing Amazon India or
+          Flipkart product URLs.
+        </p>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Input
+            label="Amazon India Associate Tag (?tag=)"
+            value={amazonTag}
+            onChange={(e) => setAmazonTag(e.target.value)}
+            placeholder="watchospec-21"
+          />
+          <Input
+            label="Flipkart Affiliate ID (?affid=)"
+            value={flipkartTag}
+            onChange={(e) => setFlipkartTag(e.target.value)}
+            placeholder="watchospec"
+          />
+        </div>
+      </Card>
+
+      <Card variant="surface" className="p-6 space-y-4">
         <div className="flex items-center justify-between">
           <div>
             <h2 className="font-editorial text-xl text-[var(--text-primary)]">
-              Festival Banner &amp; Accent Override
+              Festival &amp; Sale Banner (Wallpaper + Overlay)
             </h2>
             <p className="text-xs text-[var(--text-secondary)]">
-              Single manual on/off toggle with WCAG AA contrast validation.
+              Single manual toggle with custom background wallpaper, dark scrim
+              overlay, and WCAG AA contrast validation.
             </p>
           </div>
           <label className="inline-flex items-center gap-2 text-sm font-medium">
@@ -133,18 +191,50 @@ export function SiteSettingsForm({ initial }: { initial: SiteSettings }) {
           </label>
         </div>
 
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Input
+            label="Banner Headline"
+            value={festivalHeadline}
+            onChange={(e) => setFestivalHeadline(e.target.value)}
+            placeholder="Independence Day Horology Edit"
+          />
+          <Input
+            label="CTA Link"
+            value={festivalLink}
+            onChange={(e) => setFestivalLink(e.target.value)}
+            placeholder="https://watchospec.in/deals"
+          />
+        </div>
+
         <Input
-          label="Banner Headline"
-          value={festivalHeadline}
-          onChange={(e) => setFestivalHeadline(e.target.value)}
-          placeholder="Diwali Watch Guide 2026"
+          label="Banner Subtext (optional)"
+          value={festivalSubtext}
+          onChange={(e) => setFestivalSubtext(e.target.value)}
+          placeholder="Verified INR prices and retailer deals across traditional watchmakers."
         />
-        <Input
-          label="Banner Link (optional)"
-          value={festivalLink}
-          onChange={(e) => setFestivalLink(e.target.value)}
-          placeholder="https://watchospec.in/deals"
-        />
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Input
+            label="Background Wallpaper URL (or /images/festival-wallpaper.svg)"
+            value={festivalImageUrl}
+            onChange={(e) => setFestivalImageUrl(e.target.value)}
+            placeholder="/images/festival-wallpaper.svg"
+          />
+          <div className="space-y-1.5">
+            <label className="block text-xs font-medium text-[var(--text-primary)]">
+              Dark Overlay Opacity ({overlayOpacity}%)
+            </label>
+            <input
+              type="range"
+              min={0}
+              max={90}
+              value={overlayOpacity}
+              onChange={(e) => setOverlayOpacity(Number(e.target.value))}
+              className="mt-2 w-full accent-[var(--brand-deep)]"
+            />
+          </div>
+        </div>
+
         <Input
           label="Accent Color Hex"
           value={accentHex}
@@ -163,6 +253,15 @@ export function SiteSettingsForm({ initial }: { initial: SiteSettings }) {
         ) : (
           <Alert variant="danger">{contrastCheck.reason}</Alert>
         )}
+
+        <div className="space-y-2 pt-2">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+            Banner Wallpaper &amp; Overlay Preview
+          </p>
+          <div className="overflow-hidden rounded-[6px] border border-[var(--border-hairline)]">
+            <FestivalBanner settings={previewSettings} />
+          </div>
+        </div>
       </Card>
 
       <Card variant="surface" className="p-6 space-y-4">

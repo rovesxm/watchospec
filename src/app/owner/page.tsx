@@ -11,18 +11,25 @@ export default async function OwnerOverviewPage() {
   let totalWatches = 0;
   let totalBrands = 0;
   let totalComparisons = 0;
+  let totalAffiliateClicks = 0;
 
   if (supabase) {
-    const [usersRes, watchesRes, brandsRes, cmpRes] = await Promise.all([
+    const [usersRes, watchesRes, brandsRes, cmpRes, affRes] = await Promise.all([
       supabase.from("profiles").select("id", { count: "exact", head: true }),
       supabase.from("watches").select("id", { count: "exact", head: true }),
       supabase.from("brands").select("id", { count: "exact", head: true }),
       supabase.from("saved_comparisons").select("id", { count: "exact", head: true }),
+      supabase.from("affiliate_products").select("click_count"),
     ]);
     totalUsers = usersRes.count ?? 0;
     totalWatches = watchesRes.count ?? 0;
     totalBrands = brandsRes.count ?? 0;
     totalComparisons = cmpRes.count ?? 0;
+    totalAffiliateClicks = (affRes.data ?? []).reduce(
+      (sum: number, r: { click_count: number | null }) =>
+        sum + (r.click_count ?? 0),
+      0
+    );
   }
 
   const businessMetrics = [
@@ -30,7 +37,7 @@ export default async function OwnerOverviewPage() {
     { label: "Total Watches", value: totalWatches, phase: "Live (Phase 2)" },
     { label: "Total Brands", value: totalBrands, phase: "Live (Phase 2)" },
     { label: "Saved Comparisons", value: totalComparisons, phase: "Live (Phase 3)" },
-    { label: "Affiliate Clicks", value: 0, phase: "Activates Phase 4" },
+    { label: "Affiliate Clicks", value: totalAffiliateClicks, phase: "Live (Phase 4)" },
     { label: "Daily Votes", value: 0, phase: "Activates Phase 5" },
     { label: "Marketplace Listings", value: 0, phase: "Activates Phase 7" },
     { label: "Boost Revenue (₹)", value: "₹0", phase: "Activates Phase 8" },

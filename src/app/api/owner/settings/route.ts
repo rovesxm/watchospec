@@ -34,8 +34,14 @@ export async function PATCH(request: NextRequest) {
       social_links: parsed.data.social_links,
       festival_banner_enabled: parsed.data.festival_banner_enabled,
       festival_banner_headline: parsed.data.festival_banner_headline,
+      festival_banner_subtext: parsed.data.festival_banner_subtext,
+      festival_banner_image_url: parsed.data.festival_banner_image_url,
       festival_banner_link: parsed.data.festival_banner_link,
+      festival_banner_overlay_opacity:
+        parsed.data.festival_banner_overlay_opacity,
       festival_accent_color: parsed.data.festival_accent_color,
+      amazon_affiliate_tag: parsed.data.amazon_affiliate_tag,
+      flipkart_affiliate_tag: parsed.data.flipkart_affiliate_tag,
       pro_mode_price_inr: parsed.data.pro_mode_price_inr,
     })
     .eq("id", 1);

@@ -21,37 +21,20 @@ import type {
 } from "@/types/database";
 import type { TrendingComparisonView } from "@/lib/data/comparisons";
 
-export function FestivalBannerSection({ settings }: { settings: SiteSettings }) {
-  if (!settings.festival_banner_enabled || !settings.festival_banner_headline) {
-    return null;
-  }
+import { FestivalBanner } from "./FestivalBanner";
 
+export function FestivalBannerSection({
+  settings,
+  isSampleFallback = false,
+}: {
+  settings: SiteSettings;
+  isSampleFallback?: boolean;
+}) {
   return (
-    <div
-      className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)]"
-      style={
-        settings.festival_accent_color
-          ? { borderBottomColor: settings.festival_accent_color }
-          : undefined
-      }
-    >
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 text-sm sm:px-6 lg:px-8">
-        <div className="flex items-center gap-2.5">
-          <Badge variant="brass">Seasonal Feature</Badge>
-          <p className="font-medium text-[var(--text-primary)]">
-            {settings.festival_banner_headline}
-          </p>
-        </div>
-        {settings.festival_banner_link && (
-          <a
-            href={settings.festival_banner_link}
-            className="text-xs font-semibold text-[var(--accent-text)] underline underline-offset-4"
-          >
-            Explore feature
-          </a>
-        )}
-      </div>
-    </div>
+    <FestivalBanner
+      settings={settings}
+      isSampleFallback={isSampleFallback}
+    />
   );
 }
 
