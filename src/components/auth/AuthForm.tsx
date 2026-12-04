@@ -177,7 +177,8 @@ export function AuthForm({
         <Alert variant="warning" title="Supabase Auth: Not configured">
           Authentication will activate once{" "}
           <code>NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
-          <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> are set in{" "}
+          <code>NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY</code> (or{" "}
+          <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code>) are set in{" "}
           <code>.env.local</code> and <code>supabase/migrations/0001_phase1.sql</code>{" "}
           is applied.
         </Alert>

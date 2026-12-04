@@ -484,24 +484,32 @@ export async function getBrandBySlug(slug: string): Promise<{
   watches: WatchWithRelations[];
   source: "supabase" | "fallback";
 }> {
-  if (!isSupabaseConfigured()) {
+  const fallbackBrandResult = () => {
     const brand = FALLBACK_BRANDS.find((b) => b.slug === slug) ?? null;
     const watches = brand
       ? FALLBACK_WATCHES.filter((w) => w.brand_id === brand.id)
       : [];
-    return { brand, watches, source: "fallback" };
+    return { brand, watches, source: "fallback" as const };
+  };
+
+  if (!isSupabaseConfigured()) {
+    return fallbackBrandResult();
   }
 
   const supabase = await createServerSupabaseClient();
   if (!supabase) {
-    return { brand: null, watches: [], source: "fallback" };
+    return fallbackBrandResult();
   }
 
-  const { data: brand } = await supabase
+  const { data: brand, error } = await supabase
     .from("brands")
     .select("*")
     .eq("slug", slug)
     .maybeSingle<Brand>();
+
+  if (error) {
+    return fallbackBrandResult();
+  }
 
   if (!brand) {
     return { brand: null, watches: [], source: "supabase" };
@@ -574,7 +582,7 @@ export async function getWatchBySlug(slug: string): Promise<{
   related: WatchWithRelations[];
   source: "supabase" | "fallback";
 }> {
-  if (!isSupabaseConfigured()) {
+  const fallbackWatchResult = () => {
     const watch = FALLBACK_WATCHES.find((w) => w.slug === slug) ?? null;
     const related = watch
       ? FALLBACK_WATCHES.filter(
@@ -583,15 +591,19 @@ export async function getWatchBySlug(slug: string): Promise<{
             (w.category === watch.category || w.brand_id === watch.brand_id)
         ).slice(0, 4)
       : [];
-    return { watch, related, source: "fallback" };
+    return { watch, related, source: "fallback" as const };
+  };
+
+  if (!isSupabaseConfigured()) {
+    return fallbackWatchResult();
   }
 
   const supabase = await createServerSupabaseClient();
   if (!supabase) {
-    return { watch: null, related: [], source: "fallback" };
+    return fallbackWatchResult();
   }
 
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("watches")
     .select(
       `
@@ -606,6 +618,10 @@ export async function getWatchBySlug(slug: string): Promise<{
     .eq("slug", slug)
     .eq("status", "published")
     .maybeSingle();
+
+  if (error) {
+    return fallbackWatchResult();
+  }
 
   if (!data) {
     return { watch: null, related: [], source: "supabase" };

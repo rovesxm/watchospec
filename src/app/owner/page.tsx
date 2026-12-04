@@ -51,7 +51,7 @@ export default async function OwnerOverviewPage() {
       ) : (
         <Badge variant="warning">Not configured</Badge>
       ),
-      "NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY",
+      "NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (or ANON_KEY)",
     ],
     [
       "Supabase Service Role",

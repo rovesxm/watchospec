@@ -1,8 +1,20 @@
-export function isSupabaseConfigured(): boolean {
+export function getSupabaseUrl(): string | null {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
-  if (!url || !key) return false;
-  return url.startsWith("https://") || url.startsWith("http://");
+  if (!url || (!url.startsWith("https://") && !url.startsWith("http://"))) {
+    return null;
+  }
+  return url;
+}
+
+export function getSupabasePublishableKey(): string | null {
+  const key =
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim() ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
+  return key && key.length > 0 ? key : null;
+}
+
+export function isSupabaseConfigured(): boolean {
+  return Boolean(getSupabaseUrl() && getSupabasePublishableKey());
 }
 
 export function isServiceRoleConfigured(): boolean {

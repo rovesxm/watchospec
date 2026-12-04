@@ -17,14 +17,9 @@ export async function GET(
   const { id } = await params;
   const referrer = request.headers.get("referer") ?? null;
 
-  if (!isSupabaseConfigured()) {
+  const fallbackRedirect = () => {
     const sample = FALLBACK_AFFILIATE_PRODUCTS.find((p) => p.id === id);
-    if (!sample) {
-      return NextResponse.json(
-        { error: "Affiliate product not found." },
-        { status: 404 }
-      );
-    }
+    if (!sample) return null;
     const resolved = resolveOutboundAffiliateUrl({
       direct_product_url: sample.direct_product_url,
       affiliate_url: sample.affiliate_url,
@@ -32,6 +27,17 @@ export async function GET(
       affiliate_tag_applied: sample.affiliate_tag_applied,
     });
     return NextResponse.redirect(resolved.url);
+  };
+
+  if (!isSupabaseConfigured()) {
+    const res = fallbackRedirect();
+    return (
+      res ??
+      NextResponse.json(
+        { error: "Affiliate product not found." },
+        { status: 404 }
+      )
+    );
   }
 
   const supabase = await createServerSupabaseClient();
@@ -42,7 +48,7 @@ export async function GET(
     );
   }
 
-  const { data: product } = await supabase
+  const { data: product, error } = await supabase
     .from("affiliate_products")
     .select("id, retailer, direct_product_url, affiliate_url, affiliate_tag_applied")
     .eq("id", id)
@@ -53,6 +59,11 @@ export async function GET(
       affiliate_url: string;
       affiliate_tag_applied: string | null;
     }>();
+
+  if (error) {
+    const res = fallbackRedirect();
+    if (res) return res;
+  }
 
   if (!product) {
     return NextResponse.json(

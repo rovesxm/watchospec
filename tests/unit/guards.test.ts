@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { evaluateOwnerAccess } from "@/lib/auth/guards";
+import { getSupabasePublishableKey, isSupabaseConfigured } from "@/lib/env";
 import type { Profile } from "@/types/database";
 
 const baseProfile: Profile = {
@@ -79,6 +80,33 @@ describe("evaluateOwnerAccess", () => {
     expect(res.ok).toBe(true);
     if (res.ok) {
       expect(res.context.email).toBe("somkhandai09@gmail.com");
+    }
+  });
+});
+
+describe("Supabase publishable & anon key resolution", () => {
+  it("supports both NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY and NEXT_PUBLIC_SUPABASE_ANON_KEY", () => {
+    const prevUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const prevPub = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+    const prevAnon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+    try {
+      process.env.NEXT_PUBLIC_SUPABASE_URL = "https://example.supabase.co";
+      delete process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = "anon-key-123";
+      expect(getSupabasePublishableKey()).toBe("anon-key-123");
+      expect(isSupabaseConfigured()).toBe(true);
+
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_abc";
+      expect(getSupabasePublishableKey()).toBe("sb_publishable_abc");
+      expect(isSupabaseConfigured()).toBe(true);
+    } finally {
+      if (prevUrl === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+      else process.env.NEXT_PUBLIC_SUPABASE_URL = prevUrl;
+      if (prevPub === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+      else process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = prevPub;
+      if (prevAnon === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+      else process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = prevAnon;
     }
   });
 });

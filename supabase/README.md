@@ -5,7 +5,7 @@
 3. Copy `.env.local.example` to `.env.local` and fill in:
    - `OWNER_EMAIL=somkhandai09@gmail.com`
    - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (and/or `NEXT_PUBLIC_SUPABASE_ANON_KEY`)
    - `SUPABASE_SERVICE_ROLE_KEY`
 4. In Supabase **Authentication -> URL Configuration**, add:
    - Site URL: `http://localhost:3000`
