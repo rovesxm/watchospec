@@ -85,7 +85,8 @@ export function Breadcrumb({ items }: { items: BreadcrumbItem[] }) {
             {item.href && !isLast ? (
               <Link
                 href={item.href}
-                className="transition-colors hover:text-[var(--text-primary)]"
+                prefetch={true}
+                className="transition-opacity hover:text-[var(--text-primary)]"
               >
                 {item.label}
               </Link>

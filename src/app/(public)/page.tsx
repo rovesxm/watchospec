@@ -25,7 +25,7 @@ export default async function HomePage() {
     getPublishedWatches(),
     getPublishedBrands(),
     getTrendingComparisons(),
-    getDailyPoll(null),
+    getDailyPoll(null, { skipCookie: true }),
   ]);
 
   return (

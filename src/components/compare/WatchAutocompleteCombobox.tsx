@@ -75,7 +75,7 @@ export function buildWatchSuggestions(params: {
         slug: w.slug,
         watch: w,
       });
-      if (catalogue.length >= 6) break;
+      if (catalogue.length >= (q ? 20 : 10)) break;
     }
   }
 
@@ -91,7 +91,7 @@ export function buildWatchSuggestions(params: {
         query: c.reference ? `${label} ${c.reference}` : label,
         cached: c,
       });
-      if (verifiedCache.length >= 6) break;
+      if (verifiedCache.length >= 10) break;
     }
   }
 
@@ -114,7 +114,7 @@ export function buildWatchSuggestions(params: {
         query: `${entry.brand} ${entry.model_name} ${entry.reference}`.trim(),
         entry,
       });
-      if (directory.length >= 10) break;
+      if (directory.length >= 20) break;
     }
   }
 

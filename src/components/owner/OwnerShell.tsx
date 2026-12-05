@@ -106,6 +106,7 @@ export function OwnerShell({
           </div>
           <Link
             href="/"
+            prefetch={true}
             className="inline-flex items-center gap-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
           >
             <ExternalLink className="h-3.5 w-3.5" /> View Public Site
@@ -133,6 +134,7 @@ export function OwnerShell({
           <div className="flex items-center gap-2.5">
             <Link
               href="/"
+              prefetch={true}
               className="text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hidden sm:inline"
             >
               Public Site

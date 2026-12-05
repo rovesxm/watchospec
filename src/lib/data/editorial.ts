@@ -189,7 +189,8 @@ export async function getLatestPublicReviews(): Promise<{
 }
 
 export async function getDailyPoll(
-  currentUserId: string | null
+  currentUserId: string | null,
+  pollOptions?: { skipCookie?: boolean }
 ): Promise<DailyPollData | null> {
   const [{ settings }, { watches }] = await Promise.all([
     getSiteSettings(),
@@ -229,7 +230,9 @@ export async function getDailyPoll(
     storedPoll?.question?.trim() ||
     "Which timepiece earns your wrist today?";
 
-  const cookieVotedWatchId = await getVotedWatchFromCookie(pollDate);
+  const cookieVotedWatchId = pollOptions?.skipCookie
+    ? null
+    : await getVotedWatchFromCookie(pollDate);
 
   const client = await getReadableClient();
   if (!client) {

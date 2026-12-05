@@ -563,10 +563,14 @@ export function CompareClient({
 
   const watchSelectOptions = [
     { value: "", label: "Add optional watch from catalogue…" },
-    ...allWatches.map((w) => ({
-      value: w.slug,
-      label: `${w.brand.name} ${w.name}`,
-    })),
+    ...[...allWatches]
+      .sort((a, b) =>
+        `${a.brand.name} ${a.name}`.localeCompare(`${b.brand.name} ${b.name}`)
+      )
+      .map((w) => ({
+        value: w.slug,
+        label: `${w.brand.name} ${w.name}`,
+      })),
   ];
 
   const suggestedWatches = allWatches

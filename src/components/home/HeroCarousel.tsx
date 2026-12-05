@@ -1,8 +1,9 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Scale, Store } from "lucide-react";
 import { ButtonLink } from "@/components/ui";
 import { WristwatchDialWidget } from "./WristwatchDialWidget";
 
@@ -101,6 +102,27 @@ export function HeroCarousel() {
                   {slide.secondaryCta.label}
                 </ButtonLink>
               </div>
+
+              {/* Obvious Mobile Quick Actions right above Live Calibre widget */}
+              <div className="grid grid-cols-2 gap-2.5 pt-2 lg:hidden">
+                <Link
+                  href="/compare"
+                  prefetch={true}
+                  className="flex items-center justify-center gap-2 rounded-[5px] border border-[#C4A05E]/55 bg-white/10 px-3 py-2.5 text-xs font-semibold text-[#F7F4EE] transition-opacity duration-150 hover:bg-white/15"
+                >
+                  <Scale className="h-3.5 w-3.5 text-[#C4A05E]" />
+                  Compare Watches
+                </Link>
+                <Link
+                  href="/marketplace"
+                  prefetch={true}
+                  className="flex items-center justify-center gap-2 rounded-[5px] border border-[#C4A05E]/55 bg-white/10 px-3 py-2.5 text-xs font-semibold text-[#F7F4EE] transition-opacity duration-150 hover:bg-white/15"
+                >
+                  <Store className="h-3.5 w-3.5 text-[#C4A05E]" />
+                  Marketplace
+                </Link>
+              </div>
+
               <p className="pt-2 text-xs text-[#C8C2B5]">
                 {slide.editorialNote}
               </p>

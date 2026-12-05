@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 
 export interface DropdownItem {
   label: string;
@@ -53,19 +54,20 @@ export function Dropdown({
         >
           {items.map((item, idx) =>
             item.href ? (
-              <a
+              <Link
                 key={`${item.label}-${idx}`}
                 href={item.href}
+                prefetch={true}
                 role="menuitem"
                 onClick={() => setOpen(false)}
-                className={`block px-3.5 py-2 text-xs transition-colors hover:bg-[var(--bg-subtle)] ${
+                className={`block px-3.5 py-2 text-xs transition-opacity hover:bg-[var(--bg-subtle)] ${
                   item.danger
                     ? "text-[var(--status-danger)]"
                     : "text-[var(--text-primary)]"
                 }`}
               >
                 {item.label}
-              </a>
+              </Link>
             ) : (
               <button
                 key={`${item.label}-${idx}`}

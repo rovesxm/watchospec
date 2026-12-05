@@ -14,8 +14,8 @@ import {
 } from "lucide-react";
 import { ThemeToggle } from "./ThemeProvider";
 import { useCompareTray } from "./CompareTrayContext";
-import { Button, ButtonLink, Drawer, Modal, Input, Badge } from "@/components/ui";
-import { STARTER_BRANDS, STARTER_WATCH_PREVIEWS } from "@/lib/data/sample-preview";
+import { Button, ButtonLink, Drawer, Modal, Input } from "@/components/ui";
+import { EXPANDED_BRANDS, EXPANDED_WATCHES } from "@/data/expandedCatalogue";
 
 const PRIMARY_LINKS = [
   { href: "/", label: "Home" },
@@ -52,17 +52,18 @@ export function Navbar({
 
   const normalizedQuery = query.trim().toLowerCase();
   const matchedWatches = normalizedQuery
-    ? STARTER_WATCH_PREVIEWS.filter(
+    ? EXPANDED_WATCHES.filter(
         (w) =>
           w.name.toLowerCase().includes(normalizedQuery) ||
-          w.brand.toLowerCase().includes(normalizedQuery)
-      )
-    : STARTER_WATCH_PREVIEWS.slice(0, 4);
+          w.brand.name.toLowerCase().includes(normalizedQuery) ||
+          (w.reference_number ?? "").toLowerCase().includes(normalizedQuery)
+      ).slice(0, 6)
+    : EXPANDED_WATCHES.slice(0, 6);
 
   const matchedBrands = normalizedQuery
-    ? STARTER_BRANDS.filter((b) =>
+    ? EXPANDED_BRANDS.filter((b) =>
         b.name.toLowerCase().includes(normalizedQuery)
-      )
+      ).slice(0, 8)
     : [];
 
   const handleSearchSubmit = (e: React.FormEvent) => {
@@ -241,54 +242,75 @@ export function Navbar({
         title="WatchoSpec Menu"
         side="left"
       >
-        <div className="flex flex-col gap-6">
-          <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
-            {PRIMARY_LINKS.map((link) => {
-              const isActive =
-                link.href === "/"
-                  ? pathname === "/"
-                  : pathname.startsWith(link.href);
-              return (
+        <div className="flex flex-col gap-5">
+          <div className="space-y-1.5">
+            <p className="px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-secondary)]">
+              Explore
+            </p>
+            <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
+              {[
+                { href: "/reviews", label: "Reviews" },
+                { href: "/deals", label: "Deals" },
+                { href: "/pro-fit", label: "Pro Fit" },
+                { href: "/pro-fit#guide", label: "Pro Fit Guide" },
+                { href: "/awards", label: "Year-End Awards" },
+                { href: "/favorites", label: "Favorites" },
+              ].map((link) => {
+                const baseHref = link.href.split("#")[0]!;
+                const isActive = pathname.startsWith(baseHref);
+                return (
+                  <Link
+                    key={link.label}
+                    href={link.href}
+                    prefetch={true}
+                    onClick={() => setMobileOpen(false)}
+                    className={`rounded-[5px] px-3 py-2.5 text-sm font-medium ${
+                      isActive
+                        ? "bg-[var(--bg-subtle)] text-[var(--text-primary)]"
+                        : "text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+                    }`}
+                  >
+                    {link.label}
+                  </Link>
+                );
+              })}
+            </nav>
+          </div>
+
+          <div className="space-y-1.5 border-t border-[var(--border-hairline)] pt-4">
+            <p className="px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-secondary)]">
+              Core Sections
+            </p>
+            <div className="grid grid-cols-2 gap-1.5 px-1">
+              {PRIMARY_LINKS.slice(0, 5).map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
                   prefetch={true}
                   onClick={() => setMobileOpen(false)}
-                  className={`rounded-[5px] px-3 py-2.5 text-sm font-medium ${
-                    isActive
-                      ? "bg-[var(--bg-subtle)] text-[var(--text-primary)]"
-                      : "text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
-                  }`}
+                  className="rounded-[5px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/50 px-2.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-color)]"
                 >
                   {link.label}
                 </Link>
-              );
-            })}
-            <Link
-              href="/pro-fit"
-              prefetch={true}
-              onClick={() => setMobileOpen(false)}
-              className="rounded-[5px] px-3 py-2.5 text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
-            >
-              Pro Fit Guide
-            </Link>
-            <Link
-              href="/awards"
-              prefetch={true}
-              onClick={() => setMobileOpen(false)}
-              className="rounded-[5px] px-3 py-2.5 text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
-            >
-              Year-End Awards
-            </Link>
-            <Link
-              href="/favorites"
-              prefetch={true}
-              onClick={() => setMobileOpen(false)}
-              className="rounded-[5px] px-3 py-2.5 text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
-            >
-              Favorites
-            </Link>
-          </nav>
+              ))}
+              <Link
+                href="/marketplace"
+                prefetch={true}
+                onClick={() => setMobileOpen(false)}
+                className="rounded-[5px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/50 px-2.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-color)]"
+              >
+                Marketplace
+              </Link>
+              <Link
+                href="/brands"
+                prefetch={true}
+                onClick={() => setMobileOpen(false)}
+                className="rounded-[5px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/50 px-2.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-color)]"
+              >
+                Brands
+              </Link>
+            </div>
+          </div>
 
           <div className="border-t border-[var(--border-hairline)] pt-4 space-y-2">
             {user ? (
@@ -339,7 +361,7 @@ export function Navbar({
         open={searchOpen}
         onClose={() => setSearchOpen(false)}
         title="Search WatchoSpec"
-        description="Search starter catalogue watches and brands. Full database search activates in Phase 2."
+        description="Search all A–Z brands (Alba to Zodiac) and verified wristwatches."
       >
         <form onSubmit={handleSearchSubmit} className="space-y-4">
           <div className="flex gap-2">
@@ -378,13 +400,12 @@ export function Navbar({
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                Starter Watch Previews
+                Watches ({EXPANDED_WATCHES.length})
               </p>
-              <Badge variant="sample">Sample Data</Badge>
             </div>
             {matchedWatches.length === 0 ? (
               <p className="py-4 text-center text-xs text-[var(--text-secondary)]">
-                No starter previews match &ldquo;{query}&rdquo;.
+                No catalogue watches match &ldquo;{query}&rdquo;.
               </p>
             ) : (
               <ul className="divide-y divide-[var(--border-hairline)] rounded-[5px] border border-[var(--border-hairline)]">
@@ -398,14 +419,14 @@ export function Navbar({
                     >
                       <span>
                         <span className="text-xs text-[var(--text-secondary)]">
-                          {w.brand} ·{" "}
+                          {w.brand.name} ·{" "}
                         </span>
                         <span className="font-medium text-[var(--text-primary)]">
                           {w.name}
                         </span>
                       </span>
-                      <span className="text-xs text-[var(--text-secondary)]">
-                        {w.movementType}
+                      <span className="text-xs capitalize text-[var(--text-secondary)]">
+                        {w.movement_type?.replace("_", " ") ?? "Watch"}
                       </span>
                     </Link>
                   </li>
@@ -427,7 +448,7 @@ export function Navbar({
           <div className="space-y-3">
             <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
               Select 2 to 4 traditional wristwatches to compare specifications
-              side by side. Full Green-Bar comparison launches in Phase 3.
+              side by side in one clean view.
             </p>
             {compareItems.length === 0 ? (
               <div className="rounded-[6px] border border-dashed border-[var(--border-hairline)] p-6 text-center text-xs text-[var(--text-secondary)]">
