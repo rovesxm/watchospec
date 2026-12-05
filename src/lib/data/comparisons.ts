@@ -77,7 +77,8 @@ export async function getTrendingComparisons(): Promise<{
           title: pair.title,
           shareSlug: resolved.map((w) => w.slug).join(","),
           watches: resolved,
-          isSample: true,
+          isSample:
+            source === "fallback" || resolved.some((w) => w.is_sample),
         };
       })
       .filter((item): item is TrendingComparisonView => Boolean(item));

@@ -88,10 +88,18 @@ export function Navbar({
               India&apos;s Watch Specification &amp; Comparison Journal · INR (₹)
             </span>
             <div className="hidden items-center gap-4 sm:flex">
-              <Link href="/pro-fit" prefetch={true} className="hover:text-[var(--text-primary)]">
+              <Link
+                href="/pro-fit"
+                prefetch={true}
+                className="whitespace-nowrap hover:text-[var(--text-primary)]"
+              >
                 Pro Fit Guide
               </Link>
-              <Link href="/awards" prefetch={true} className="hover:text-[var(--text-primary)]">
+              <Link
+                href="/awards"
+                prefetch={true}
+                className="whitespace-nowrap hover:text-[var(--text-primary)]"
+              >
                 Year-End Awards
               </Link>
             </div>
@@ -99,8 +107,8 @@ export function Navbar({
         </div>
 
         {/* Main navigation bar */}
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+          <div className="flex shrink-0 items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
@@ -137,7 +145,7 @@ export function Navbar({
 
           <nav
             aria-label="Primary navigation"
-            className="hidden items-center gap-1 lg:flex"
+            className="hidden items-center gap-0.5 lg:flex xl:gap-1"
           >
             {PRIMARY_LINKS.map((link) => {
               const isActive =
@@ -149,7 +157,7 @@ export function Navbar({
                   key={link.href}
                   href={link.href}
                   prefetch={true}
-                  className={`rounded-[5px] px-3 py-2 text-sm font-medium transition-opacity duration-150 ease-out ${
+                  className={`whitespace-nowrap shrink-0 rounded-[5px] px-2 py-2 text-[13px] font-medium transition-opacity duration-150 ease-out xl:px-3 xl:text-sm ${
                     isActive
                       ? "bg-[var(--bg-subtle)] text-[var(--text-primary)]"
                       : "text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]/60 hover:text-[var(--text-primary)]"
@@ -162,25 +170,25 @@ export function Navbar({
           </nav>
 
           {/* Right action cluster */}
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 xl:gap-2">
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
               aria-label="Search watches and brands"
-              className="inline-flex h-9 items-center gap-2 rounded-[5px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 text-xs text-[var(--text-secondary)] transition-opacity duration-150 ease-out hover:border-[var(--accent-color)] hover:text-[var(--text-primary)] sm:px-3"
+              className="inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-[5px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 text-xs text-[var(--text-secondary)] transition-opacity duration-150 ease-out hover:border-[var(--accent-color)] hover:text-[var(--text-primary)] xl:px-3"
             >
-              <Search className="h-3.5 w-3.5" />
-              <span className="hidden md:inline">Search watches…</span>
+              <Search className="h-3.5 w-3.5 shrink-0" />
+              <span className="hidden whitespace-nowrap xl:inline">Search watches…</span>
             </button>
 
             <button
               type="button"
               onClick={() => setTrayOpen(true)}
               aria-label={`Open compare tray (${compareItems.length} watches)`}
-              className="relative inline-flex h-9 items-center gap-1.5 rounded-[5px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 text-xs font-medium text-[var(--text-primary)] transition-opacity duration-150 ease-out hover:border-[var(--accent-color)]"
+              className="relative inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-[5px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 text-xs font-medium text-[var(--text-primary)] transition-opacity duration-150 ease-out hover:border-[var(--accent-color)]"
             >
-              <Scale className="h-3.5 w-3.5 text-[var(--accent-text)]" />
-              <span className="hidden sm:inline">Compare</span>
+              <Scale className="h-3.5 w-3.5 shrink-0 text-[var(--accent-text)]" />
+              <span className="hidden whitespace-nowrap sm:inline">Compare</span>
               <span className="inline-flex h-4 min-w-[16px] items-center justify-center rounded-[3px] bg-[var(--brand-deep)] px-1 text-[10px] font-semibold text-[var(--brand-deep-foreground)] tabular-nums">
                 {compareItems.length}
               </span>

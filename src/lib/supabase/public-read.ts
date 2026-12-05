@@ -1,8 +1,12 @@
 import { revalidateTag, unstable_cache } from "next/cache";
 import { createClient } from "@supabase/supabase-js";
-import { getSupabasePublishableKey, getSupabaseUrl } from "@/lib/env";
+import {
+  getSupabasePublishableKey,
+  getSupabaseUrl,
+  isSupabaseConfigured,
+} from "@/lib/env";
 
-export const SUPABASE_QUERY_TIMEOUT_MS = 1200;
+export const SUPABASE_QUERY_TIMEOUT_MS = 4500;
 
 /**
  * Stateless Supabase client safe inside Next.js `unstable_cache` (does not touch cookies()).
@@ -50,7 +54,9 @@ export async function withSupabaseTimeout<T>(
 }
 
 /**
- * Safe wrapper around `unstable_cache` that degrades cleanly in non-Next test runners.
+ * Safe wrapper around `unstable_cache` that degrades cleanly in non-Next test runners
+ * and refuses to poison the persistent Next.js cache with transient `source: "fallback"`
+ * responses (e.g. during sandboxed/offline builds or cold network blips).
  */
 export function cachedPublicQuery<Args extends unknown[], T>(
   fn: (...args: Args) => Promise<T>,
@@ -60,7 +66,23 @@ export function cachedPublicQuery<Args extends unknown[], T>(
   if (typeof process !== "undefined" && process.env.VITEST) {
     return fn;
   }
-  const wrapped = unstable_cache(fn, keyParts, options);
+  const wrapped = unstable_cache(
+    async (...args: Args) => {
+      const res = await fn(...args);
+      if (
+        isSupabaseConfigured() &&
+        res &&
+        typeof res === "object" &&
+        "source" in res &&
+        (res as { source?: unknown }).source === "fallback"
+      ) {
+        throw new Error("SKIP_CACHE_ON_FALLBACK");
+      }
+      return res;
+    },
+    keyParts,
+    options
+  );
   return async (...args: Args) => {
     try {
       return await wrapped(...args);

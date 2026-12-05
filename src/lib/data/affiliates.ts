@@ -159,7 +159,7 @@ const fetchAffiliateProductsCached = cachedPublicQuery(
       return { products: FALLBACK_AFFILIATE_PRODUCTS, source: "fallback" };
     }
 
-    const { data, error } = await withSupabaseTimeout(
+    let { data, error } = await withSupabaseTimeout(
       supabase
         .from("affiliate_products")
         .select(
@@ -178,6 +178,19 @@ const fetchAffiliateProductsCached = cachedPublicQuery(
         .order("is_featured", { ascending: false }),
       { data: null, error: { message: "timeout" } }
     );
+
+    if (error && /permission denied/i.test(error.message ?? "")) {
+      const simpleRes = await withSupabaseTimeout(
+        supabase
+          .from("affiliate_products")
+          .select("*, watch:watches!inner(*, brand:brands(*))")
+          .eq("watch.status", "published")
+          .order("is_featured", { ascending: false }),
+        { data: null, error: { message: "timeout" } }
+      );
+      data = simpleRes.data;
+      error = simpleRes.error;
+    }
 
     if (error || !data || data.length === 0) {
       return { products: FALLBACK_AFFILIATE_PRODUCTS, source: "fallback" };

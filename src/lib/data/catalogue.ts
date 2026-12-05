@@ -616,6 +616,8 @@ const fetchPublishedBrandsCached = cachedPublicQuery(
 );
 
 const MEMORY_CATALOGUE_TTL_MS = 60_000;
+const MEMORY_FALLBACK_TTL_MS = 5_000;
+let skipAuxWatchJoins = false;
 let memoryBrandsCache: {
   data: { brands: Brand[]; source: "supabase" | "fallback" };
   expiresAt: number;
@@ -626,6 +628,7 @@ let memoryWatchesCache: {
 } | null = null;
 
 export function invalidateCatalogueMemoryCache() {
+  skipAuxWatchJoins = false;
   memoryBrandsCache = null;
   memoryWatchesCache = null;
 }
@@ -638,9 +641,13 @@ export async function getPublishedBrands(): Promise<{
     return memoryBrandsCache.data;
   }
   const result = await fetchPublishedBrandsCached();
+  const ttl =
+    result.source === "supabase"
+      ? MEMORY_CATALOGUE_TTL_MS
+      : MEMORY_FALLBACK_TTL_MS;
   memoryBrandsCache = {
     data: result,
-    expiresAt: Date.now() + MEMORY_CATALOGUE_TTL_MS,
+    expiresAt: Date.now() + ttl,
   };
   return result;
 }
@@ -681,11 +688,15 @@ const fetchAllPublishedWatchesCached = cachedPublicQuery(
       return { watches: EXPANDED_WATCHES, source: "fallback" };
     }
 
-    let { data, error } = await withSupabaseTimeout(
-      supabase
-        .from("watches")
-        .select(
-          `
+    let data: unknown[] | null = null;
+    let error: { message?: string } | null = null;
+
+    if (!skipAuxWatchJoins) {
+      const fullRes = await withSupabaseTimeout(
+        supabase
+          .from("watches")
+          .select(
+            `
           *,
           brand:brands(*),
           images:watch_images(*),
@@ -693,13 +704,19 @@ const fetchAllPublishedWatchesCached = cachedPublicQuery(
           specifications:watch_specifications(*),
           specoscore:specoscores(*)
         `
-        )
-        .eq("status", "published"),
-      { data: null, error: { message: "timeout" } }
-    );
+          )
+          .eq("status", "published"),
+        { data: null, error: { message: "timeout" } }
+      );
+      data = fullRes.data;
+      error = fullRes.error ?? null;
+      if (error && /permission denied/i.test(error.message ?? "")) {
+        skipAuxWatchJoins = true;
+      }
+    }
 
     // If auxiliary join tables lack GRANT SELECT in Supabase yet, fetch watches + brands directly
-    if (error && /permission denied/i.test(error.message ?? "")) {
+    if (skipAuxWatchJoins || (error && /permission denied/i.test(error.message ?? ""))) {
       const simpleRes = await withSupabaseTimeout(
         supabase
           .from("watches")
@@ -708,7 +725,7 @@ const fetchAllPublishedWatchesCached = cachedPublicQuery(
         { data: null, error: { message: "timeout" } }
       );
       data = simpleRes.data;
-      error = simpleRes.error;
+      error = simpleRes.error ?? null;
     }
 
     if (error || !data || data.length === 0) {
@@ -782,9 +799,13 @@ export async function getPublishedWatches(
     };
   }
   const result = await fetchAllPublishedWatchesCached();
+  const ttl =
+    result.source === "supabase"
+      ? MEMORY_CATALOGUE_TTL_MS
+      : MEMORY_FALLBACK_TTL_MS;
   memoryWatchesCache = {
     data: result,
-    expiresAt: Date.now() + MEMORY_CATALOGUE_TTL_MS,
+    expiresAt: Date.now() + ttl,
   };
   return {
     watches: filterAndSortWatches(result.watches, filters),
