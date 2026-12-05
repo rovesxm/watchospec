@@ -124,7 +124,10 @@ export default async function WatchDetailPage({
       getAwardsForWatch(watch.id),
       getReviewsForWatch(watch.id, authUser?.userId ?? null),
     ]);
-  const affiliateOffers = mergeWatchBuyOffers(watch, persistedOffers);
+  const affiliateOffers = mergeWatchBuyOffers(watch, persistedOffers, {
+    amazonTag: settings.amazon_affiliate_tag,
+    flipkartId: settings.flipkart_affiliate_tag,
+  });
   const isFavorited = favoriteIds.includes(watch.id);
   const primaryImage =
     watch.images.find((img) => img.is_primary) ?? watch.images[0] ?? null;
@@ -584,14 +587,8 @@ export default async function WatchDetailPage({
           <Card variant="surface" className="p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-editorial text-lg text-[var(--text-primary)]">
-                Where to Buy in India &amp; Official Reference
+                Where to Buy in India
               </h2>
-              <Link
-                href="/legal/affiliate-disclosure"
-                className="text-[11px] text-[var(--text-secondary)] underline underline-offset-4 hover:text-[var(--text-primary)]"
-              >
-                Affiliate disclosure
-              </Link>
             </div>
 
             <div className="divide-y divide-[var(--border-hairline)] rounded-[5px] border border-[var(--border-hairline)]">
@@ -620,22 +617,16 @@ export default async function WatchDetailPage({
                       <p className="text-[11px] text-[var(--text-secondary)]">
                         {offer.priceInr !== null
                           ? formatINR(offer.priceInr)
-                          : "Check live price"}{" "}
-                        {offer.priceAsOf
-                          ? `as of ${formatIndianDate(offer.priceAsOf)}`
-                          : ""}
-                        {" · "}
-                        {offer.isDirect ? "Direct store link" : "India retailer search"}
+                          : "Check store price"}
                         {" · "}
                         {formatAvailability(offer.availability)}
-                        {" · Live store price may vary"}
                       </p>
                     </div>
 
                     <a
                       href={offer.href}
                       target="_blank"
-                      rel="noopener noreferrer sponsored"
+                      rel="noopener noreferrer"
                       className="inline-flex h-8 items-center gap-1.5 rounded-[4px] bg-[var(--brand-deep)] px-3 text-xs font-medium text-[var(--brand-deep-foreground)] hover:bg-[var(--brand-deep-hover)]"
                     >
                       Buy on {offer.retailerLabel}
@@ -645,11 +636,6 @@ export default async function WatchDetailPage({
                 );
               })}
             </div>
-
-            <p className="text-[11px] text-[var(--text-secondary)]">
-              WatchoSpec does not sell or ship watches directly. Retailer prices
-              and availability may differ from the snapshot date above.
-            </p>
 
             {watch.official_url && (
               <a

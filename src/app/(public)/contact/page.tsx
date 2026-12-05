@@ -29,7 +29,7 @@ export default async function ContactPage() {
           </span>
         </div>
         <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-          For catalogue corrections, brand press kits, affiliate inquiries, or
+          For catalogue corrections, brand press kits, store partnerships, or
           marketplace moderation concerns, reach us directly at:
         </p>
         <a

@@ -106,15 +106,11 @@ export default async function ComparePage({
       <Breadcrumb
         items={[{ label: "Home", href: "/" }, { label: "Compare" }]}
       />
-      <div className="border-b border-[var(--border-hairline)] pb-5">
-        <p className="editorial-kicker">Flagship Comparison Engine</p>
+      <div className="border-b border-[var(--border-hairline)] pb-4">
+        <p className="editorial-kicker">Comparison Engine</p>
         <h1 className="mt-1 font-editorial text-3xl text-[var(--text-primary)] sm:text-4xl">
           Compare Watches Side by Side
         </h1>
-        <p className="mt-2 max-w-2xl text-sm text-[var(--text-secondary)]">
-          Search 270+ wristwatches or enter any model from the internet to
-          compare across Movement, Dimensions, Materials, Performance, and Value.
-        </p>
       </div>
 
       <CompareClient

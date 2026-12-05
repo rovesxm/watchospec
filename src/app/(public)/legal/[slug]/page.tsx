@@ -45,26 +45,11 @@ const LEGAL_DOCS: Record<string, LegalDoc> = {
   },
   cookies: {
     title: "Cookie Policy",
-    summary: "Draft cookie and local storage disclosure.",
+    summary: "Draft cookie and local storage summary.",
     sections: [
       {
         heading: "1. Essential Cookies & Local Storage",
         body: "WatchoSpec uses HTTP-only authentication cookies managed by Supabase SSR to keep you signed in securely, and browser localStorage to remember your Light/Dark theme preference and Compare Tray selections.",
-      },
-    ],
-  },
-  "affiliate-disclosure": {
-    title: "Affiliate Disclosure",
-    summary:
-      "Draft transparency statement regarding retailer links on WatchoSpec.",
-    sections: [
-      {
-        heading: "1. How Affiliate Links Work",
-        body: "Some 'Where to buy' and Deals links on WatchoSpec direct to Amazon India, Flipkart, or authorized brand stores using owner-managed affiliate tags. WatchoSpec may earn a referral commission at no additional cost to you.",
-      },
-      {
-        heading: "2. Editorial Independence",
-        body: "WatchoSpec does not sell, stock, or ship watches directly. Green-Bar comparison winners and SpecoScore calculations are governed by published objective rules and weights—never by affiliate commission rates.",
       },
     ],
   },

@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
   applyAffiliateTag,
+  buildStoreLinks,
   computeDiscountPercent,
   filterAffiliateDeals,
   hasDuplicateAffiliateProduct,
   resolveOutboundAffiliateUrl,
 } from "@/lib/domain/affiliates";
+import { BRAND_STORIES, findBrandStory } from "@/data/brandStories";
+import { EXPANDED_WATCHES } from "@/data/expandedCatalogue";
 import { FALLBACK_AFFILIATE_PRODUCTS } from "@/lib/data/affiliates";
 import { affiliateProductSchema } from "@/lib/validation/affiliates";
 import { siteSettingsSchema } from "@/lib/validation/settings";
@@ -149,5 +152,67 @@ describe("Deals filtering & Zod validation", () => {
         festival_banner_link: "//evil.com",
       }).success
     ).toBe(false);
+  });
+});
+
+describe("buildStoreLinks & A-Z Catalogue Integrity", () => {
+  it("generates exact-model Amazon and Flipkart search URLs with tags when custom URLs are unset", () => {
+    const watch = EXPANDED_WATCHES[0]!;
+    const links = buildStoreLinks(watch, {
+      amazonTag: "custom-21",
+      flipkartId: "customfk",
+    });
+    expect(links.amazon.label).toBe("Amazon");
+    expect(links.amazon.fullLabel).toBe("Buy on Amazon");
+    expect(links.amazon.isDirect).toBe(false);
+    expect(links.amazon.href).toContain("https://www.amazon.in/s?k=");
+    expect(links.amazon.href).toContain("tag=custom-21");
+
+    expect(links.flipkart.label).toBe("Flipkart");
+    expect(links.flipkart.fullLabel).toBe("Buy on Flipkart");
+    expect(links.flipkart.isDirect).toBe(false);
+    expect(links.flipkart.href).toContain("https://www.flipkart.com/search?q=");
+    expect(links.flipkart.href).toContain("affid=customfk");
+  });
+
+  it("uses custom amazon_url and flipkart_url when set and appends configured tracking tags", () => {
+    const watch = {
+      ...EXPANDED_WATCHES[0]!,
+      amazon_url: "https://www.amazon.in/dp/B0BG5Q74GZ?psc=1",
+      flipkart_url: "https://www.flipkart.com/seiko-5/p/itm999",
+    };
+    const links = buildStoreLinks(watch, {
+      amazonTag: "watchospec-21",
+      flipkartId: "watchospec",
+    });
+    expect(links.amazon.isDirect).toBe(true);
+    expect(links.amazon.href).toBe(
+      "https://www.amazon.in/dp/B0BG5Q74GZ?psc=1&tag=watchospec-21"
+    );
+    expect(links.flipkart.isDirect).toBe(true);
+    expect(links.flipkart.href).toBe(
+      "https://www.flipkart.com/seiko-5/p/itm999?affid=watchospec"
+    );
+  });
+
+  it("covers A-Z watch brands from Alba to Zodiac with Hublot and Rolex heritage", () => {
+    expect(BRAND_STORIES[0]?.name).toBe("Alba");
+    expect(BRAND_STORIES[BRAND_STORIES.length - 1]?.name).toBe("Zodiac");
+    expect(BRAND_STORIES.length).toBeGreaterThanOrEqual(52);
+
+    const hublot = findBrandStory("hublot");
+    expect(hublot?.foundingYear).toBe(1980);
+    expect(hublot?.summary).toContain("Carlo Crocco");
+    expect(hublot?.summary).toContain("Jean-Claude Biver");
+
+    const rolex = findBrandStory("Rolex");
+    expect(rolex?.foundingYear).toBe(1905);
+    expect(rolex?.summary).toContain("Hans Wilsdorf");
+    expect(rolex?.summary).toContain("Oyster");
+
+    const watchBrandSlugs = new Set(EXPANDED_WATCHES.map((w) => w.brand.slug));
+    for (const story of BRAND_STORIES) {
+      expect(watchBrandSlugs.has(story.slug)).toBe(true);
+    }
   });
 });

@@ -172,9 +172,8 @@ export function FeaturedHorologyLineup({
           <h2 className="mt-1 font-editorial text-2xl text-[var(--text-primary)] sm:text-3xl">
             Traditional wristwatches curated for India
           </h2>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            {watches.length} genuine mechanical, automatic, solar, and quartz
-            references—zero smartwatches, zero duplicates.
+          <p className="mt-1 text-xs sm:text-sm text-[var(--text-secondary)]">
+            {watches.length} mechanical, automatic, solar &amp; quartz watches.
           </p>
         </div>
         <ButtonLink href="/watches" variant="tertiary">

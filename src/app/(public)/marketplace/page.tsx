@@ -47,16 +47,11 @@ export default async function MarketplacePage() {
         items={[{ label: "Home", href: "/" }, { label: "Marketplace" }]}
       />
 
-      <div className="border-b border-[var(--border-hairline)] pb-5">
-        <p className="editorial-kicker">Phase 5 · Pre-Owned Horology Exchange</p>
+      <div className="border-b border-[var(--border-hairline)] pb-4">
+        <p className="editorial-kicker">Pan-India Horology Exchange</p>
         <h1 className="mt-1 font-editorial text-3xl text-[var(--text-primary)] sm:text-4xl">
-          Buy, Sell &amp; Rent Authentic Watches in India
+          Buy, Sell &amp; Rent Watches
         </h1>
-        <p className="mt-2 max-w-2xl text-sm text-[var(--text-secondary)]">
-          Filter collector listings across All India—all 28 States and 8 Union
-          Territories, plus optional city/district filtering, insured shipping,
-          and explicit invoice, box, papers &amp; serial provenance checks.
-        </p>
       </div>
 
       <MarketplaceClient

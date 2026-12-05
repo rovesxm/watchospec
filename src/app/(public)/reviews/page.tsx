@@ -42,15 +42,11 @@ export default async function ReviewsPage() {
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 space-y-8">
       <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Reviews" }]} />
 
-      <div className="border-b border-[var(--border-hairline)] pb-5">
+      <div className="border-b border-[var(--border-hairline)] pb-4">
         <p className="editorial-kicker">Collector Reviews</p>
         <h1 className="mt-1 font-editorial text-3xl text-[var(--text-primary)] sm:text-4xl">
-          WatchoSpec Community Reviews
+          Community Reviews
         </h1>
-        <p className="mt-2 max-w-2xl text-sm text-[var(--text-secondary)]">
-          Verified 1–5 star collector ratings and ownership notes. Sign in and
-          open any watch page to share your own review.
-        </p>
       </div>
 
       {reviews.length === 0 ? (

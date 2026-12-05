@@ -1107,10 +1107,10 @@ export function SiteSettingsForm({ initial }: { initial: SiteSettings }) {
         </div>
       </Card>
 
-      {/* 6. CONTACT, AFFILIATES & PRO MODE */}
+      {/* 6. CONTACT, STORE TAGS & PRO MODE */}
       <Card variant="surface" className="p-6 space-y-4">
         <h2 className="font-editorial text-xl text-[var(--text-primary)]">
-          Contact, Footer, Social Links &amp; Affiliates
+          Contact, Footer, Social Links &amp; Store Tracking
         </h2>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Input
@@ -1127,13 +1127,13 @@ export function SiteSettingsForm({ initial }: { initial: SiteSettings }) {
             required
           />
           <Input
-            label="Amazon India Associate Tag (?tag=)"
+            label="Amazon Associate Tag (?tag=)"
             value={amazonTag}
             onChange={(e) => setAmazonTag(e.target.value)}
             placeholder="watchospec-21"
           />
           <Input
-            label="Flipkart Affiliate ID (?affid=)"
+            label="Flipkart Tracking ID (?affid=)"
             value={flipkartTag}
             onChange={(e) => setFlipkartTag(e.target.value)}
             placeholder="watchospec"

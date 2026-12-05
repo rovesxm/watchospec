@@ -4,6 +4,7 @@ import * as React from "react";
 import { usePathname } from "next/navigation";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar, type NavbarUser } from "@/components/layout/Navbar";
+import { StoreTagsProvider } from "@/components/layout/StoreTagsContext";
 import type { SiteSettings } from "@/types/database";
 
 export function PersistentChrome({
@@ -39,13 +40,18 @@ export function PersistentChrome({
   }
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <Navbar
-        user={user}
-        logoUrl={settings.theme_studio?.logo_url || null}
-      />
-      <main className="flex-1">{children}</main>
-      <Footer settings={settings} />
-    </div>
+    <StoreTagsProvider
+      amazonTag={settings.amazon_affiliate_tag}
+      flipkartId={settings.flipkart_affiliate_tag}
+    >
+      <div className="flex min-h-screen flex-col">
+        <Navbar
+          user={user}
+          logoUrl={settings.theme_studio?.logo_url || null}
+        />
+        <main className="flex-1">{children}</main>
+        <Footer settings={settings} />
+      </div>
+    </StoreTagsProvider>
   );
 }

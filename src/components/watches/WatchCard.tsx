@@ -6,9 +6,10 @@ import { Check, ExternalLink, Heart, Plus } from "lucide-react";
 import { Badge } from "@/components/ui";
 import { WatchVisualCard } from "./WatchVisualCard";
 import { useCompareTray } from "@/components/layout/CompareTrayContext";
+import { useStoreTags } from "@/components/layout/StoreTagsContext";
 import { useToast } from "@/components/ui/Toast";
-import { getPrimaryBuyLinkForWatch } from "@/lib/domain/affiliates";
-import { formatINR, formatIndianDate } from "@/lib/domain/format";
+import { buildStoreLinks } from "@/lib/domain/affiliates";
+import { formatINR } from "@/lib/domain/format";
 import type { WatchWithRelations } from "@/types/database";
 
 export function WatchCard({
@@ -23,6 +24,7 @@ export function WatchCard({
   priority?: boolean;
 }) {
   const { addItem, removeItem, hasItem } = useCompareTray();
+  const { amazonTag, flipkartId } = useStoreTags();
   const { pushToast } = useToast();
   const [favorited, setFavorited] = React.useState(initialFavorited);
   const [favPending, setFavPending] = React.useState(false);
@@ -34,7 +36,7 @@ export function WatchCard({
   const inCompare = hasItem(watch.slug);
   const primaryImage =
     watch.images.find((img) => img.is_primary) ?? watch.images[0] ?? null;
-  const primaryBuyLink = getPrimaryBuyLinkForWatch(watch);
+  const storeLinks = buildStoreLinks(watch, { amazonTag, flipkartId });
 
   const handleToggleCompare = () => {
     if (inCompare) {
@@ -158,19 +160,12 @@ export function WatchCard({
             {watch.water_resistance_display ?? "WR N/A"}
           </p>
 
-          <div className="flex items-baseline justify-between gap-2 pt-1">
-            <div>
-              <p className="text-sm font-semibold text-[var(--text-primary)] tabular-nums">
-                {watch.price_inr !== null
-                  ? formatINR(watch.price_inr)
-                  : "Not available"}
-              </p>
-              <p className="text-[11px] text-[var(--text-secondary)]">
-                {watch.price_as_of
-                  ? `as of ${formatIndianDate(watch.price_as_of)} · Live store price may vary`
-                  : "Price pending · Live store price may vary"}
-              </p>
-            </div>
+          <div className="flex items-center justify-between gap-2 pt-1">
+            <p className="text-sm font-semibold text-[var(--text-primary)] tabular-nums">
+              {watch.price_inr !== null
+                ? formatINR(watch.price_inr)
+                : "Price N/A"}
+            </p>
             <span className="rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-secondary)] capitalize">
               {watch.category.replace("_", " ")}
             </span>
@@ -178,45 +173,54 @@ export function WatchCard({
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] px-4 py-2.5">
-        <div className="flex items-center gap-3">
+      <div className="space-y-2 border-t border-[var(--border-hairline)] px-4 py-2.5">
+        <div className="grid grid-cols-2 gap-2">
+          <a
+            href={storeLinks.amazon.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-1 rounded-[4px] border border-[var(--accent-color)]/45 bg-[var(--accent-soft)] px-2 py-1 text-[11px] font-semibold text-[var(--accent-text)] transition-opacity duration-150 ease-out hover:opacity-85"
+          >
+            Amazon <ExternalLink className="h-2.5 w-2.5" />
+          </a>
+          <a
+            href={storeLinks.flipkart.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-1 rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2 py-1 text-[11px] font-semibold text-[var(--text-primary)] transition-opacity duration-150 ease-out hover:border-[var(--accent-color)]"
+          >
+            Flipkart <ExternalLink className="h-2.5 w-2.5" />
+          </a>
+        </div>
+
+        <div className="flex items-center justify-between gap-2">
           <Link
             href={`/watches/${watch.slug}`}
             prefetch={true}
             className="text-xs font-medium text-[var(--accent-text)] hover:underline underline-offset-4"
           >
-            View specs →
+            Specs →
           </Link>
-          <a
-            href={primaryBuyLink.href}
-            target="_blank"
-            rel="noopener noreferrer sponsored"
-            title={primaryBuyLink.label}
-            className="inline-flex items-center gap-1 rounded-[4px] border border-[var(--accent-color)]/45 bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent-text)] transition-opacity duration-150 ease-out hover:opacity-85 hover:border-[var(--accent-color)]"
+          <button
+            type="button"
+            onClick={handleToggleCompare}
+            className={`inline-flex items-center gap-1 rounded-[4px] border px-2.5 py-1 text-xs font-medium transition-opacity duration-150 ease-out hover:opacity-90 ${
+              inCompare
+                ? "border-[var(--brand-deep)] bg-[var(--brand-deep)] text-[var(--brand-deep-foreground)]"
+                : "border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-primary)] hover:border-[var(--accent-color)]"
+            }`}
           >
-            {primaryBuyLink.shortLabel}
-            <ExternalLink className="h-2.5 w-2.5" />
-          </a>
+            {inCompare ? (
+              <>
+                <Check className="h-3 w-3" /> In tray
+              </>
+            ) : (
+              <>
+                <Plus className="h-3 w-3" /> Compare
+              </>
+            )}
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={handleToggleCompare}
-          className={`inline-flex items-center gap-1 rounded-[4px] border px-2.5 py-1 text-xs font-medium transition-opacity duration-150 ease-out hover:opacity-90 ${
-            inCompare
-              ? "border-[var(--brand-deep)] bg-[var(--brand-deep)] text-[var(--brand-deep-foreground)]"
-              : "border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-primary)] hover:border-[var(--accent-color)]"
-          }`}
-        >
-          {inCompare ? (
-            <>
-              <Check className="h-3 w-3" /> In tray
-            </>
-          ) : (
-            <>
-              <Plus className="h-3 w-3" /> Compare
-            </>
-          )}
-        </button>
       </div>
     </article>
   );

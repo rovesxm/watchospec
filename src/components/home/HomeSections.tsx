@@ -132,11 +132,9 @@ export function HomepageSections({
             <h2 className="font-editorial text-2xl text-[var(--text-primary)] sm:text-3xl">
               Side-by-side specs, highlighted by objective rules
             </h2>
-            <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-              Compare 2 to 4 watches across Movement, Dimensions, Materials,
-              Performance, and Value. Objective criteria like water resistance
-              (ATM/m), sapphire crystal, and titanium cases receive our green
-              winner indicator—while subjective dimensions stay neutral.
+            <p className="text-sm text-[var(--text-secondary)]">
+              Compare movement, crystal, water resistance, lug-to-lug, and INR
+              value in one clean view.
             </p>
             <div className="flex items-center gap-3 pt-1">
               <ButtonLink href="/compare" variant="primary">
@@ -155,7 +153,7 @@ export function HomepageSections({
                 <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--text-primary)]">
                   Popular Comparison Matchups
                 </span>
-                <Badge variant="sample">Preview Slots</Badge>
+                <Badge variant="brass">Top Matchups</Badge>
               </div>
 
               <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -215,10 +213,9 @@ export function HomepageSections({
               <h2 className="font-editorial text-2xl text-[var(--text-primary)]">
                 Find proportions that match your wrist
               </h2>
-              <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-                Enter your wrist circumference in centimetres or inches, your
-                budget in INR, and preferred style to receive practical case
-                diameter and lug-to-lug ranges without overhang.
+              <p className="text-sm text-[var(--text-secondary)]">
+                Match your wrist size and budget to ideal case diameter and
+                lug-to-lug limits.
               </p>
             </div>
             <div className="mt-6 flex items-center justify-between border-t border-[var(--border-hairline)] pt-4">
@@ -259,14 +256,13 @@ export function HomepageSections({
                   Phase 5 Live
                 </span>
               </div>
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <p className="font-editorial text-lg text-[var(--text-primary)]">
-                  Collector-grade listings with Bill, Box, Papers &amp; Serial checks
+                  Collector listings with Box, Papers &amp; Serial checks
                 </p>
-                <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-                  Buy, sell, or rent authentic mechanical and quartz wristwatches across
-                  Mumbai, Delhi NCR, Bengaluru, Gurugram, and more—with daily/weekly
-                  rental rates, refundable security deposits, and zero replicas permitted.
+                <p className="text-xs text-[var(--text-secondary)]">
+                  Buy, sell, or rent authentic watches pan-India across 28 States
+                  and 8 Union Territories.
                 </p>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-hairline)] pt-3">
@@ -303,12 +299,7 @@ export function HomepageSections({
                 </span>
               </div>
               <p className="font-editorial text-lg text-[var(--text-primary)]">
-                Structured reviews built around finishing, comfort, and value
-              </p>
-              <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-                Reviews break down dial finishing, calibre performance, wear
-                comfort, water resistance, and Indian retail pricing—paired with
-                WatchoSpec&apos;s weighted SpecoScore breakdown.
+                Hands-on ratings built around finishing, comfort, and value
               </p>
               <div className="flex flex-wrap gap-3 pt-1 text-xs text-[var(--text-secondary)]">
                 <span className="inline-flex items-center gap-1">
@@ -317,7 +308,7 @@ export function HomepageSections({
                 </span>
                 <span className="inline-flex items-center gap-1">
                   <Tag className="h-3.5 w-3.5 text-[var(--accent-text)]" />
-                  Clear affiliate disclosures
+                  Direct Amazon &amp; Flipkart links
                 </span>
               </div>
             </Card>

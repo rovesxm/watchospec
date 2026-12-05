@@ -168,28 +168,10 @@ export function DealsClient({
 
   return (
     <div className="space-y-6">
-      {/* Mandatory Affiliate Disclosure (Rule B6) */}
-      <Alert variant="info" title="Affiliate Disclosure">
-        WatchoSpec does not sell, stock, or ship watches directly. Outbound
-        links to Amazon India, Flipkart, and partner stores may contain
-        owner-configured affiliate tags—WatchoSpec may earn a referral
-        commission at no extra cost to you.{" "}
-        <Link
-          href="/legal/affiliate-disclosure"
-          className="underline underline-offset-4 font-medium"
-        >
-          Read full disclosure
-        </Link>
-        .
-      </Alert>
-
       {usingFallback && (
-        <Alert variant="warning" title="Sample Affiliate Catalogue">
-          Showing starter <strong>SAMPLE DATA</strong> links with local click
-          counting in <code>localStorage</code>. Replace URLs with your real
-          Amazon Associates (<code>?tag=</code>) and Flipkart (
-          <code>?affid=</code>) affiliate links in <code>/owner/affiliates</code>{" "}
-          once Supabase is connected.
+        <Alert variant="warning" title="Retail Deals Preview">
+          Showing starter store links. Add live store listings in Owner Studio
+          anytime.
         </Alert>
       )}
 
@@ -227,8 +209,8 @@ export function DealsClient({
         <div className="lg:col-span-9 space-y-5">
           {filtered.length === 0 ? (
             <EmptyState
-              title="No matching affiliate listings"
-              description="Try widening your INR budget or clearing your retailer/brand filters."
+              title="No matching watch deals"
+              description="Widen your INR budget or clear filters."
               actionLabel="Reset filters"
               onAction={resetFilters}
             />
@@ -346,12 +328,12 @@ export function DealsClient({
                       <a
                         href={`/api/affiliate/click/${item.id}`}
                         target="_blank"
-                        rel="noopener noreferrer sponsored"
+                        rel="noopener noreferrer"
                         onClick={() => recordLocalClick(item.id)}
-                        className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-[5px] bg-[var(--brand-deep)] px-4 text-xs font-medium text-[var(--brand-deep-foreground)] transition-colors hover:bg-[var(--brand-deep-hover)]"
+                        className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-[5px] bg-[var(--brand-deep)] px-4 text-xs font-medium text-[var(--brand-deep-foreground)] transition-opacity duration-150 hover:opacity-90"
                       >
                         <Tag className="h-3.5 w-3.5" />
-                        View on {formatRetailerLabel(item.retailer)}
+                        Buy on {formatRetailerLabel(item.retailer)}
                         <ExternalLink className="h-3.5 w-3.5" />
                       </a>
                     </div>

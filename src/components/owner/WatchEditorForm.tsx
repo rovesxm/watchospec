@@ -111,6 +111,12 @@ export function WatchEditorForm({
   const [officialUrl, setOfficialUrl] = React.useState(
     existing?.official_url ?? ""
   );
+  const [amazonUrl, setAmazonUrl] = React.useState(
+    existing?.amazon_url ?? ""
+  );
+  const [flipkartUrl, setFlipkartUrl] = React.useState(
+    existing?.flipkart_url ?? ""
+  );
   const [sourceName, setSourceName] = React.useState("");
   const [sourceUrl, setSourceUrl] = React.useState("");
   const [verifiedDate, setVerifiedDate] = React.useState(
@@ -173,6 +179,8 @@ export function WatchEditorForm({
           water_resistance_input: blankToNull(waterRes),
           warranty_months: blankToNull(warrantyMonths),
           official_url: blankToNull(officialUrl),
+          amazon_url: blankToNull(amazonUrl),
+          flipkart_url: blankToNull(flipkartUrl),
           last_verified_at: blankToNull(verifiedDate),
           source_name: blankToNull(sourceName),
           source_url: blankToNull(sourceUrl),
@@ -439,6 +447,18 @@ export function WatchEditorForm({
               type="date"
               value={verifiedDate}
               onChange={(e) => setVerifiedDate(e.target.value)}
+            />
+            <Input
+              label="Amazon India URL (optional)"
+              value={amazonUrl}
+              onChange={(e) => setAmazonUrl(e.target.value)}
+              placeholder="https://www.amazon.in/dp/..."
+            />
+            <Input
+              label="Flipkart URL (optional)"
+              value={flipkartUrl}
+              onChange={(e) => setFlipkartUrl(e.target.value)}
+              placeholder="https://www.flipkart.com/..."
             />
             <Input
               label="Attach Source Name (optional)"

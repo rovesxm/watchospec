@@ -375,7 +375,7 @@ export function WatchAutocompleteCombobox({
               "info"
             )}
             {renderSection(
-              "Watch Directory (270+ Traditional Models)",
+              "Watch Directory (Alba–Zodiac)",
               grouped.directory,
               "Quick Lookup",
               "brass"

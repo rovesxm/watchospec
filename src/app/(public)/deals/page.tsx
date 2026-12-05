@@ -9,7 +9,7 @@ import { getSiteSettings } from "@/lib/data/site-settings";
 export const metadata: Metadata = {
   title: "Watch Deals & Authorized Indian Retailers",
   description:
-    "Owner-curated watch deals from Amazon India, Flipkart, and brand stores with verified as-of dates and affiliate disclosures.",
+    "Owner-curated watch deals from Amazon India, Flipkart, and brand stores with verified INR pricing.",
   openGraph: {
     type: "website",
     locale: "en_IN",
@@ -54,14 +54,10 @@ export default async function DealsPage() {
           items={[{ label: "Home", href: "/" }, { label: "Deals" }]}
         />
         <div className="border-b border-[var(--border-hairline)] pb-5">
-          <p className="editorial-kicker">Affiliate Catalogue · India (INR)</p>
+          <p className="editorial-kicker">India Retail Deals · INR</p>
           <h1 className="mt-1 font-editorial text-3xl text-[var(--text-primary)] sm:text-4xl">
             Curated Watch Deals
           </h1>
-          <p className="mt-2 max-w-2xl text-sm text-[var(--text-secondary)]">
-            Established watch brands across Amazon India, Flipkart, and official
-            brand boutiques. Every price shows its verification date.
-          </p>
         </div>
 
         <DealsClient

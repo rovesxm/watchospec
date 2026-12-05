@@ -17,6 +17,7 @@ import {
 import { Alert, Badge, Button, Card, Select } from "@/components/ui";
 import { WatchVisualCard } from "@/components/watches/WatchVisualCard";
 import { useCompareTray } from "@/components/layout/CompareTrayContext";
+import { useStoreTags } from "@/components/layout/StoreTagsContext";
 import { useToast } from "@/components/ui/Toast";
 import {
   WatchAutocompleteCombobox,
@@ -24,10 +25,10 @@ import {
 } from "@/components/compare/WatchAutocompleteCombobox";
 import type { LiveExtractedWatchSpecs } from "@/lib/ai/gemini-watch";
 import type { CachedWatchOption } from "@/lib/data/live-cache";
-import { getPrimaryBuyLinkForWatch } from "@/lib/domain/affiliates";
+import { buildStoreLinks } from "@/lib/domain/affiliates";
 import { evaluateComparison } from "@/lib/domain/comparison";
 import { slugify } from "@/lib/domain/catalogue";
-import { formatINR, formatIndianDate } from "@/lib/domain/format";
+import { formatINR } from "@/lib/domain/format";
 import type { TrendingComparisonView } from "@/lib/data/comparisons";
 import type { SpecoScoreWeights, WatchWithRelations } from "@/types/database";
 
@@ -86,7 +87,10 @@ export function CompareClient({
 }) {
   const router = useRouter();
   const { items: trayItems } = useCompareTray();
+  const { amazonTag, flipkartId } = useStoreTags();
   const { pushToast } = useToast();
+  const comparisonSectionRef = React.useRef<HTMLElement | null>(null);
+  const shouldAutoScrollRef = React.useRef(false);
 
   const watchBySlug = React.useMemo(
     () => new Map(allWatches.map((w) => [w.slug, w])),
@@ -140,7 +144,9 @@ export function CompareClient({
     Record<string, string>
   >({});
 
-  const [differencesOnly, setDifferencesOnly] = React.useState(false);
+  const [viewMode, setViewMode] = React.useState<"core" | "all" | "diff">(
+    "core"
+  );
   const [activeReasonKey, setActiveReasonKey] = React.useState<string | null>(
     null
   );
@@ -297,6 +303,7 @@ export function CompareClient({
       }
 
       // One or both selections require Quick Lookup / AI Lookup
+      shouldAutoScrollRef.current = true;
       void runCompareLive(
         selectionQueryText(nextA, textA),
         selectionQueryText(nextB, textB)
@@ -311,8 +318,10 @@ export function CompareClient({
     setLiveError(null);
 
     if (selectionB) {
+      shouldAutoScrollRef.current = true;
       maybeAutoResolvePair(choice, selectionB, choice.label, queryB);
     } else if (choice.kind === "ai_custom" && queryB.trim().length >= 2) {
+      shouldAutoScrollRef.current = true;
       void runCompareLive(choice.query, queryB.trim());
     }
   };
@@ -323,11 +332,13 @@ export function CompareClient({
     setLiveError(null);
 
     if (selectionA) {
+      shouldAutoScrollRef.current = true;
       maybeAutoResolvePair(selectionA, choice, queryA, choice.label);
     } else if (
       (choice.kind === "directory" || choice.kind === "ai_custom") &&
       queryA.trim().length >= 2
     ) {
+      shouldAutoScrollRef.current = true;
       void runCompareLive(queryA.trim(), choice.query);
     }
   };
@@ -387,6 +398,18 @@ export function CompareClient({
     if (activeWatches.length < 2) return null;
     return evaluateComparison(activeWatches, weights);
   }, [activeWatches, weights]);
+
+  React.useEffect(() => {
+    if (!comparison || !shouldAutoScrollRef.current) return;
+    shouldAutoScrollRef.current = false;
+    const id = window.requestAnimationFrame(() => {
+      comparisonSectionRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, [comparison]);
 
   const isPureCatalogueCompare =
     !liveItems &&
@@ -455,6 +478,7 @@ export function CompareClient({
 
   const handleManualCompareSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    shouldAutoScrollRef.current = true;
     if (selectionA?.kind === "catalogue" && selectionB?.kind === "catalogue") {
       setLiveItems(null);
       syncCatalogueUrl(selectionA.slug, selectionB.slug, extraSlugs);
@@ -559,18 +583,11 @@ export function CompareClient({
       )}
 
       {/* 1. Searchable Autocomplete Watch Comboboxes */}
-      <Card variant="surface" className="p-5 sm:p-6 space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-3">
-          <div>
-            <h2 className="font-editorial text-xl text-[var(--text-primary)]">
-              Compare Any Two Watches Side by Side
-            </h2>
-            <p className="text-xs text-[var(--text-secondary)]">
-              Search watches in our catalogue, cached verified specs, 270+
-              models in the directory, or type any model on the internet for AI
-              lookup.
-            </p>
-          </div>
+      <Card variant="surface" className="p-4 sm:p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-2.5">
+          <h2 className="font-editorial text-lg sm:text-xl text-[var(--text-primary)]">
+            Select Watches to Compare
+          </h2>
           {isPureCatalogueCompare && extraSlugs.length < 2 && (
             <Button
               type="button"
@@ -578,7 +595,7 @@ export function CompareClient({
               size="sm"
               onClick={() => setExtraSlugs([...extraSlugs, ""])}
             >
-              <Plus className="h-3.5 w-3.5" /> Add Watch Slot
+              <Plus className="h-3.5 w-3.5" /> Add Watch
             </Button>
           )}
         </div>
@@ -656,12 +673,9 @@ export function CompareClient({
           {liveError && <Alert variant="warning">{liveError}</Alert>}
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-            <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
-              <span className="inline-block h-2.5 w-2.5 rounded-full bg-[var(--winner-fill)]" />
-              <span>
-                Traditional wristwatches only. Green bars mark objective
-                advantages; diameter stays neutral.
-              </span>
+            <div className="flex items-center gap-2 text-[11px] text-[var(--text-secondary)]">
+              <span className="inline-block h-2 w-2 rounded-full bg-[var(--winner-fill)]" />
+              <span>Green = spec advantage · Diameter neutral</span>
             </div>
             <Button
               type="submit"
@@ -670,59 +684,76 @@ export function CompareClient({
               disabled={queryA.trim().length < 2 || queryB.trim().length < 2}
             >
               <Sparkles className="h-3.5 w-3.5" />
-              Compare Watches
+              Compare Now
             </Button>
           </div>
         </form>
 
         {/* Quick Compare Matchups */}
         <div className="flex flex-wrap items-center gap-2 border-t border-[var(--border-hairline)] pt-3 text-[11px] text-[var(--text-secondary)]">
-          <span>Quick compare:</span>
-          <button
-            type="button"
-            onClick={() => {
-              const q1 = "Seiko Presage Cocktail Time SRPB41J1";
-              const q2 = "Orient Bambino Version 2 FAC00009N0";
-              setQueryA(q1);
-              setQueryB(q2);
-              setSelectionA({ kind: "ai_custom", label: q1, query: q1 });
-              setSelectionB({ kind: "ai_custom", label: q2, query: q2 });
-              void runCompareLive(q1, q2);
-            }}
-            className="rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2 py-0.5 hover:border-[#A8864A] hover:text-[var(--text-primary)]"
-          >
-            Seiko Presage vs Orient Bambino
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              const q1 = "Citizen Tsuyosa Automatic NJ0150";
-              const q2 = "Tissot PRX Powermatic 80";
-              setQueryA(q1);
-              setQueryB(q2);
-              setSelectionA({ kind: "ai_custom", label: q1, query: q1 });
-              setSelectionB({ kind: "ai_custom", label: q2, query: q2 });
-              void runCompareLive(q1, q2);
-            }}
-            className="rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2 py-0.5 hover:border-[#A8864A] hover:text-[var(--text-primary)]"
-          >
-            Citizen Tsuyosa vs Tissot PRX
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              const q1 = "HMT Janata";
-              const q2 = "Argos Apollo 3";
-              setQueryA(q1);
-              setQueryB(q2);
-              setSelectionA({ kind: "ai_custom", label: q1, query: q1 });
-              setSelectionB({ kind: "ai_custom", label: q2, query: q2 });
-              void runCompareLive(q1, q2);
-            }}
-            className="rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2 py-0.5 hover:border-[#A8864A] hover:text-[var(--text-primary)]"
-          >
-            HMT Janata vs Argos Apollo 3
-          </button>
+          <span>Quick:</span>
+          {(
+            [
+              {
+                label: "Seiko Presage vs Orient Bambino",
+                slugA: "seiko-presage-cocktail-srpb41",
+                slugB: "orient-bambino-v2",
+                q1: "Seiko Presage Cocktail Time SRPB41J1",
+                q2: "Orient Bambino Version 2 FAC00009N0",
+              },
+              {
+                label: "Citizen Tsuyosa vs Tissot PRX",
+                slugA: "citizen-tsuyosa-nj0150",
+                slugB: "tissot-prx-powermatic-80",
+                q1: "Citizen Tsuyosa Automatic NJ0150",
+                q2: "Tissot PRX Powermatic 80",
+              },
+              {
+                label: "Rolex Submariner vs Hublot Big Bang",
+                slugA: "rolex-submariner-124060",
+                slugB: "hublot-big-bang-unico-titanium",
+                q1: "Rolex Submariner 124060",
+                q2: "Hublot Big Bang Unico 42",
+              },
+              {
+                label: "HMT Janata vs Argos Apollo 3",
+                slugA: "hmt-janata-mechanical",
+                slugB: "argos-apollo-3",
+                q1: "HMT Janata",
+                q2: "Argos Apollo 3",
+              },
+            ] as const
+          ).map((pair) => (
+            <button
+              key={pair.label}
+              type="button"
+              onClick={() => {
+                shouldAutoScrollRef.current = true;
+                const wA = watchBySlug.get(pair.slugA);
+                const wB = watchBySlug.get(pair.slugB);
+                if (wA && wB) {
+                  const selA = makeCatalogueSelection(wA);
+                  const selB = makeCatalogueSelection(wB);
+                  setSelectionA(selA);
+                  setSelectionB(selB);
+                  setQueryA(selA.label);
+                  setQueryB(selB.label);
+                  setLiveItems(null);
+                  setLiveError(null);
+                  syncCatalogueUrl(wA.slug, wB.slug, []);
+                  return;
+                }
+                setQueryA(pair.q1);
+                setQueryB(pair.q2);
+                setSelectionA({ kind: "ai_custom", label: pair.q1, query: pair.q1 });
+                setSelectionB({ kind: "ai_custom", label: pair.q2, query: pair.q2 });
+                void runCompareLive(pair.q1, pair.q2);
+              }}
+              className="rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2.5 py-1 hover:border-[#A8864A] hover:text-[var(--text-primary)]"
+            >
+              {pair.label}
+            </button>
+          ))}
         </div>
 
         {/* Suggested Watches Row (from DB / Starter Catalogue) */}
@@ -773,43 +804,42 @@ export function CompareClient({
 
       {/* 2. Side-by-Side Comparison Matrix */}
       {comparison && (
-        <section aria-label="Watch Comparison Table" className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-3">
-            <div className="flex items-center gap-2">
-              <div
-                role="group"
-                aria-label="Filter comparison rows"
-                className="inline-flex rounded-[5px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-0.5"
-              >
+        <section
+          ref={comparisonSectionRef}
+          aria-label="Watch Comparison Table"
+          className="scroll-mt-24 space-y-3"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2.5 sm:px-4">
+            <div
+              role="group"
+              aria-label="Filter comparison rows"
+              className="inline-flex rounded-[5px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-0.5"
+            >
+              {(
+                [
+                  { id: "core", label: "Core View" },
+                  { id: "all", label: "All Specs" },
+                  { id: "diff", label: "Differences" },
+                ] as const
+              ).map((tab) => (
                 <button
+                  key={tab.id}
                   type="button"
-                  onClick={() => setDifferencesOnly(false)}
-                  className={`rounded-[4px] px-3 py-1.5 text-xs font-medium transition-colors ${
-                    !differencesOnly
+                  onClick={() => setViewMode(tab.id)}
+                  className={`rounded-[4px] px-2.5 py-1 text-[11px] sm:text-xs font-medium transition-opacity duration-150 ${
+                    viewMode === tab.id
                       ? "bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-hairline)]"
                       : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent"
                   }`}
                 >
-                  All specs
+                  {tab.label}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setDifferencesOnly(true)}
-                  className={`rounded-[4px] px-3 py-1.5 text-xs font-medium transition-colors ${
-                    differencesOnly
-                      ? "bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-hairline)]"
-                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent"
-                  }`}
-                >
-                  Differences only
-                </button>
-              </div>
+              ))}
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
               {activeWatches.length > 2 && (
                 <div className="flex items-center gap-1 text-xs md:hidden">
-                  <span className="text-[var(--text-secondary)]">Mobile view:</span>
                   <Button
                     variant="secondary"
                     size="sm"
@@ -819,7 +849,7 @@ export function CompareClient({
                       )
                     }
                   >
-                    Swipe pair ({mobilePairStart + 1}–{mobilePairStart + 2})
+                    Pair {mobilePairStart + 1}–{mobilePairStart + 2}
                   </Button>
                 </div>
               )}
@@ -827,7 +857,7 @@ export function CompareClient({
               {isPureCatalogueCompare && (
                 <>
                   <Button variant="secondary" size="sm" onClick={handleShare}>
-                    <Share2 className="h-3.5 w-3.5" /> Share URL
+                    <Share2 className="h-3.5 w-3.5" /> Share
                   </Button>
                   <Button
                     variant="primary"
@@ -842,38 +872,53 @@ export function CompareClient({
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
-            <table className="w-full min-w-[640px] border-collapse text-left text-sm">
+          <div className="overflow-hidden rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
+            <table className="w-full table-fixed border-collapse text-left text-xs sm:text-sm">
               <thead>
                 <tr className="border-b border-[var(--border-hairline)] bg-[var(--bg-surface)]">
-                  <th className="sticky left-0 z-20 w-44 min-w-[160px] border-r border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-4 align-bottom">
-                    <p className="editorial-kicker">Specifications</p>
-                    <p className="mt-1 text-[11px] font-normal text-[var(--text-secondary)]">
-                      Tap or hover a green Best cell to see why it won.
+                  <th className="w-[29%] md:w-[190px] border-r border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-2 sm:p-3.5 align-bottom">
+                    <p className="editorial-kicker text-[10px]">Specs</p>
+                    <p className="mt-0.5 text-[10px] font-normal text-[var(--text-secondary)] hidden sm:block">
+                      Green = advantage
                     </p>
                   </th>
-                  {comparison.watches.map((w) => {
+                  {comparison.watches.map((w, wIdx) => {
                     const img =
                       w.images.find((i) => i.is_primary) ?? w.images[0] ?? null;
                     const liveMeta = liveMetaById.get(w.id);
                     const isLiveSpec = Boolean(liveMeta?.isLiveSpec);
                     const importedId = importedWatchIds[w.id];
+                    const storeLinks = buildStoreLinks(w, {
+                      amazonTag,
+                      flipkartId,
+                    });
+                    const hideOnMobile =
+                      comparison.watches.length > 2 &&
+                      (wIdx < mobilePairStart || wIdx > mobilePairStart + 1);
 
                     return (
                       <th
                         key={w.id}
-                        className="min-w-[190px] border-r last:border-r-0 border-[var(--border-hairline)] p-4 align-top font-normal"
+                        className={`${
+                          hideOnMobile ? "hidden md:table-cell" : ""
+                        } border-r last:border-r-0 border-[var(--border-hairline)] p-2 sm:p-3.5 align-top font-normal`}
                       >
-                        <div className="flex items-start justify-between gap-2 pb-2">
-                          <div className="flex flex-wrap items-center gap-1">
+                        <div className="flex items-start justify-between gap-1 pb-1.5">
+                          <div className="flex flex-wrap items-center gap-1 min-w-0">
                             {isLiveSpec && (
-                              <Badge variant="info">Live Web Specs</Badge>
+                              <Badge variant="info" className="text-[10px] px-1.5 py-0">
+                                Live
+                              </Badge>
                             )}
                             {!isLiveSpec && w.is_sample && (
-                              <Badge variant="sample">Sample</Badge>
+                              <Badge variant="sample" className="text-[10px] px-1.5 py-0">
+                                Sample
+                              </Badge>
                             )}
                             {!isLiveSpec && !w.is_sample && (
-                              <Badge variant="success">In Catalogue</Badge>
+                              <Badge variant="success" className="text-[10px] px-1.5 py-0">
+                                Verified
+                              </Badge>
                             )}
                           </div>
                           {isPureCatalogueCompare && (
@@ -881,7 +926,7 @@ export function CompareClient({
                               type="button"
                               onClick={() => handleRemoveWatch(w.slug)}
                               aria-label={`Remove ${w.name}`}
-                              className="rounded-[4px] p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+                              className="rounded-[4px] p-0.5 text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
                             >
                               <X className="h-3.5 w-3.5" />
                             </button>
@@ -889,7 +934,7 @@ export function CompareClient({
                         </div>
 
                         {isLiveSpec ? (
-                          <div className="mx-auto mb-3 w-28 overflow-hidden rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
+                          <div className="mx-auto mb-2 w-14 sm:w-20 overflow-hidden rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
                             <WatchVisualCard
                               imageUrl={
                                 img?.public_url ??
@@ -906,13 +951,13 @@ export function CompareClient({
                               dialColor={w.dial_color}
                               aspectClass="aspect-square"
                               priority
-                              label="Live AI Specs"
+                              label="Live"
                             />
                           </div>
                         ) : (
                           <Link
                             href={`/watches/${w.slug}`}
-                            className="block mx-auto mb-3 w-28 overflow-hidden rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]"
+                            className="block mx-auto mb-2 w-14 sm:w-20 overflow-hidden rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]"
                           >
                             <WatchVisualCard
                               imageUrl={img?.public_url ?? null}
@@ -929,55 +974,54 @@ export function CompareClient({
                           </Link>
                         )}
 
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent-text)]">
+                        <p className="truncate text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--accent-text)]">
                           {w.brand.name}
                         </p>
                         {isLiveSpec ? (
-                          <span className="mt-0.5 block font-editorial text-base font-medium text-[var(--text-primary)]">
+                          <span className="mt-0.5 block font-editorial text-xs sm:text-sm font-medium leading-tight text-[var(--text-primary)] line-clamp-2">
                             {w.name}
                           </span>
                         ) : (
                           <Link
                             href={`/watches/${w.slug}`}
-                            className="mt-0.5 block font-editorial text-base font-medium text-[var(--text-primary)] hover:underline underline-offset-4"
+                            className="mt-0.5 block font-editorial text-xs sm:text-sm font-medium leading-tight text-[var(--text-primary)] line-clamp-2 hover:underline underline-offset-4"
                           >
                             {w.name}
                           </Link>
                         )}
-                        <p className="mt-1.5 text-sm font-semibold text-[var(--text-primary)] tabular-nums">
+                        <p className="mt-1 text-xs sm:text-sm font-semibold text-[var(--text-primary)] tabular-nums">
                           {w.price_inr !== null
                             ? formatINR(w.price_inr)
-                            : "Not available"}
+                            : "Price N/A"}
                         </p>
-                        {w.price_as_of && (
-                          <p className="text-[10px] text-[var(--text-secondary)]">
-                            as of {formatIndianDate(w.price_as_of)}
-                          </p>
-                        )}
 
-                        {(() => {
-                          const buyLink = getPrimaryBuyLinkForWatch(w);
-                          return (
-                            <a
-                              href={buyLink.href}
-                              target="_blank"
-                              rel="noopener noreferrer sponsored"
-                              className="mt-2 inline-flex items-center gap-1 rounded-[4px] border border-[var(--accent-color)]/45 bg-[var(--accent-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--accent-text)] hover:border-[var(--accent-color)]"
-                            >
-                              {buyLink.label}
-                              <ExternalLink className="h-2.5 w-2.5" />
-                            </a>
-                          );
-                        })()}
+                        <div className="mt-2 grid grid-cols-1 gap-1 sm:grid-cols-2">
+                          <a
+                            href={storeLinks.amazon.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center justify-center gap-1 rounded-[4px] border border-[var(--accent-color)]/45 bg-[var(--accent-soft)] px-1.5 py-1 text-[10px] sm:text-[11px] font-semibold text-[var(--accent-text)] hover:opacity-85"
+                          >
+                            Amazon <ExternalLink className="h-2.5 w-2.5 shrink-0" />
+                          </a>
+                          <a
+                            href={storeLinks.flipkart.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center justify-center gap-1 rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-1.5 py-1 text-[10px] sm:text-[11px] font-semibold text-[var(--text-primary)] hover:border-[var(--accent-color)]"
+                          >
+                            Flipkart <ExternalLink className="h-2.5 w-2.5 shrink-0" />
+                          </a>
+                        </div>
 
                         {isOwner && isLiveSpec && liveMeta?.extracted && (
-                          <div className="mt-3 pt-2 border-t border-[var(--border-hairline)]">
+                          <div className="mt-2 pt-2 border-t border-[var(--border-hairline)]">
                             {importedId ? (
                               <Link
                                 href={`/owner/watches/${importedId}`}
-                                className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--status-success)] underline underline-offset-4"
+                                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--status-success)] underline underline-offset-4"
                               >
-                                <Check className="h-3.5 w-3.5" /> Imported · Edit
+                                <Check className="h-3 w-3" /> Imported
                               </Link>
                             ) : (
                               <Button
@@ -993,8 +1037,8 @@ export function CompareClient({
                                   )
                                 }
                               >
-                                <Download className="h-3.5 w-3.5" />
-                                Import to Catalogue
+                                <Download className="h-3 w-3" />
+                                Import
                               </Button>
                             )}
                           </div>
@@ -1006,112 +1050,194 @@ export function CompareClient({
               </thead>
 
               <tbody>
-                {comparison.groups.map((group) => {
-                  const visibleRows = differencesOnly
-                    ? group.rows.filter((r) => r.hasDifference)
-                    : group.rows;
+                {(() => {
+                  const CORE_KEYS = new Set([
+                    "movement_type",
+                    "calibre",
+                    "power_reserve",
+                    "case_diameter_mm",
+                    "lug_to_lug_mm",
+                    "case_thickness_mm",
+                    "crystal_material",
+                    "water_resistance",
+                    "case_material",
+                    "strap_material",
+                    "price_value",
+                    "specoscore",
+                  ]);
+                  const LABEL_SHORT: Record<string, string> = {
+                    movement_type: "Movement",
+                    power_reserve: "Power Reserve",
+                    case_thickness_mm: "Thickness",
+                    crystal_material: "Crystal",
+                    strap_material: "Strap",
+                    price_value: "Price (INR)",
+                    specoscore: "Value Score",
+                  };
 
-                  if (visibleRows.length === 0) return null;
+                  return comparison.groups.map((group) => {
+                    const visibleRows =
+                      viewMode === "diff"
+                        ? group.rows.filter((r) => r.hasDifference)
+                        : viewMode === "core"
+                        ? group.rows.filter((r) => CORE_KEYS.has(r.key))
+                        : group.rows;
 
-                  return (
-                    <React.Fragment key={group.name}>
-                      <tr>
-                        <th
-                          colSpan={comparison.watches.length + 1}
-                          className="border-y border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-primary)]"
-                        >
-                          {group.name}
-                        </th>
-                      </tr>
+                    if (visibleRows.length === 0) return null;
 
-                      {visibleRows.map((row) => (
-                        <tr
-                          key={row.key}
-                          className="border-b border-[var(--border-hairline)] last:border-b-0 [contain:layout_style]"
-                        >
-                          <th className="sticky left-0 z-10 border-r border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-3 text-xs font-medium text-[var(--text-secondary)]">
-                            <div className="flex items-center justify-between gap-2">
-                              <span>{row.label}</span>
-                              {row.isObjective && (
-                                <span
-                                  title="Objective specification"
-                                  className="text-[10px] uppercase tracking-wider text-[var(--accent-text)]"
-                                >
-                                  Obj
-                                </span>
-                              )}
-                            </div>
-                          </th>
+                    return (
+                      <React.Fragment key={group.name}>
+                        {viewMode !== "core" && (
+                          <tr>
+                            <th
+                              colSpan={comparison.watches.length + 1}
+                              className="border-y border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2.5 py-1.5 sm:px-3.5 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-primary)]"
+                            >
+                              {group.name}
+                            </th>
+                          </tr>
+                        )}
 
-                          {row.cells.map((cell, cIdx) => {
-                            const reasonId = `${row.key}-${cIdx}`;
-                            const isReasonVisible = activeReasonKey === reasonId;
+                        {visibleRows.map((row) => (
+                          <tr
+                            key={row.key}
+                            className="border-b border-[var(--border-hairline)] last:border-b-0 [contain:layout_style]"
+                          >
+                            <th className="border-r border-[var(--border-hairline)] bg-[var(--bg-subtle)]/50 px-2 py-2 sm:px-3.5 sm:py-2.5 text-[11px] sm:text-xs font-medium text-[var(--text-secondary)] break-words">
+                              <span>
+                                {viewMode === "core"
+                                  ? (LABEL_SHORT[row.key] ?? row.label)
+                                  : row.label}
+                              </span>
+                            </th>
 
-                            return (
-                              <td
-                                key={cell.watchId}
-                                title={cell.reason ?? undefined}
-                                onClick={() => {
-                                  if (cell.reason) {
-                                    setActiveReasonKey((prev) =>
-                                      prev === reasonId ? null : reasonId
-                                    );
-                                  }
-                                }}
-                                className={`relative border-r last:border-r-0 border-[var(--border-hairline)] px-4 py-3 text-xs align-top transition-colors ${
-                                  cell.isWinner
-                                    ? "bg-[var(--winner-tint)] text-[var(--winner-text)] cursor-pointer"
-                                    : "bg-[var(--bg-surface)] text-[var(--text-primary)]"
-                                }`}
-                              >
-                                <div className="flex items-start justify-between gap-2">
-                                  <span
-                                    className={
-                                      cell.displayValue === "Not available"
-                                        ? "text-[var(--text-secondary)]"
-                                        : "font-medium"
+                            {row.cells.map((cell, cIdx) => {
+                              const reasonId = `${row.key}-${cIdx}`;
+                              const isReasonVisible = activeReasonKey === reasonId;
+                              const hideOnMobile =
+                                comparison.watches.length > 2 &&
+                                (cIdx < mobilePairStart ||
+                                  cIdx > mobilePairStart + 1);
+
+                              return (
+                                <td
+                                  key={cell.watchId}
+                                  title={cell.reason ?? undefined}
+                                  onClick={() => {
+                                    if (cell.reason) {
+                                      setActiveReasonKey((prev) =>
+                                        prev === reasonId ? null : reasonId
+                                      );
                                     }
-                                  >
-                                    {cell.displayValue}
-                                  </span>
+                                  }}
+                                  className={`${
+                                    hideOnMobile ? "hidden md:table-cell" : ""
+                                  } relative border-r last:border-r-0 border-[var(--border-hairline)] px-2 py-2 sm:px-3.5 sm:py-2.5 text-[11px] sm:text-xs align-top break-words ${
+                                    cell.isWinner
+                                      ? "bg-[var(--winner-tint)] text-[var(--winner-text)] cursor-pointer"
+                                      : "bg-[var(--bg-surface)] text-[var(--text-primary)]"
+                                  }`}
+                                >
+                                  <div className="flex items-start justify-between gap-1.5">
+                                    <span
+                                      className={
+                                        cell.displayValue === "Not available"
+                                          ? "text-[var(--text-secondary)]"
+                                          : "font-medium"
+                                      }
+                                    >
+                                      {cell.displayValue}
+                                    </span>
 
-                                  {cell.isWinner && (
-                                    <Badge variant="winner" className="shrink-0">
-                                      <Check className="h-3 w-3" /> Best
-                                    </Badge>
-                                  )}
-                                </div>
-
-                                {cell.isWinner && cell.barPercent !== null && (
-                                  <div
-                                    aria-hidden="true"
-                                    className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-black/10 dark:bg-white/10"
-                                  >
-                                    <div
-                                      className="h-full rounded-full bg-[var(--winner-fill)]"
-                                      style={{ width: `${cell.barPercent}%` }}
-                                    />
+                                    {cell.isWinner && (
+                                      <Badge
+                                        variant="winner"
+                                        className="shrink-0 text-[10px] px-1.5 py-0"
+                                      >
+                                        <Check className="h-2.5 w-2.5" /> Best
+                                      </Badge>
+                                    )}
                                   </div>
-                                )}
 
-                                {cell.isWinner && cell.reason && (
-                                  <p
-                                    className={`mt-1.5 flex items-center gap-1 text-[11px] opacity-90 ${
-                                      isReasonVisible ? "block" : "hidden sm:flex"
-                                    }`}
-                                  >
-                                    <Info className="h-3 w-3 shrink-0" />
-                                    <span>{cell.reason}</span>
-                                  </p>
-                                )}
-                              </td>
-                            );
-                          })}
-                        </tr>
-                      ))}
-                    </React.Fragment>
-                  );
-                })}
+                                  {cell.isWinner && cell.barPercent !== null && (
+                                    <div
+                                      aria-hidden="true"
+                                      className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-black/10 dark:bg-white/10"
+                                    >
+                                      <div
+                                        className="h-full w-full origin-left rounded-full bg-[var(--winner-fill)]"
+                                        style={{
+                                          transform: `scaleX(${Math.max(
+                                            0,
+                                            Math.min(1, cell.barPercent / 100)
+                                          )})`,
+                                        }}
+                                      />
+                                    </div>
+                                  )}
+
+                                  {cell.isWinner && cell.reason && (
+                                    <p
+                                      className={`mt-1 flex items-center gap-1 text-[10px] sm:text-[11px] opacity-90 ${
+                                        isReasonVisible
+                                          ? "flex"
+                                          : "hidden sm:flex"
+                                      }`}
+                                    >
+                                      <Info className="h-3 w-3 shrink-0" />
+                                      <span>{cell.reason}</span>
+                                    </p>
+                                  )}
+                                </td>
+                              );
+                            })}
+                          </tr>
+                        ))}
+                      </React.Fragment>
+                    );
+                  });
+                })()}
+                <tr className="border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)]/40">
+                  <th className="border-r border-[var(--border-hairline)] px-2 py-2.5 sm:px-3.5 text-[11px] sm:text-xs font-medium text-[var(--text-secondary)]">
+                    Buy Online
+                  </th>
+                  {comparison.watches.map((w, wIdx) => {
+                    const storeLinks = buildStoreLinks(w, {
+                      amazonTag,
+                      flipkartId,
+                    });
+                    const hideOnMobile =
+                      comparison.watches.length > 2 &&
+                      (wIdx < mobilePairStart || wIdx > mobilePairStart + 1);
+                    return (
+                      <td
+                        key={`${w.id}-buy`}
+                        className={`${
+                          hideOnMobile ? "hidden md:table-cell" : ""
+                        } border-r last:border-r-0 border-[var(--border-hairline)] px-2 py-2.5 sm:px-3.5`}
+                      >
+                        <div className="flex flex-wrap gap-1.5">
+                          <a
+                            href={storeLinks.amazon.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 rounded-[4px] border border-[var(--accent-color)]/45 bg-[var(--accent-soft)] px-2 py-1 text-[10px] sm:text-[11px] font-semibold text-[var(--accent-text)] hover:opacity-85"
+                          >
+                            Buy on Amazon <ExternalLink className="h-2.5 w-2.5" />
+                          </a>
+                          <a
+                            href={storeLinks.flipkart.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 py-1 text-[10px] sm:text-[11px] font-semibold text-[var(--text-primary)] hover:border-[var(--accent-color)]"
+                          >
+                            Buy on Flipkart <ExternalLink className="h-2.5 w-2.5" />
+                          </a>
+                        </div>
+                      </td>
+                    );
+                  })}
+                </tr>
               </tbody>
             </table>
           </div>

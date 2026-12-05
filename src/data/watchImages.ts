@@ -170,6 +170,8 @@ export function getBrandFallbackWatchImage(
   if (cat === "diver") return LOCAL_WATCH_IMAGES["casio-duro-mdv-106"];
   if (cat === "gmt") return LOCAL_WATCH_IMAGES["seiko-5-gmt-ssk003"];
   if (cat === "chronograph") return LOCAL_WATCH_IMAGES["titan-octane-chronograph"];
+  if (cat === "skeleton") return LOCAL_WATCH_IMAGES["titan-mechanical-skeleton"];
+  if (cat === "dress") return LOCAL_WATCH_IMAGES["tissot-gentleman-powermatic-80"];
   if (cat === "field" || cat === "pilot")
     return LOCAL_WATCH_IMAGES["timex-expedition-scout"];
 

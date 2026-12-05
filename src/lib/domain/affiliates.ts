@@ -204,12 +204,117 @@ export function hasDuplicateAffiliateProduct(
   );
 }
 
-export function getConfiguredAmazonTag(): string {
-  return process.env.NEXT_PUBLIC_AMAZON_TAG?.trim() || "watchospec-21";
+export function getConfiguredAmazonTag(overrideTag?: string | null): string {
+  return (
+    overrideTag?.trim() ||
+    process.env.NEXT_PUBLIC_AMAZON_TAG?.trim() ||
+    "watchospec-21"
+  );
 }
 
-export function getConfiguredFlipkartAffid(): string {
-  return process.env.NEXT_PUBLIC_FLIPKART_AFFID?.trim() || "watchospec";
+export function getConfiguredFlipkartAffid(overrideId?: string | null): string {
+  return (
+    overrideId?.trim() ||
+    process.env.NEXT_PUBLIC_FLIPKART_ID?.trim() ||
+    process.env.NEXT_PUBLIC_FLIPKART_AFFID?.trim() ||
+    "watchospec"
+  );
+}
+
+export interface StoreLinkEntry {
+  label: "Amazon" | "Flipkart";
+  fullLabel: "Buy on Amazon" | "Buy on Flipkart";
+  href: string;
+  isDirect: boolean;
+}
+
+export interface StoreLinks {
+  amazon: StoreLinkEntry;
+  flipkart: StoreLinkEntry;
+}
+
+/**
+ * Generates Amazon India (?tag=) and Flipkart (?affid=) purchase links for ANY watch model.
+ * Uses saved custom watch URLs (with tracking tags appended/updated) or falls back
+ * cleanly to exact-model retailer search URLs.
+ */
+export function buildStoreLinks(
+  watch: Pick<
+    WatchWithRelations,
+    "name" | "reference_number" | "model_number" | "brand"
+  > & {
+    amazon_url?: string | null;
+    flipkart_url?: string | null;
+  },
+  options?: {
+    amazonTag?: string | null;
+    flipkartId?: string | null;
+    persistedOffers?: AffiliateProductWithWatch[];
+  }
+): StoreLinks {
+  const amazonTag = getConfiguredAmazonTag(options?.amazonTag);
+  const flipkartId = getConfiguredFlipkartAffid(options?.flipkartId);
+  const query = buildWatchSearchTerms(watch);
+  const encoded = encodeURIComponent(query);
+
+  const persistedAmazon = options?.persistedOffers?.find(
+    (o) => o.retailer === "amazon_in"
+  );
+  const customAmazon =
+    watch.amazon_url?.trim() ||
+    persistedAmazon?.direct_product_url?.trim() ||
+    persistedAmazon?.affiliate_url?.trim() ||
+    "";
+
+  let amazonHref = `https://www.amazon.in/s?k=${encoded}&tag=${encodeURIComponent(amazonTag)}`;
+  let amazonDirect = false;
+  if (customAmazon) {
+    try {
+      amazonHref = applyAffiliateTag(customAmazon, "amazon_in", amazonTag);
+      amazonDirect = Boolean(
+        watch.amazon_url?.trim() || persistedAmazon?.direct_product_url?.trim()
+      );
+    } catch {
+      amazonDirect = false;
+    }
+  }
+
+  const persistedFlipkart = options?.persistedOffers?.find(
+    (o) => o.retailer === "flipkart"
+  );
+  const customFlipkart =
+    watch.flipkart_url?.trim() ||
+    persistedFlipkart?.direct_product_url?.trim() ||
+    persistedFlipkart?.affiliate_url?.trim() ||
+    "";
+
+  let flipkartHref = `https://www.flipkart.com/search?q=${encoded}&affid=${encodeURIComponent(flipkartId)}`;
+  let flipkartDirect = false;
+  if (customFlipkart) {
+    try {
+      flipkartHref = applyAffiliateTag(customFlipkart, "flipkart", flipkartId);
+      flipkartDirect = Boolean(
+        watch.flipkart_url?.trim() || persistedFlipkart?.direct_product_url?.trim()
+      );
+    } catch {
+      flipkartDirect = false;
+    }
+  }
+
+  return {
+    amazon: {
+      label: "Amazon",
+      fullLabel: "Buy on Amazon",
+      href: amazonHref,
+      isDirect: amazonDirect,
+    },
+    flipkart: {
+      label: "Flipkart",
+      fullLabel: "Buy on Flipkart",
+      href: flipkartHref,
+      isDirect: flipkartDirect,
+    },
+  };
 }
 
 export interface ResolvedWatchBuyOffer {
@@ -278,21 +383,25 @@ export function buildIndianAffiliateOffersForWatch(
     | "availability"
     | "official_url"
     | "brand"
-  >
+  > & {
+    amazon_url?: string | null;
+    flipkart_url?: string | null;
+  },
+  options?: { amazonTag?: string | null; flipkartId?: string | null }
 ): ResolvedWatchBuyOffer[] {
   const query = buildWatchSearchTerms(watch);
   const encoded = encodeURIComponent(query);
-  const amazonTag = getConfiguredAmazonTag();
-  const flipkartAffid = getConfiguredFlipkartAffid();
+  const amazonTag = getConfiguredAmazonTag(options?.amazonTag);
+  const storeLinks = buildStoreLinks(watch, options);
   const brandSlug = watch.brand.slug.toLowerCase();
 
   const amazonOffer: ResolvedWatchBuyOffer = {
     id: `ind-amazon-${watch.slug}`,
     retailer: "amazon_in",
-    retailerLabel: "Amazon India",
-    href: `https://www.amazon.in/s?k=${encoded}&tag=${encodeURIComponent(amazonTag)}`,
-    isDirect: false,
-    isDynamicFallback: true,
+    retailerLabel: "Amazon",
+    href: storeLinks.amazon.href,
+    isDirect: storeLinks.amazon.isDirect,
+    isDynamicFallback: !storeLinks.amazon.isDirect,
     priceInr: watch.price_inr,
     originalPriceInr: watch.original_price_inr,
     priceAsOf: watch.price_as_of,
@@ -304,9 +413,9 @@ export function buildIndianAffiliateOffersForWatch(
     id: `ind-flipkart-${watch.slug}`,
     retailer: "flipkart",
     retailerLabel: "Flipkart",
-    href: `https://www.flipkart.com/search?q=${encoded}&affid=${encodeURIComponent(flipkartAffid)}`,
-    isDirect: false,
-    isDynamicFallback: true,
+    href: storeLinks.flipkart.href,
+    isDirect: storeLinks.flipkart.isDirect,
+    isDynamicFallback: !storeLinks.flipkart.isDirect,
     priceInr: watch.price_inr,
     originalPriceInr: watch.original_price_inr,
     priceAsOf: watch.price_as_of,
@@ -360,24 +469,40 @@ export function buildIndianAffiliateOffersForWatch(
 
 export function mergeWatchBuyOffers(
   watch: WatchWithRelations,
-  persistedOffers: AffiliateProductWithWatch[]
+  persistedOffers: AffiliateProductWithWatch[],
+  options?: { amazonTag?: string | null; flipkartId?: string | null }
 ): ResolvedWatchBuyOffer[] {
-  const mappedPersisted: ResolvedWatchBuyOffer[] = persistedOffers.map((o) => ({
-    id: o.id,
-    retailer: o.retailer,
-    retailerLabel: formatRetailerLabel(o.retailer),
-    href: `/api/affiliate/click/${o.id}`,
-    isDirect: Boolean(o.direct_product_url),
-    isDynamicFallback: false,
-    priceInr: o.price_inr,
-    originalPriceInr: o.original_price_inr,
-    priceAsOf: o.price_as_of,
-    availability: o.availability,
-    isSample: o.is_sample,
-  }));
+  const storeLinks = buildStoreLinks(watch, {
+    ...options,
+    persistedOffers,
+  });
+
+  const mappedPersisted: ResolvedWatchBuyOffer[] = persistedOffers.map((o) => {
+    let resolvedHref = o.direct_product_url || o.affiliate_url;
+    if (o.retailer === "amazon_in") resolvedHref = storeLinks.amazon.href;
+    if (o.retailer === "flipkart") resolvedHref = storeLinks.flipkart.href;
+    return {
+      id: o.id,
+      retailer: o.retailer,
+      retailerLabel:
+        o.retailer === "amazon_in"
+          ? "Amazon"
+          : o.retailer === "flipkart"
+          ? "Flipkart"
+          : formatRetailerLabel(o.retailer),
+      href: resolvedHref,
+      isDirect: Boolean(o.direct_product_url),
+      isDynamicFallback: false,
+      priceInr: o.price_inr,
+      originalPriceInr: o.original_price_inr,
+      priceAsOf: o.price_as_of,
+      availability: o.availability,
+      isSample: o.is_sample,
+    };
+  });
 
   const seenRetailers = new Set(mappedPersisted.map((o) => o.retailer));
-  const generated = buildIndianAffiliateOffersForWatch(watch).filter(
+  const generated = buildIndianAffiliateOffersForWatch(watch, options).filter(
     (g) => !seenRetailers.has(g.retailer)
   );
 

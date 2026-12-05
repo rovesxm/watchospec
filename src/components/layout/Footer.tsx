@@ -105,7 +105,7 @@ export function Footer({ settings }: { settings: SiteSettings }) {
           {/* Legal (Drafts) */}
           <div className="md:col-span-3 space-y-3">
             <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#C4A05E]">
-              Policies &amp; Disclosures
+              Policies
             </h3>
             <ul className="space-y-2 text-sm text-[#D8D3C8]">
               <li>
@@ -121,15 +121,6 @@ export function Footer({ settings }: { settings: SiteSettings }) {
               <li>
                 <Link href="/legal/cookies" prefetch={true} className="hover:text-white">
                   Cookie Policy (Draft)
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/legal/affiliate-disclosure"
-                  prefetch={true}
-                  className="hover:text-white"
-                >
-                  Affiliate Disclosure (Draft)
                 </Link>
               </li>
               <li>

@@ -47,15 +47,11 @@ export default async function WatchesPage() {
   return (
     <div className="mx-auto max-w-7xl min-h-[70vh] px-4 py-10 sm:px-6 lg:px-8 space-y-6">
       <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Watches" }]} />
-      <div className="border-b border-[var(--border-hairline)] pb-5">
-        <p className="editorial-kicker">Catalogue</p>
+      <div className="border-b border-[var(--border-hairline)] pb-4">
+        <p className="editorial-kicker">A–Z Catalogue</p>
         <h1 className="mt-1 font-editorial text-3xl text-[var(--text-primary)] sm:text-4xl">
-          Watch Catalogue
+          Watch Catalogue ({watches.length})
         </h1>
-        <p className="mt-2 max-w-2xl text-sm text-[var(--text-secondary)]">
-          Filter traditional wristwatches by brand, INR price, movement, case
-          diameter, category, and water resistance.
-        </p>
       </div>
 
       <Suspense
