@@ -10,6 +10,8 @@ import {
 } from "@/components/ui";
 import { WatchPlaceholder } from "@/components/watches/WatchPlaceholder";
 import { OwnerShell } from "@/components/owner/OwnerShell";
+import { FestivalBanner } from "@/components/home/FestivalBanner";
+import { DEFAULT_SITE_SETTINGS } from "@/types/database";
 
 describe("WatchoSpec UI Component Library", () => {
   it("renders Button, Input, Select, Badge, and Alert", () => {
@@ -57,7 +59,52 @@ describe("WatchoSpec UI Component Library", () => {
       </OwnerShell>
     );
     expect(screen.getByText("somkhandai09@gmail.com")).toBeInTheDocument();
-    expect(screen.getByText("Site Settings")).toBeInTheDocument();
+    expect(screen.getByText("Theme & Media Studio")).toBeInTheDocument();
     expect(screen.getByText("Owner Content")).toBeInTheDocument();
+  });
+
+  it("hides campaign banner badge pill when Banner Badge is empty or set to Custom", () => {
+    const baseSettings = {
+      ...DEFAULT_SITE_SETTINGS,
+      festival_banner_enabled: true,
+      festival_banner_headline: "Monsoon Horology Edit",
+      theme_studio: {
+        ...DEFAULT_SITE_SETTINGS.theme_studio,
+        banner_title: "Monsoon Horology Edit",
+        active_preset: "Custom" as const,
+        banner_badge: "",
+      },
+    };
+
+    const { rerender } = render(<FestivalBanner settings={baseSettings} />);
+    expect(screen.getByText("Monsoon Horology Edit")).toBeInTheDocument();
+    expect(screen.queryByText("Custom")).not.toBeInTheDocument();
+    expect(screen.queryByText("Featured Sale")).not.toBeInTheDocument();
+
+    rerender(
+      <FestivalBanner
+        settings={{
+          ...baseSettings,
+          theme_studio: {
+            ...baseSettings.theme_studio,
+            banner_badge: "Custom",
+          },
+        }}
+      />
+    );
+    expect(screen.queryByText("Custom")).not.toBeInTheDocument();
+
+    rerender(
+      <FestivalBanner
+        settings={{
+          ...baseSettings,
+          theme_studio: {
+            ...baseSettings.theme_studio,
+            banner_badge: "Festival Special",
+          },
+        }}
+      />
+    );
+    expect(screen.getByText("Festival Special")).toBeInTheDocument();
   });
 });

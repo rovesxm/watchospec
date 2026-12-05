@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { verifyOwnerServerSide } from "@/lib/auth/guards";
+import { safeRevalidateTag } from "@/lib/supabase/public-read";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { watchInputSchema } from "@/lib/validation/catalogue";
 import {
@@ -99,6 +100,7 @@ export async function PATCH(
     });
   }
 
+  safeRevalidateTag("watches");
   return NextResponse.json({ watch });
 }
 
@@ -122,5 +124,6 @@ export async function DELETE(
     return NextResponse.json({ error: error.message }, { status: 400 });
   }
 
+  safeRevalidateTag("watches");
   return NextResponse.json({ deleted: true });
 }

@@ -34,7 +34,166 @@ export interface ProGuideSettings {
   lug_to_lug_max_ratio: number;
   lug_to_lug_min_ratio: number;
   diameter_base_ratio: number;
+  pro_mode_free_preview?: boolean;
+  daily_poll?: {
+    question?: string;
+    watch_a_id?: string;
+    watch_b_id?: string;
+  };
 }
+
+export type ThemeStudioFontId =
+  | "playfair_display"
+  | "cormorant_garamond"
+  | "cinzel"
+  | "lora"
+  | "inter"
+  | "plus_jakarta_sans"
+  | "montserrat"
+  | "space_grotesk"
+  | "jetbrains_mono";
+
+export type BannerHeightMode = "compact" | "medium" | "full";
+
+export type ThemePresetName =
+  | "Classic Horology"
+  | "Independence Day"
+  | "Republic Day"
+  | "Diwali Fest"
+  | "Year-End Watch Sale"
+  | "Custom";
+
+export interface ThemeStudioMediaItem {
+  id: string;
+  url: string;
+  storage_path: string;
+  filename: string;
+  kind: "hero" | "wallpaper" | "logo" | "watch" | "general";
+  uploaded_at: string;
+}
+
+export interface BannerTextStyle {
+  size: "sm" | "md" | "lg" | "xl";
+  weight: "400" | "500" | "600" | "700";
+  letter_spacing: "tight" | "normal" | "wide" | "wider";
+  italic: boolean;
+  uppercase: boolean;
+}
+
+export interface ThemeStudioSettings {
+  // Background & Surface Colors
+  bg_primary: string;
+  bg_surface: string;
+  header_bg: string;
+  accent_primary: string;
+  accent_secondary: string;
+  button_bg: string;
+  badge_bg: string;
+
+  // Granular Text Colors
+  heading_text_color: string;
+  body_text_color: string;
+  muted_text_color: string;
+  banner_title_color: string;
+  banner_subtitle_color: string;
+  button_text_color: string;
+  badge_text_color: string;
+  link_hover_color: string;
+
+  // Custom Uploaded Photos
+  hero_banner_url: string;
+  hero_mobile_banner_url: string;
+  page_wallpaper_url: string;
+  logo_url: string;
+  uploaded_media_gallery: ThemeStudioMediaItem[];
+
+  // Typography & Fonts
+  heading_font: ThemeStudioFontId;
+  banner_font: ThemeStudioFontId;
+  body_font: ThemeStudioFontId;
+  banner_text_style: BannerTextStyle;
+
+  // Hero & Festival Banner Controls
+  banner_badge?: string;
+  banner_title: string;
+  banner_subtitle: string;
+  banner_cta_text: string;
+  banner_cta_link: string;
+  overlay_opacity: number;
+  overlay_color: string;
+  banner_height: BannerHeightMode;
+  active_preset: ThemePresetName;
+
+  // Dark Mode Palette Overrides
+  dark_bg_primary: string;
+  dark_bg_surface: string;
+  dark_header_bg: string;
+  dark_border_color: string;
+  dark_accent_primary: string;
+  dark_heading_text_color: string;
+  dark_body_text_color: string;
+  dark_muted_text_color: string;
+  dark_badge_bg: string;
+  dark_badge_text_color: string;
+}
+
+export const DEFAULT_THEME_STUDIO: ThemeStudioSettings = {
+  bg_primary: "#F7F4EE",
+  bg_surface: "#FFFFFF",
+  header_bg: "#F7F4EE",
+  accent_primary: "#A8864A",
+  accent_secondary: "#16302B",
+  button_bg: "#16302B",
+  badge_bg: "#EFEBE3",
+
+  heading_text_color: "#15181D",
+  body_text_color: "#15181D",
+  muted_text_color: "#5B6068",
+  banner_title_color: "#F7F4EE",
+  banner_subtitle_color: "#D8D3C8",
+  button_text_color: "#F7F4EE",
+  badge_text_color: "#7A5C29",
+  link_hover_color: "#7A5C29",
+
+  hero_banner_url: "/images/festival-wallpaper.svg",
+  hero_mobile_banner_url: "",
+  page_wallpaper_url: "",
+  logo_url: "",
+  uploaded_media_gallery: [],
+
+  heading_font: "playfair_display",
+  banner_font: "cormorant_garamond",
+  body_font: "inter",
+  banner_text_style: {
+    size: "lg",
+    weight: "600",
+    letter_spacing: "normal",
+    italic: false,
+    uppercase: false,
+  },
+
+  banner_badge: "",
+  banner_title: "Independence Day Horology Edit",
+  banner_subtitle:
+    "Verified INR prices and owner-curated retailer links across traditional watchmakers.",
+  banner_cta_text: "Explore Deals",
+  banner_cta_link: "/deals",
+  overlay_opacity: 60,
+  overlay_color: "#101214",
+  banner_height: "medium",
+  active_preset: "Classic Horology",
+
+  dark_bg_primary: "#0E1211",
+  dark_bg_surface: "#161C1A",
+  dark_header_bg: "#121715",
+  dark_border_color: "#26302D",
+  dark_accent_primary: "#C6A45E",
+  dark_heading_text_color: "#F7F4EE",
+  dark_body_text_color: "#D5D1C8",
+  dark_muted_text_color: "#949A96",
+  dark_badge_bg: "#1F2724",
+  dark_badge_text_color: "#D8B979",
+};
 
 export interface SiteSettings {
   id: number;
@@ -53,6 +212,10 @@ export interface SiteSettings {
   specoscore_weights: SpecoScoreWeights;
   pro_guide_settings: ProGuideSettings;
   pro_mode_price_inr: number;
+  daily_poll_question?: string | null;
+  daily_poll_watch_a_id?: string | null;
+  daily_poll_watch_b_id?: string | null;
+  theme_studio: ThemeStudioSettings;
   updated_at: string;
 }
 
@@ -90,8 +253,13 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
     lug_to_lug_max_ratio: 0.94,
     lug_to_lug_min_ratio: 0.72,
     diameter_base_ratio: 0.235,
+    pro_mode_free_preview: true,
   },
   pro_mode_price_inr: 49,
+  daily_poll_question: "Which timepiece earns your wrist today?",
+  daily_poll_watch_a_id: null,
+  daily_poll_watch_b_id: null,
+  theme_studio: DEFAULT_THEME_STUDIO,
   updated_at: "2026-12-04T00:00:00.000Z",
 };
 
@@ -199,6 +367,8 @@ export interface Watch {
   last_verified_at: string | null;
   popularity_score: number;
   status: WatchStatus;
+  gender?: "men" | "women" | "unisex" | null;
+  watch_styles?: string[] | null;
   is_sample: boolean;
   created_at: string;
   updated_at: string;
@@ -317,4 +487,67 @@ export interface WatchWithRelations extends Watch {
   sources: WatchSource[];
   specifications: WatchSpecification[];
   specoscore?: SpecoScoreRecord | null;
+}
+
+export interface EditorialAward {
+  id: string;
+  watch_id: string;
+  badge_label: string;
+  category?: string | null;
+  award_year?: number | null;
+  short_note?: string | null;
+  is_active: boolean;
+  created_at: string;
+  updated_at?: string;
+}
+
+export interface EditorialAwardWithWatch extends EditorialAward {
+  watch: WatchWithRelations;
+}
+
+export interface WatchReview {
+  id: string;
+  watch_id: string;
+  user_id: string;
+  reviewer_name?: string | null;
+  rating: number;
+  title: string | null;
+  body: string;
+  comment?: string;
+  status?: string;
+  is_hidden?: boolean;
+  created_at: string;
+  updated_at?: string;
+}
+
+export interface WatchReviewWithWatch extends WatchReview {
+  watch?: {
+    id: string;
+    name: string;
+    slug: string;
+    brand?: { name: string } | null;
+  } | null;
+}
+
+export interface DailyWatchVote {
+  id: string;
+  poll_date: string;
+  watch_id: string;
+  user_id: string | null;
+  created_at: string;
+}
+
+export interface DailyPollOption {
+  watch: WatchWithRelations;
+  votes: number;
+  percent: number;
+}
+
+export interface DailyPollData {
+  pollDate: string;
+  question: string;
+  options: DailyPollOption[];
+  totalVotes: number;
+  votedWatchId: string | null;
+  source: "supabase" | "fallback";
 }

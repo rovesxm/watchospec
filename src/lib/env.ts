@@ -42,10 +42,20 @@ export function isAnalyticsConfigured(): boolean {
   return Boolean(process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim());
 }
 
+export function isGeminiConfigured(): boolean {
+  return Boolean(process.env.GEMINI_API_KEY?.trim());
+}
+
+export function isOwnerPasscodeConfigured(): boolean {
+  return Boolean(process.env.OWNER_PASSCODE?.trim());
+}
+
 export function getOwnerEmail(): string {
-  return (process.env.OWNER_EMAIL || "somkhandai09@gmail.com")
-    .trim()
-    .toLowerCase();
+  return (
+    process.env.OWNER_EMAIL?.trim() ||
+    process.env.NEXT_PUBLIC_OWNER_EMAIL?.trim() ||
+    "somkhandai09@gmail.com"
+  ).toLowerCase();
 }
 
 export function getSiteUrl(): string {
@@ -61,6 +71,8 @@ export interface IntegrationStatus {
   googleAuth: boolean;
   razorpay: boolean;
   analytics: boolean;
+  gemini: boolean;
+  ownerPasscode: boolean;
 }
 
 export function getIntegrationStatus(): IntegrationStatus {
@@ -70,5 +82,25 @@ export function getIntegrationStatus(): IntegrationStatus {
     googleAuth: isGoogleAuthConfigured(),
     razorpay: isRazorpayConfigured(),
     analytics: isAnalyticsConfigured(),
+    gemini: isGeminiConfigured(),
+    ownerPasscode: isOwnerPasscodeConfigured(),
+  };
+}
+
+export interface DeploymentEnvReadiness {
+  NEXT_PUBLIC_SUPABASE_URL: boolean;
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: boolean;
+  SUPABASE_SERVICE_ROLE_KEY: boolean;
+  GEMINI_API_KEY: boolean;
+  OWNER_PASSCODE: boolean;
+}
+
+export function getDeploymentEnvReadiness(): DeploymentEnvReadiness {
+  return {
+    NEXT_PUBLIC_SUPABASE_URL: Boolean(getSupabaseUrl()),
+    NEXT_PUBLIC_SUPABASE_ANON_KEY: Boolean(getSupabasePublishableKey()),
+    SUPABASE_SERVICE_ROLE_KEY: isServiceRoleConfigured(),
+    GEMINI_API_KEY: isGeminiConfigured(),
+    OWNER_PASSCODE: isOwnerPasscodeConfigured(),
   };
 }

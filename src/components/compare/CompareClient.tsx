@@ -2,38 +2,86 @@
 
 import * as React from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
   Bookmark,
   Check,
+  Download,
+  ExternalLink,
   Info,
   Plus,
   Share2,
+  Sparkles,
   X,
 } from "lucide-react";
 import { Alert, Badge, Button, Card, Select } from "@/components/ui";
-import { WatchPlaceholder } from "@/components/watches/WatchPlaceholder";
+import { WatchVisualCard } from "@/components/watches/WatchVisualCard";
 import { useCompareTray } from "@/components/layout/CompareTrayContext";
 import { useToast } from "@/components/ui/Toast";
+import {
+  WatchAutocompleteCombobox,
+  type WatchComboboxSelection,
+} from "@/components/compare/WatchAutocompleteCombobox";
+import type { LiveExtractedWatchSpecs } from "@/lib/ai/gemini-watch";
+import type { CachedWatchOption } from "@/lib/data/live-cache";
+import { getPrimaryBuyLinkForWatch } from "@/lib/domain/affiliates";
 import { evaluateComparison } from "@/lib/domain/comparison";
+import { slugify } from "@/lib/domain/catalogue";
 import { formatINR, formatIndianDate } from "@/lib/domain/format";
 import type { TrendingComparisonView } from "@/lib/data/comparisons";
 import type { SpecoScoreWeights, WatchWithRelations } from "@/types/database";
 
+interface LiveCompareItem {
+  watch: WatchWithRelations;
+  liveMeta: {
+    source: "database" | "cache" | "gemini";
+    isLiveSpec: boolean;
+    modelUsed?: string;
+    specScore?: number | null;
+    imageUrl?: string | null;
+    extracted?: LiveExtractedWatchSpecs;
+  };
+}
+
+function makeCatalogueSelection(
+  watch: WatchWithRelations
+): WatchComboboxSelection {
+  return {
+    kind: "catalogue",
+    label: `${watch.brand.name} ${watch.name}`,
+    slug: watch.slug,
+    watch,
+  };
+}
+
+function selectionQueryText(
+  sel: WatchComboboxSelection | null,
+  rawText: string
+): string {
+  if (!sel) return rawText.trim();
+  if (sel.kind === "catalogue") return sel.label;
+  return sel.query;
+}
+
 export function CompareClient({
   allWatches,
+  cachedWatches = [],
   initialSlugs,
+  initialQueryA = "",
   trending,
   weights,
   isSignedIn,
+  isOwner = false,
   usingFallback,
 }: {
   allWatches: WatchWithRelations[];
+  cachedWatches?: CachedWatchOption[];
   initialSlugs: string[];
+  initialQueryA?: string;
   trending: TrendingComparisonView[];
   weights: SpecoScoreWeights;
   isSignedIn: boolean;
+  isOwner?: boolean;
   usingFallback: boolean;
 }) {
   const router = useRouter();
@@ -45,18 +93,52 @@ export function CompareClient({
     [allWatches]
   );
 
-  // Initialize 3 slots (expandable up to 4) from URL slugs or tray
-  const [slotSlugs, setSlotSlugs] = React.useState<string[]>(() => {
-    const validInitial = initialSlugs
-      .filter((s) => watchBySlug.has(s))
-      .slice(0, 4);
-    if (validInitial.length >= 2) {
-      return validInitial.length === 2
-        ? [...validInitial, ""]
-        : validInitial;
-    }
-    return ["", "", ""];
-  });
+  const initialCatalogueWatches = React.useMemo(
+    () =>
+      initialSlugs
+        .map((s) => watchBySlug.get(s))
+        .filter((w): w is WatchWithRelations => Boolean(w))
+        .slice(0, 4),
+    [initialSlugs, watchBySlug]
+  );
+
+  const [cachedList, setCachedList] =
+    React.useState<CachedWatchOption[]>(cachedWatches);
+  const [selectionA, setSelectionA] =
+    React.useState<WatchComboboxSelection | null>(() =>
+      initialCatalogueWatches[0]
+        ? makeCatalogueSelection(initialCatalogueWatches[0])
+        : null
+    );
+  const [selectionB, setSelectionB] =
+    React.useState<WatchComboboxSelection | null>(() =>
+      initialCatalogueWatches[1]
+        ? makeCatalogueSelection(initialCatalogueWatches[1])
+        : null
+    );
+  const [queryA, setQueryA] = React.useState<string>(() =>
+    initialCatalogueWatches[0]
+      ? `${initialCatalogueWatches[0].brand.name} ${initialCatalogueWatches[0].name}`
+      : initialQueryA
+  );
+  const [queryB, setQueryB] = React.useState<string>(() =>
+    initialCatalogueWatches[1]
+      ? `${initialCatalogueWatches[1].brand.name} ${initialCatalogueWatches[1].name}`
+      : ""
+  );
+  const [extraSlugs, setExtraSlugs] = React.useState<string[]>(() =>
+    initialCatalogueWatches.slice(2).map((w) => w.slug)
+  );
+
+  const [liveLoading, setLiveLoading] = React.useState(false);
+  const [liveError, setLiveError] = React.useState<string | null>(null);
+  const [liveItems, setLiveItems] = React.useState<LiveCompareItem[] | null>(
+    null
+  );
+  const [importingId, setImportingId] = React.useState<string | null>(null);
+  const [importedWatchIds, setImportedWatchIds] = React.useState<
+    Record<string, string>
+  >({});
 
   const [differencesOnly, setDifferencesOnly] = React.useState(false);
   const [activeReasonKey, setActiveReasonKey] = React.useState<string | null>(
@@ -65,91 +147,357 @@ export function CompareClient({
   const [saving, setSaving] = React.useState(false);
   const [mobilePairStart, setMobilePairStart] = React.useState(0);
 
-  // Sync URL if user came from Compare Tray with no ?watches= param
+  // Sync from Compare Tray when landing on /compare with no ?watches= query
   React.useEffect(() => {
-    if (initialSlugs.length === 0 && trayItems.length >= 2) {
+    if (
+      initialSlugs.length === 0 &&
+      trayItems.length >= 2 &&
+      !selectionA &&
+      !selectionB
+    ) {
       const fromTray = trayItems
-        .map((t) => t.slug)
-        .filter((s) => watchBySlug.has(s))
+        .map((t) => watchBySlug.get(t.slug))
+        .filter((w): w is WatchWithRelations => Boolean(w))
         .slice(0, 4);
       if (fromTray.length >= 2) {
-        setSlotSlugs(fromTray.length === 2 ? [...fromTray, ""] : fromTray);
+        const w1 = fromTray[0]!;
+        const w2 = fromTray[1]!;
+        setSelectionA(makeCatalogueSelection(w1));
+        setQueryA(`${w1.brand.name} ${w1.name}`);
+        setSelectionB(makeCatalogueSelection(w2));
+        setQueryB(`${w2.brand.name} ${w2.name}`);
+        setExtraSlugs(fromTray.slice(2).map((w) => w.slug));
       }
     }
-  }, [initialSlugs.length, trayItems, watchBySlug]);
+  }, [initialSlugs.length, trayItems, watchBySlug, selectionA, selectionB]);
 
-  const selectedWatches = React.useMemo(() => {
+  const syncCatalogueUrl = React.useCallback(
+    (slA: string | null, slB: string | null, extras: string[]) => {
+      const clean = Array.from(
+        new Set(
+          [slA, slB, ...extras].filter(
+            (s): s is string => typeof s === "string" && watchBySlug.has(s)
+          )
+        )
+      ).slice(0, 4);
+      if (clean.length > 0) {
+        router.replace(`/compare?watches=${clean.join(",")}`, { scroll: false });
+      } else {
+        router.replace("/compare", { scroll: false });
+      }
+    },
+    [router, watchBySlug]
+  );
+
+  const runCompareLive = React.useCallback(
+    async (watchAText: string, watchBText: string) => {
+      const a = watchAText.trim();
+      const b = watchBText.trim();
+      if (a.length < 2 || b.length < 2) return;
+
+      setLiveError(null);
+      setLiveLoading(true);
+      try {
+        const res = await fetch("/api/compare-live", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ watchA: a, watchB: b }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          const msg = data.error ?? "Could not compare those watches.";
+          setLiveError(msg);
+          pushToast(msg, "warning");
+          return;
+        }
+        const resolved = data.items as LiveCompareItem[];
+        setLiveItems(resolved);
+        setExtraSlugs([]);
+        setMobilePairStart(0);
+
+        // Add newly cached items into local dropdown directory right away
+        setCachedList((prev) => {
+          const next = [...prev];
+          for (const item of resolved) {
+            if (item.liveMeta.isLiveSpec && item.liveMeta.extracted) {
+              const qSlug = slugify(
+                `${item.liveMeta.extracted.brand}-${item.liveMeta.extracted.model_name}`
+              );
+              const exists = next.some((c) => c.querySlug === qSlug);
+              if (!exists) {
+                next.unshift({
+                  id: item.watch.id,
+                  querySlug: qSlug,
+                  brand: item.liveMeta.extracted.brand,
+                  modelName: item.liveMeta.extracted.model_name,
+                  reference:
+                    item.liveMeta.extracted.reference !== "Not available"
+                      ? item.liveMeta.extracted.reference
+                      : null,
+                  watch: item.watch,
+                });
+              }
+            }
+          }
+          return next;
+        });
+      } catch {
+        const msg = "Network error while fetching live watch specs.";
+        setLiveError(msg);
+        pushToast(msg, "danger");
+      } finally {
+        setLiveLoading(false);
+      }
+    },
+    [pushToast]
+  );
+
+  const maybeAutoResolvePair = React.useCallback(
+    (
+      nextA: WatchComboboxSelection | null,
+      nextB: WatchComboboxSelection | null,
+      textA: string,
+      textB: string
+    ) => {
+      if (!nextA || !nextB) return;
+
+      if (nextA.kind === "catalogue" && nextB.kind === "catalogue") {
+        setLiveItems(null);
+        setLiveError(null);
+        syncCatalogueUrl(nextA.slug, nextB.slug, extraSlugs);
+        return;
+      }
+
+      if (
+        (nextA.kind === "catalogue" || nextA.kind === "cache") &&
+        (nextB.kind === "catalogue" || nextB.kind === "cache")
+      ) {
+        const toItem = (sel: WatchComboboxSelection): LiveCompareItem => {
+          if (sel.kind === "catalogue") {
+            return {
+              watch: sel.watch,
+              liveMeta: { source: "database", isLiveSpec: false },
+            };
+          }
+          const c = (sel as Extract<WatchComboboxSelection, { kind: "cache" }>)
+            .cached;
+          return {
+            watch: c.watch,
+            liveMeta: {
+              source: "cache",
+              isLiveSpec: true,
+              extracted: c.extracted,
+            },
+          };
+        };
+        setLiveError(null);
+        setExtraSlugs([]);
+        setLiveItems([toItem(nextA), toItem(nextB)]);
+        return;
+      }
+
+      // One or both selections require Quick Lookup / AI Lookup
+      void runCompareLive(
+        selectionQueryText(nextA, textA),
+        selectionQueryText(nextB, textB)
+      );
+    },
+    [extraSlugs, runCompareLive, syncCatalogueUrl]
+  );
+
+  const handleSelectSlotA = (choice: WatchComboboxSelection) => {
+    setSelectionA(choice);
+    setQueryA(choice.label);
+    setLiveError(null);
+
+    if (selectionB) {
+      maybeAutoResolvePair(choice, selectionB, choice.label, queryB);
+    } else if (choice.kind === "ai_custom" && queryB.trim().length >= 2) {
+      void runCompareLive(choice.query, queryB.trim());
+    }
+  };
+
+  const handleSelectSlotB = (choice: WatchComboboxSelection) => {
+    setSelectionB(choice);
+    setQueryB(choice.label);
+    setLiveError(null);
+
+    if (selectionA) {
+      maybeAutoResolvePair(selectionA, choice, queryA, choice.label);
+    } else if (
+      (choice.kind === "directory" || choice.kind === "ai_custom") &&
+      queryA.trim().length >= 2
+    ) {
+      void runCompareLive(queryA.trim(), choice.query);
+    }
+  };
+
+  const handleClearA = () => {
+    setSelectionA(null);
+    setQueryA("");
+    setLiveItems(null);
+    syncCatalogueUrl(null, selectionB?.kind === "catalogue" ? selectionB.slug : null, extraSlugs);
+  };
+
+  const handleClearB = () => {
+    setSelectionB(null);
+    setQueryB("");
+    setLiveItems(null);
+    syncCatalogueUrl(selectionA?.kind === "catalogue" ? selectionA.slug : null, null, extraSlugs);
+  };
+
+  const catalogueComparisonWatches = React.useMemo(() => {
+    if (selectionA?.kind !== "catalogue" || selectionB?.kind !== "catalogue") {
+      return [];
+    }
     const seen = new Set<string>();
     const list: WatchWithRelations[] = [];
-    for (const slug of slotSlugs) {
-      if (!slug || seen.has(slug)) continue;
-      const found = watchBySlug.get(slug);
-      if (found) {
-        seen.add(slug);
-        list.push(found);
-      }
+    for (const w of [
+      selectionA.watch,
+      selectionB.watch,
+      ...extraSlugs
+        .map((s) => watchBySlug.get(s))
+        .filter((x): x is WatchWithRelations => Boolean(x)),
+    ]) {
+      if (seen.has(w.id)) continue;
+      seen.add(w.id);
+      list.push(w);
     }
     return list;
-  }, [slotSlugs, watchBySlug]);
+  }, [selectionA, selectionB, extraSlugs, watchBySlug]);
+
+  const activeWatches = React.useMemo(() => {
+    if (liveItems && liveItems.length >= 2) {
+      return liveItems.map((i) => i.watch);
+    }
+    return catalogueComparisonWatches;
+  }, [liveItems, catalogueComparisonWatches]);
+
+  const liveMetaById = React.useMemo(() => {
+    const map = new Map<string, LiveCompareItem["liveMeta"]>();
+    if (liveItems) {
+      for (const item of liveItems) {
+        map.set(item.watch.id, item.liveMeta);
+      }
+    }
+    return map;
+  }, [liveItems]);
 
   const comparison = React.useMemo(() => {
-    if (selectedWatches.length < 2) return null;
-    return evaluateComparison(selectedWatches, weights);
-  }, [selectedWatches, weights]);
+    if (activeWatches.length < 2) return null;
+    return evaluateComparison(activeWatches, weights);
+  }, [activeWatches, weights]);
 
-  const syncUrl = (nextSlugs: string[]) => {
-    const clean = Array.from(
-      new Set(nextSlugs.filter((s) => Boolean(s) && watchBySlug.has(s)))
-    ).slice(0, 4);
-    if (clean.length > 0) {
-      router.replace(`/compare?watches=${clean.join(",")}`, { scroll: false });
-    } else {
-      router.replace("/compare", { scroll: false });
-    }
-  };
-
-  const handleSlotChange = (index: number, newSlug: string) => {
-    const next = [...slotSlugs];
-    next[index] = newSlug;
-    setSlotSlugs(next);
-    syncUrl(next);
-  };
+  const isPureCatalogueCompare =
+    !liveItems &&
+    selectionA?.kind === "catalogue" &&
+    selectionB?.kind === "catalogue" &&
+    catalogueComparisonWatches.length >= 2;
 
   const handleAddWatchToSlot = (slug: string) => {
-    if (slotSlugs.includes(slug)) {
+    const watch = watchBySlug.get(slug);
+    if (!watch) return;
+    const sel = makeCatalogueSelection(watch);
+
+    if (!selectionA) {
+      setSelectionA(sel);
+      setQueryA(sel.label);
+      if (selectionB) {
+        maybeAutoResolvePair(sel, selectionB, sel.label, queryB);
+      }
+      return;
+    }
+    if (!selectionB) {
+      if (selectionA.kind === "catalogue" && selectionA.slug === slug) {
+        pushToast("This watch is already selected in Watch 1.", "info");
+        return;
+      }
+      setSelectionB(sel);
+      setQueryB(sel.label);
+      maybeAutoResolvePair(selectionA, sel, queryA, sel.label);
+      return;
+    }
+    if (
+      (selectionA.kind === "catalogue" && selectionA.slug === slug) ||
+      (selectionB.kind === "catalogue" && selectionB.slug === slug) ||
+      extraSlugs.includes(slug)
+    ) {
       pushToast("This watch is already in the comparison.", "info");
       return;
     }
-    const emptyIdx = slotSlugs.findIndex((s) => s === "");
-    let next: string[];
-    if (emptyIdx !== -1) {
-      next = [...slotSlugs];
-      next[emptyIdx] = slug;
-    } else if (slotSlugs.length < 4) {
-      next = [...slotSlugs, slug];
-    } else {
-      pushToast("Maximum of 4 watches can be compared at once.", "warning");
+    if (extraSlugs.length < 2 && selectionA.kind === "catalogue" && selectionB.kind === "catalogue") {
+      const nextExtras = [...extraSlugs, slug];
+      setExtraSlugs(nextExtras);
+      syncCatalogueUrl(selectionA.slug, selectionB.slug, nextExtras);
       return;
     }
-    setSlotSlugs(next);
-    syncUrl(next);
+    pushToast("Maximum of 4 watches can be compared at once.", "warning");
   };
 
   const handleRemoveWatch = (slug: string) => {
-    const next = slotSlugs.map((s) => (s === slug ? "" : s));
-    setSlotSlugs(next);
+    if (selectionA?.kind === "catalogue" && selectionA.slug === slug) {
+      handleClearA();
+      return;
+    }
+    if (selectionB?.kind === "catalogue" && selectionB.slug === slug) {
+      handleClearB();
+      return;
+    }
+    const nextExtras = extraSlugs.filter((s) => s !== slug);
+    setExtraSlugs(nextExtras);
     setMobilePairStart(0);
-    syncUrl(next);
+    syncCatalogueUrl(
+      selectionA?.kind === "catalogue" ? selectionA.slug : null,
+      selectionB?.kind === "catalogue" ? selectionB.slug : null,
+      nextExtras
+    );
   };
 
-  const handleAddFourthSlot = () => {
-    if (slotSlugs.length < 4) {
-      setSlotSlugs([...slotSlugs, ""]);
+  const handleManualCompareSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (selectionA?.kind === "catalogue" && selectionB?.kind === "catalogue") {
+      setLiveItems(null);
+      syncCatalogueUrl(selectionA.slug, selectionB.slug, extraSlugs);
+      return;
+    }
+    await runCompareLive(
+      selectionQueryText(selectionA, queryA),
+      selectionQueryText(selectionB, queryB)
+    );
+  };
+
+  const handleImportToCatalogue = async (
+    tempWatchId: string,
+    specs: LiveExtractedWatchSpecs
+  ) => {
+    setImportingId(tempWatchId);
+    try {
+      const res = await fetch("/api/owner/watches/import-live", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(specs),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        pushToast(data.error ?? "Import failed.", "danger");
+        return;
+      }
+      setImportedWatchIds((prev) => ({
+        ...prev,
+        [tempWatchId]: data.watch.id as string,
+      }));
+      pushToast(
+        `${specs.brand} ${specs.model_name} imported into WatchoSpec catalogue.`,
+        "success"
+      );
+      router.refresh();
+    } finally {
+      setImportingId(null);
     }
   };
 
   const handleShare = async () => {
-    const url = `${window.location.origin}/compare?watches=${selectedWatches
+    const url = `${window.location.origin}/compare?watches=${catalogueComparisonWatches
       .map((w) => w.slug)
       .join(",")}`;
     try {
@@ -165,17 +513,17 @@ export function CompareClient({
       pushToast("Sign in to save comparisons to your account.", "info");
       return;
     }
-    if (selectedWatches.length < 2) return;
+    if (!isPureCatalogueCompare) return;
     setSaving(true);
     try {
       const res = await fetch("/api/comparisons", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          title: selectedWatches
+          title: catalogueComparisonWatches
             .map((w) => `${w.brand.name} ${w.name}`)
             .join(" vs "),
-          watch_ids: selectedWatches.map((w) => w.id),
+          watch_ids: catalogueComparisonWatches.map((w) => w.id),
         }),
       });
       const data = await res.json();
@@ -189,8 +537,8 @@ export function CompareClient({
     }
   };
 
-  const watchOptions = [
-    { value: "", label: "Select a watch…" },
+  const watchSelectOptions = [
+    { value: "", label: "Add optional watch from catalogue…" },
     ...allWatches.map((w) => ({
       value: w.slug,
       label: `${w.brand.name} ${w.name}`,
@@ -198,85 +546,190 @@ export function CompareClient({
   ];
 
   const suggestedWatches = allWatches
-    .filter((w) => !selectedWatches.some((sel) => sel.id === w.id))
+    .filter((w) => !activeWatches.some((sel) => sel.id === w.id))
     .slice(0, 3);
 
   return (
     <div className="space-y-8">
       {usingFallback && (
         <Alert variant="warning" title="Sample Catalogue Mode">
-          Comparing starter <strong>SAMPLE DATA</strong> watches. Once Supabase
-          is connected, all published owner watches and SpecoScores appear here
-          live.
+          Comparing starter <strong>SAMPLE DATA</strong> watches alongside any
+          live lookup models.
         </Alert>
       )}
 
-      {/* 1. MobileS91-inspired Slot Selector Card */}
+      {/* 1. Searchable Autocomplete Watch Comboboxes */}
       <Card variant="surface" className="p-5 sm:p-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-3">
           <div>
             <h2 className="font-editorial text-xl text-[var(--text-primary)]">
-              Select Watches to Compare (2–4)
+              Compare Any Two Watches Side by Side
             </h2>
             <p className="text-xs text-[var(--text-secondary)]">
-              Pick models below or load directly from your Compare Tray.
+              Search watches in our catalogue, cached verified specs, 270+
+              models in the directory, or type any model on the internet for AI
+              lookup.
             </p>
           </div>
-          {slotSlugs.length < 4 && (
+          {isPureCatalogueCompare && extraSlugs.length < 2 && (
             <Button
+              type="button"
               variant="secondary"
               size="sm"
-              onClick={handleAddFourthSlot}
+              onClick={() => setExtraSlugs([...extraSlugs, ""])}
             >
-              <Plus className="h-3.5 w-3.5" /> Add 4th Watch Slot
+              <Plus className="h-3.5 w-3.5" /> Add Watch Slot
             </Button>
           )}
         </div>
 
-        <div className="flex flex-col gap-3 md:flex-row md:items-center">
-          {slotSlugs.map((slug, idx) => (
-            <React.Fragment key={idx}>
-              {idx > 0 && (
-                <div className="flex justify-center">
-                  <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--text-primary)] text-[10px] font-bold text-[var(--bg-primary)]">
-                    VS
-                  </span>
-                </div>
-              )}
-              <div className="flex-1 min-w-0">
-                <Select
-                  aria-label={`Select watch ${idx + 1}`}
-                  value={slug}
-                  onChange={(e) => handleSlotChange(idx, e.target.value)}
-                  options={watchOptions}
-                />
-              </div>
-            </React.Fragment>
-          ))}
-        </div>
+        <form onSubmit={handleManualCompareSubmit} className="space-y-4">
+          <div className="flex flex-col gap-3 md:flex-row md:items-end">
+            <div className="flex-1 min-w-0">
+              <WatchAutocompleteCombobox
+                id="compare-watch-a"
+                label="Watch 1"
+                placeholder="Type brand, model, or reference (e.g. Seiko SRPD55)…"
+                value={queryA}
+                selection={selectionA}
+                catalogueWatches={allWatches}
+                cachedWatches={cachedList}
+                onInputChange={(next) => {
+                  setQueryA(next);
+                  setSelectionA(null);
+                  setLiveError(null);
+                }}
+                onSelect={handleSelectSlotA}
+                onClear={handleClearA}
+              />
+            </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
-            <span className="inline-block h-2.5 w-2.5 rounded-full bg-[var(--winner-fill)]" />
-            <span>
-              Green highlight marks the single objective winner; ties &amp;
-              subjective dimensions stay neutral.
-            </span>
+            <div className="flex justify-center md:pb-2">
+              <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--text-primary)] text-[10px] font-bold text-[var(--bg-primary)]">
+                VS
+              </span>
+            </div>
+
+            <div className="flex-1 min-w-0">
+              <WatchAutocompleteCombobox
+                id="compare-watch-b"
+                label="Watch 2"
+                placeholder="Type brand, model, or reference (e.g. Orient Bambino)…"
+                value={queryB}
+                selection={selectionB}
+                catalogueWatches={allWatches}
+                cachedWatches={cachedList}
+                onInputChange={(next) => {
+                  setQueryB(next);
+                  setSelectionB(null);
+                  setLiveError(null);
+                }}
+                onSelect={handleSelectSlotB}
+                onClear={handleClearB}
+              />
+            </div>
           </div>
-          <Button
-            variant="primary"
-            disabled={selectedWatches.length < 2}
-            onClick={() => syncUrl(slotSlugs)}
+
+          {extraSlugs.length > 0 && (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {extraSlugs.map((extraSlug, idx) => (
+                <Select
+                  key={idx}
+                  aria-label={`Select watch ${idx + 3}`}
+                  value={extraSlug}
+                  onChange={(e) => {
+                    const next = [...extraSlugs];
+                    next[idx] = e.target.value;
+                    setExtraSlugs(next);
+                    syncCatalogueUrl(
+                      selectionA?.kind === "catalogue" ? selectionA.slug : null,
+                      selectionB?.kind === "catalogue" ? selectionB.slug : null,
+                      next
+                    );
+                  }}
+                  options={watchSelectOptions}
+                />
+              ))}
+            </div>
+          )}
+
+          {liveError && <Alert variant="warning">{liveError}</Alert>}
+
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+              <span className="inline-block h-2.5 w-2.5 rounded-full bg-[var(--winner-fill)]" />
+              <span>
+                Traditional wristwatches only. Green bars mark objective
+                advantages; diameter stays neutral.
+              </span>
+            </div>
+            <Button
+              type="submit"
+              variant="primary"
+              loading={liveLoading}
+              disabled={queryA.trim().length < 2 || queryB.trim().length < 2}
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              Compare Watches
+            </Button>
+          </div>
+        </form>
+
+        {/* Quick Compare Matchups */}
+        <div className="flex flex-wrap items-center gap-2 border-t border-[var(--border-hairline)] pt-3 text-[11px] text-[var(--text-secondary)]">
+          <span>Quick compare:</span>
+          <button
+            type="button"
+            onClick={() => {
+              const q1 = "Seiko Presage Cocktail Time SRPB41J1";
+              const q2 = "Orient Bambino Version 2 FAC00009N0";
+              setQueryA(q1);
+              setQueryB(q2);
+              setSelectionA({ kind: "ai_custom", label: q1, query: q1 });
+              setSelectionB({ kind: "ai_custom", label: q2, query: q2 });
+              void runCompareLive(q1, q2);
+            }}
+            className="rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2 py-0.5 hover:border-[#A8864A] hover:text-[var(--text-primary)]"
           >
-            Compare Now ({selectedWatches.length} selected)
-          </Button>
+            Seiko Presage vs Orient Bambino
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const q1 = "Citizen Tsuyosa Automatic NJ0150";
+              const q2 = "Tissot PRX Powermatic 80";
+              setQueryA(q1);
+              setQueryB(q2);
+              setSelectionA({ kind: "ai_custom", label: q1, query: q1 });
+              setSelectionB({ kind: "ai_custom", label: q2, query: q2 });
+              void runCompareLive(q1, q2);
+            }}
+            className="rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2 py-0.5 hover:border-[#A8864A] hover:text-[var(--text-primary)]"
+          >
+            Citizen Tsuyosa vs Tissot PRX
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const q1 = "HMT Janata";
+              const q2 = "Argos Apollo 3";
+              setQueryA(q1);
+              setQueryB(q2);
+              setSelectionA({ kind: "ai_custom", label: q1, query: q1 });
+              setSelectionB({ kind: "ai_custom", label: q2, query: q2 });
+              void runCompareLive(q1, q2);
+            }}
+            className="rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2 py-0.5 hover:border-[#A8864A] hover:text-[var(--text-primary)]"
+          >
+            HMT Janata vs Argos Apollo 3
+          </button>
         </div>
 
-        {/* Suggested Watches Row (91mobiles style) */}
+        {/* Suggested Watches Row (from DB / Starter Catalogue) */}
         {suggestedWatches.length > 0 && (
           <div className="border-t border-[var(--border-hairline)] pt-4 space-y-3">
             <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-              Compare Suggested Watches
+              Add from WatchoSpec Catalogue
             </p>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               {suggestedWatches.map((w) => (
@@ -286,17 +739,14 @@ export function CompareClient({
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="relative h-12 w-10 shrink-0 overflow-hidden rounded-[3px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
-                      {w.images[0] ? (
-                        <Image
-                          src={w.images[0].public_url}
-                          alt={w.images[0].alt_text}
-                          fill
-                          sizes="48px"
-                          className="object-cover"
-                        />
-                      ) : (
-                        <WatchPlaceholder label="" />
-                      )}
+                      <WatchVisualCard
+                        imageUrl={w.images[0]?.public_url ?? null}
+                        brand={w.brand.name}
+                        model={w.name}
+                        category={w.category}
+                        movementType={w.movement_type}
+                        aspectClass="h-full w-full"
+                      />
                     </div>
                     <div className="min-w-0">
                       <p className="text-[10px] uppercase tracking-wider text-[var(--accent-text)] font-semibold">
@@ -324,7 +774,6 @@ export function CompareClient({
       {/* 2. Side-by-Side Comparison Matrix */}
       {comparison && (
         <section aria-label="Watch Comparison Table" className="space-y-4">
-          {/* Controls Toolbar */}
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-3">
             <div className="flex items-center gap-2">
               <div
@@ -337,8 +786,8 @@ export function CompareClient({
                   onClick={() => setDifferencesOnly(false)}
                   className={`rounded-[4px] px-3 py-1.5 text-xs font-medium transition-colors ${
                     !differencesOnly
-                      ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs"
-                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                      ? "bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-hairline)]"
+                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent"
                   }`}
                 >
                   All specs
@@ -348,8 +797,8 @@ export function CompareClient({
                   onClick={() => setDifferencesOnly(true)}
                   className={`rounded-[4px] px-3 py-1.5 text-xs font-medium transition-colors ${
                     differencesOnly
-                      ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs"
-                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                      ? "bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-hairline)]"
+                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent"
                   }`}
                 >
                   Differences only
@@ -358,7 +807,7 @@ export function CompareClient({
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              {selectedWatches.length > 2 && (
+              {activeWatches.length > 2 && (
                 <div className="flex items-center gap-1 text-xs md:hidden">
                   <span className="text-[var(--text-secondary)]">Mobile view:</span>
                   <Button
@@ -366,7 +815,7 @@ export function CompareClient({
                     size="sm"
                     onClick={() =>
                       setMobilePairStart(
-                        (prev) => (prev + 1) % (selectedWatches.length - 1)
+                        (prev) => (prev + 1) % (activeWatches.length - 1)
                       )
                     }
                   >
@@ -375,21 +824,24 @@ export function CompareClient({
                 </div>
               )}
 
-              <Button variant="secondary" size="sm" onClick={handleShare}>
-                <Share2 className="h-3.5 w-3.5" /> Share URL
-              </Button>
-              <Button
-                variant="primary"
-                size="sm"
-                loading={saving}
-                onClick={handleSave}
-              >
-                <Bookmark className="h-3.5 w-3.5" /> Save
-              </Button>
+              {isPureCatalogueCompare && (
+                <>
+                  <Button variant="secondary" size="sm" onClick={handleShare}>
+                    <Share2 className="h-3.5 w-3.5" /> Share URL
+                  </Button>
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    loading={saving}
+                    onClick={handleSave}
+                  >
+                    <Bookmark className="h-3.5 w-3.5" /> Save
+                  </Button>
+                </>
+              )}
             </div>
           </div>
 
-          {/* Responsive Comparison Table with Sticky Header & Sticky First Column */}
           <div className="overflow-x-auto rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
             <table className="w-full min-w-[640px] border-collapse text-left text-sm">
               <thead>
@@ -403,53 +855,95 @@ export function CompareClient({
                   {comparison.watches.map((w) => {
                     const img =
                       w.images.find((i) => i.is_primary) ?? w.images[0] ?? null;
+                    const liveMeta = liveMetaById.get(w.id);
+                    const isLiveSpec = Boolean(liveMeta?.isLiveSpec);
+                    const importedId = importedWatchIds[w.id];
+
                     return (
                       <th
                         key={w.id}
                         className="min-w-[190px] border-r last:border-r-0 border-[var(--border-hairline)] p-4 align-top font-normal"
                       >
                         <div className="flex items-start justify-between gap-2 pb-2">
-                          {w.is_sample ? (
-                            <Badge variant="sample">Sample</Badge>
-                          ) : (
-                            <span />
+                          <div className="flex flex-wrap items-center gap-1">
+                            {isLiveSpec && (
+                              <Badge variant="info">Live Web Specs</Badge>
+                            )}
+                            {!isLiveSpec && w.is_sample && (
+                              <Badge variant="sample">Sample</Badge>
+                            )}
+                            {!isLiveSpec && !w.is_sample && (
+                              <Badge variant="success">In Catalogue</Badge>
+                            )}
+                          </div>
+                          {isPureCatalogueCompare && (
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveWatch(w.slug)}
+                              aria-label={`Remove ${w.name}`}
+                              className="rounded-[4px] p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+                            >
+                              <X className="h-3.5 w-3.5" />
+                            </button>
                           )}
-                          <button
-                            type="button"
-                            onClick={() => handleRemoveWatch(w.slug)}
-                            aria-label={`Remove ${w.name}`}
-                            className="rounded-[4px] p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
-                          >
-                            <X className="h-3.5 w-3.5" />
-                          </button>
                         </div>
 
-                        <Link
-                          href={`/watches/${w.slug}`}
-                          className="block mx-auto mb-3 relative aspect-[4/5] w-28 overflow-hidden rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]"
-                        >
-                          {img ? (
-                            <Image
-                              src={img.public_url}
-                              alt={img.alt_text}
-                              fill
-                              sizes="120px"
-                              className="object-cover"
+                        {isLiveSpec ? (
+                          <div className="mx-auto mb-3 w-28 overflow-hidden rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
+                            <WatchVisualCard
+                              imageUrl={
+                                img?.public_url ??
+                                liveMeta?.imageUrl ??
+                                liveMeta?.extracted?.image_url ??
+                                null
+                              }
+                              brand={w.brand.name}
+                              model={w.name}
+                              category={w.category}
+                              movementType={w.movement_type}
+                              caseDiameterMm={w.case_diameter_mm}
+                              waterResistance={w.water_resistance_display}
+                              dialColor={w.dial_color}
+                              aspectClass="aspect-square"
+                              priority
+                              label="Live AI Specs"
                             />
-                          ) : (
-                            <WatchPlaceholder label="Image pending" />
-                          )}
-                        </Link>
+                          </div>
+                        ) : (
+                          <Link
+                            href={`/watches/${w.slug}`}
+                            className="block mx-auto mb-3 w-28 overflow-hidden rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]"
+                          >
+                            <WatchVisualCard
+                              imageUrl={img?.public_url ?? null}
+                              brand={w.brand.name}
+                              model={w.name}
+                              category={w.category}
+                              movementType={w.movement_type}
+                              caseDiameterMm={w.case_diameter_mm}
+                              waterResistance={w.water_resistance_display}
+                              dialColor={w.dial_color}
+                              aspectClass="aspect-square"
+                              priority
+                            />
+                          </Link>
+                        )}
 
                         <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent-text)]">
                           {w.brand.name}
                         </p>
-                        <Link
-                          href={`/watches/${w.slug}`}
-                          className="mt-0.5 block font-editorial text-base font-medium text-[var(--text-primary)] hover:underline underline-offset-4"
-                        >
-                          {w.name}
-                        </Link>
+                        {isLiveSpec ? (
+                          <span className="mt-0.5 block font-editorial text-base font-medium text-[var(--text-primary)]">
+                            {w.name}
+                          </span>
+                        ) : (
+                          <Link
+                            href={`/watches/${w.slug}`}
+                            className="mt-0.5 block font-editorial text-base font-medium text-[var(--text-primary)] hover:underline underline-offset-4"
+                          >
+                            {w.name}
+                          </Link>
+                        )}
                         <p className="mt-1.5 text-sm font-semibold text-[var(--text-primary)] tabular-nums">
                           {w.price_inr !== null
                             ? formatINR(w.price_inr)
@@ -459,6 +953,51 @@ export function CompareClient({
                           <p className="text-[10px] text-[var(--text-secondary)]">
                             as of {formatIndianDate(w.price_as_of)}
                           </p>
+                        )}
+
+                        {(() => {
+                          const buyLink = getPrimaryBuyLinkForWatch(w);
+                          return (
+                            <a
+                              href={buyLink.href}
+                              target="_blank"
+                              rel="noopener noreferrer sponsored"
+                              className="mt-2 inline-flex items-center gap-1 rounded-[4px] border border-[var(--accent-color)]/45 bg-[var(--accent-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--accent-text)] hover:border-[var(--accent-color)]"
+                            >
+                              {buyLink.label}
+                              <ExternalLink className="h-2.5 w-2.5" />
+                            </a>
+                          );
+                        })()}
+
+                        {isOwner && isLiveSpec && liveMeta?.extracted && (
+                          <div className="mt-3 pt-2 border-t border-[var(--border-hairline)]">
+                            {importedId ? (
+                              <Link
+                                href={`/owner/watches/${importedId}`}
+                                className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--status-success)] underline underline-offset-4"
+                              >
+                                <Check className="h-3.5 w-3.5" /> Imported · Edit
+                              </Link>
+                            ) : (
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="secondary"
+                                className="w-full"
+                                loading={importingId === w.id}
+                                onClick={() =>
+                                  handleImportToCatalogue(
+                                    w.id,
+                                    liveMeta.extracted!
+                                  )
+                                }
+                              >
+                                <Download className="h-3.5 w-3.5" />
+                                Import to Catalogue
+                              </Button>
+                            )}
+                          </div>
                         )}
                       </th>
                     );
@@ -488,7 +1027,7 @@ export function CompareClient({
                       {visibleRows.map((row) => (
                         <tr
                           key={row.key}
-                          className="border-b border-[var(--border-hairline)] last:border-b-0"
+                          className="border-b border-[var(--border-hairline)] last:border-b-0 [contain:layout_style]"
                         >
                           <th className="sticky left-0 z-10 border-r border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-3 text-xs font-medium text-[var(--text-secondary)]">
                             <div className="flex items-center justify-between gap-2">

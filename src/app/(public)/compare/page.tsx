@@ -4,18 +4,82 @@ import { CompareClient } from "@/components/compare/CompareClient";
 import { getCurrentUserContext } from "@/lib/auth/guards";
 import { getPublishedWatches } from "@/lib/data/catalogue";
 import { getTrendingComparisons } from "@/lib/data/comparisons";
+import { getCachedLiveWatches } from "@/lib/data/live-cache";
 import { getSiteSettings } from "@/lib/data/site-settings";
 
-export const metadata: Metadata = {
-  title: "Compare Watches Side by Side",
-  description:
-    "Compare 2 to 4 traditional wristwatches on WatchoSpec with objective Green-Bar highlights and SpecoScore ratings.",
-};
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ watches?: string; qA?: string }>;
+}): Promise<Metadata> {
+  const params = await searchParams;
+  const rawWatches = (params.watches ?? "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  let title = "Compare Watches Side by Side";
+  let description =
+    "Compare 2 to 4 traditional wristwatches on WatchoSpec with objective Green-Bar highlights, INR pricing, and SpecoScore ratings.";
+
+  if (rawWatches.length >= 2) {
+    const { watches } = await getPublishedWatches();
+    const matchedNames = rawWatches
+      .map((slug) => watches.find((w) => w.slug === slug))
+      .filter((w): w is NonNullable<typeof w> => Boolean(w))
+      .map((w) => `${w.brand.name} ${w.name}`);
+
+    if (matchedNames.length >= 2) {
+      title = `${matchedNames.slice(0, 2).join(" vs ")} — WatchoSpec Comparison`;
+      description = `Side-by-side comparison of ${matchedNames.join(" vs ")} across Movement, Crystal, Case Dimensions, Water Resistance, and India Price (INR).`;
+    }
+  }
+
+  const customOgImage =
+    rawWatches.length >= 2
+      ? `/api/og/compare?watches=${encodeURIComponent(rawWatches.join(","))}`
+      : null;
+
+  return {
+    title,
+    description,
+    openGraph: {
+      type: "website",
+      locale: "en_IN",
+      title,
+      description,
+      url:
+        rawWatches.length >= 2
+          ? `/compare?watches=${encodeURIComponent(rawWatches.join(","))}`
+          : "/compare",
+      ...(customOgImage
+        ? {
+            images: [
+              {
+                url: customOgImage,
+                width: 1200,
+                height: 630,
+                alt: title,
+              },
+            ],
+          }
+        : {}),
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      ...(customOgImage ? { images: [customOgImage] } : {}),
+    },
+  };
+}
 
 export default async function ComparePage({
   searchParams,
 }: {
-  searchParams: Promise<{ watches?: string }>;
+  searchParams: Promise<{ watches?: string; qA?: string }>;
 }) {
   const params = await searchParams;
   const initialSlugs = (params.watches ?? "")
@@ -25,11 +89,13 @@ export default async function ComparePage({
 
   const [
     { watches, source },
+    cachedWatches,
     { comparisons: trending },
     { settings },
     authUser,
   ] = await Promise.all([
     getPublishedWatches(),
+    getCachedLiveWatches(),
     getTrendingComparisons(),
     getSiteSettings(),
     getCurrentUserContext(),
@@ -46,17 +112,20 @@ export default async function ComparePage({
           Compare Watches Side by Side
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-[var(--text-secondary)]">
-          Evaluate 2 to 4 watches across Movement, Dimensions, Materials,
-          Performance, and Value with objective Green-Bar winner highlighting.
+          Search 270+ wristwatches or enter any model from the internet to
+          compare across Movement, Dimensions, Materials, Performance, and Value.
         </p>
       </div>
 
       <CompareClient
         allWatches={watches}
+        cachedWatches={cachedWatches}
         initialSlugs={initialSlugs}
+        initialQueryA={params.qA ?? ""}
         trending={trending}
         weights={settings.specoscore_weights}
         isSignedIn={Boolean(authUser)}
+        isOwner={authUser?.profile.role === "owner"}
         usingFallback={source === "fallback"}
       />
     </div>

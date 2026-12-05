@@ -1,25 +1,46 @@
 import type { Metadata } from "next";
-import { Inter, Newsreader } from "next/font/google";
+import {
+  Cormorant_Garamond,
+  Inter,
+  Playfair_Display,
+} from "next/font/google";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import { CompareTrayProvider } from "@/components/layout/CompareTrayContext";
+import { PersistentChrome } from "@/components/layout/PersistentChrome";
 import { ToastProvider } from "@/components/ui/Toast";
-import { getSiteUrl } from "@/lib/env";
+import { getSiteSettings } from "@/lib/data/site-settings";
+import {
+  buildSecondaryGoogleFontsHref,
+  buildThemeStudioCssRules,
+} from "@/lib/domain/theme-studio";
 import "./globals.css";
+
+const playfairDisplay = Playfair_Display({
+  subsets: ["latin"],
+  variable: "--font-playfair",
+  display: "swap",
+  adjustFontFallback: true,
+});
+
+const cormorantGaramond = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-cormorant",
+  display: "swap",
+  adjustFontFallback: true,
+});
 
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
   display: "swap",
-});
-
-const newsreader = Newsreader({
-  subsets: ["latin"],
-  variable: "--font-newsreader",
-  display: "swap",
+  adjustFontFallback: true,
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(getSiteUrl()),
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
+  ),
   title: {
     default: "WatchoSpec — Know Your Watch. Compare Smarter. Buy Better.",
     template: "%s | WatchoSpec India",
@@ -33,6 +54,21 @@ export const metadata: Metadata = {
     title: "WatchoSpec — Know Your Watch. Compare Smarter. Buy Better.",
     description:
       "Verified horological specs, objective watch comparisons, and transparent Indian retail context.",
+    images: [
+      {
+        url: "/api/og",
+        width: 1200,
+        height: 630,
+        alt: "WatchoSpec — Know Your Watch",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "WatchoSpec — Know Your Watch. Compare Smarter. Buy Better.",
+    description:
+      "India's horological specification reference, green-bar comparison engine, and pre-owned watch marketplace.",
+    images: ["/api/og"],
   },
 };
 
@@ -42,30 +78,61 @@ const themeInitScript = `
     var stored = localStorage.getItem('watchospec-theme');
     var theme = (stored === 'dark' || stored === 'light') ? stored : 'light';
     document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.classList.toggle('dark', theme === 'dark');
   } catch (e) {
     document.documentElement.setAttribute('data-theme', 'light');
+    document.documentElement.classList.remove('dark');
   }
 })();
 `;
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const { settings } = await getSiteSettings();
+  const studioCss = buildThemeStudioCssRules(settings.theme_studio);
+  const secondaryFontsHref = buildSecondaryGoogleFontsHref(
+    settings.theme_studio
+  );
+
+  const fontVarsClass = [
+    playfairDisplay.variable,
+    cormorantGaramond.variable,
+    inter.variable,
+  ].join(" ");
+
   return (
     <html
       lang="en-IN"
       suppressHydrationWarning
-      className={`${inter.variable} ${newsreader.variable}`}
+      className={`${fontVarsClass} bg-[#F7F4EE] dark:bg-[#0E1211]`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        {secondaryFontsHref && (
+          <>
+            <link rel="preconnect" href="https://fonts.googleapis.com" />
+            <link
+              rel="preconnect"
+              href="https://fonts.gstatic.com"
+              crossOrigin="anonymous"
+            />
+            <link rel="stylesheet" href={secondaryFontsHref} />
+          </>
+        )}
+        <style
+          id="watchospec-theme-studio"
+          dangerouslySetInnerHTML={{ __html: studioCss }}
+        />
       </head>
-      <body>
+      <body className="bg-[#F7F4EE] text-[#15181D] dark:bg-[#0E1211] dark:text-[#D5D1C8]">
         <ThemeProvider>
           <CompareTrayProvider>
-            <ToastProvider>{children}</ToastProvider>
+            <ToastProvider>
+              <PersistentChrome settings={settings}>{children}</PersistentChrome>
+            </ToastProvider>
           </CompareTrayProvider>
         </ThemeProvider>
       </body>

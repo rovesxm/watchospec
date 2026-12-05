@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { verifyOwnerServerSide } from "@/lib/auth/guards";
+import { safeRevalidateTag } from "@/lib/supabase/public-read";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { watchInputSchema } from "@/lib/validation/catalogue";
 import {
@@ -131,5 +132,6 @@ export async function POST(request: NextRequest) {
     });
   }
 
+  safeRevalidateTag("watches");
   return NextResponse.json({ watch }, { status: 201 });
 }

@@ -6,35 +6,42 @@ import type {
 } from "@/types/database";
 
 const optionalTrimmed = z
-  .string()
-  .trim()
-  .optional()
-  .transform((v) => (v && v.length > 0 ? v : null));
+  .union([z.string(), z.null(), z.undefined()])
+  .transform((v) => {
+    if (typeof v !== "string") return null;
+    const trimmed = v.trim();
+    return trimmed.length > 0 ? trimmed : null;
+  });
 
 const optionalUrl = z
-  .string()
-  .trim()
-  .optional()
+  .union([z.string(), z.null(), z.undefined()])
+  .transform((v) => {
+    if (typeof v !== "string") return null;
+    const trimmed = v.trim();
+    return trimmed.length > 0 ? trimmed : null;
+  })
   .refine(
-    (v) => !v || /^https?:\/\/.+/.test(v),
+    (v) => v === null || /^https?:\/\/.+/.test(v),
     "URL must start with http:// or https://"
-  )
-  .transform((v) => (v && v.length > 0 ? v : null));
+  );
 
 const optionalDate = z
-  .string()
-  .trim()
-  .optional()
+  .union([z.string(), z.null(), z.undefined()])
+  .transform((v) => {
+    if (typeof v !== "string") return null;
+    const trimmed = v.trim();
+    return trimmed.length > 0 ? trimmed : null;
+  })
   .refine(
-    (v) => !v || /^\d{4}-\d{2}-\d{2}$/.test(v),
+    (v) => v === null || /^\d{4}-\d{2}-\d{2}$/.test(v),
     "Date must use YYYY-MM-DD format"
-  )
-  .transform((v) => (v && v.length > 0 ? v : null));
+  );
 
 const optionalPositiveNumber = z
   .union([z.string(), z.number(), z.null(), z.undefined()])
   .transform((v) => {
-    if (v === null || v === undefined || v === "") return null;
+    if (v === null || v === undefined) return null;
+    if (typeof v === "string" && v.trim() === "") return null;
     const n = typeof v === "number" ? v : Number(String(v).trim());
     return Number.isFinite(n) ? n : Number.NaN;
   })
@@ -45,7 +52,8 @@ const optionalPositiveNumber = z
 const optionalNonNegativeInt = z
   .union([z.string(), z.number(), z.null(), z.undefined()])
   .transform((v) => {
-    if (v === null || v === undefined || v === "") return null;
+    if (v === null || v === undefined) return null;
+    if (typeof v === "string" && v.trim() === "") return null;
     const n = typeof v === "number" ? v : Number(String(v).trim());
     return Number.isFinite(n) ? Math.round(n) : Number.NaN;
   })
@@ -88,12 +96,13 @@ export const STATUS_VALUES = ["draft", "published", "archived"] as const;
 
 export const brandSchema = z.object({
   name: z.string().trim().min(1, "Brand name is required.").max(80),
-  slug: z.string().trim().optional(),
+  slug: optionalTrimmed,
   country: optionalTrimmed,
   founding_year: z
     .union([z.string(), z.number(), z.null(), z.undefined()])
     .transform((v) => {
-      if (v === null || v === undefined || v === "") return null;
+      if (v === null || v === undefined) return null;
+      if (typeof v === "string" && v.trim() === "") return null;
       const n = Number(v);
       return Number.isInteger(n) ? n : Number.NaN;
     })
@@ -111,14 +120,15 @@ export const brandSchema = z.object({
 export const watchInputSchema = z.object({
   brand_id: z.string().uuid("Select a valid brand."),
   name: z.string().trim().min(2, "Watch name is required.").max(140),
-  slug: z.string().trim().optional(),
+  slug: optionalTrimmed,
   model_number: optionalTrimmed,
   reference_number: optionalTrimmed,
   collection: optionalTrimmed,
   launch_year: z
     .union([z.string(), z.number(), z.null(), z.undefined()])
     .transform((v) => {
-      if (v === null || v === undefined || v === "") return null;
+      if (v === null || v === undefined) return null;
+      if (typeof v === "string" && v.trim() === "") return null;
       const n = Number(v);
       return Number.isInteger(n) ? n : Number.NaN;
     })
@@ -148,7 +158,9 @@ export const watchInputSchema = z.object({
   strap_material: optionalTrimmed,
   water_resistance_input: optionalTrimmed,
   lume: optionalTrimmed,
-  complications: z.array(z.string().trim()).default([]),
+  complications: z
+    .union([z.array(z.string().trim()), z.null(), z.undefined()])
+    .transform((v) => (v ?? []).filter((item) => item.length > 0)),
   bezel: optionalTrimmed,
   clasp: optionalTrimmed,
   weight_g: optionalPositiveNumber,

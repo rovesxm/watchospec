@@ -29,7 +29,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           aria-describedby={
             error ? `${inputId}-error` : hint ? `${inputId}-hint` : undefined
           }
-          className={`h-10 w-full rounded-[5px] border bg-[var(--bg-surface)] px-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] transition-colors focus:border-[var(--accent-color)] focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 ${
+          className={`h-10 w-full rounded-[5px] border bg-[var(--bg-surface)] px-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:border-[var(--accent-color)] focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 ${
             error
               ? "border-[var(--status-danger)]"
               : "border-[var(--border-hairline)]"
@@ -89,7 +89,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
           ref={ref}
           id={selectId}
           aria-invalid={error ? true : undefined}
-          className={`h-10 w-full rounded-[5px] border bg-[var(--bg-surface)] px-3 text-sm text-[var(--text-primary)] transition-colors focus:border-[var(--accent-color)] focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 ${
+          className={`h-10 w-full rounded-[5px] border bg-[var(--bg-surface)] px-3 text-sm text-[var(--text-primary)] focus:border-[var(--accent-color)] focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 ${
             error
               ? "border-[var(--status-danger)]"
               : "border-[var(--border-hairline)]"

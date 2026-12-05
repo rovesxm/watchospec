@@ -1,9 +1,13 @@
 import { formatINR, formatIndianDate, formatSpecValue } from "./format";
 import { formatAvailability, parseWaterResistance } from "./catalogue";
-import { computeSpecoScore, extractSpecoScoreInputs } from "./specoscore";
+import {
+  computeSpecoScore,
+  computeWatchSpecScore,
+  extractSpecoScoreInputs,
+  resolveCrystalRank,
+} from "./specoscore";
 import type {
   CaseMaterialTier,
-  CrystalTier,
   SpecoScoreWeights,
   WatchWithRelations,
 } from "@/types/database";
@@ -40,30 +44,13 @@ export interface ComparisonResult {
   }>;
 }
 
-function getCrystalRank(tier: CrystalTier | null): number | null {
-  switch (tier) {
-    case "sapphire":
-      return 3;
-    case "hardlex_mineral":
-      return 2;
-    case "acrylic":
-      return 1;
-    default:
-      return null;
-  }
-}
-
-function formatCrystalTierLabel(tier: CrystalTier | null): string {
-  switch (tier) {
-    case "sapphire":
-      return "Sapphire";
-    case "hardlex_mineral":
-      return "Hardlex / Mineral";
-    case "acrylic":
-      return "Acrylic";
-    default:
-      return "Other";
-  }
+function formatCrystalInfo(watch: WatchWithRelations): {
+  rank: number | null;
+  label: string;
+} {
+  const info = resolveCrystalRank(watch.crystal_material, watch.crystal_tier);
+  if (!info) return { rank: null, label: "Other" };
+  return info;
 }
 
 function getCaseMaterialRank(tier: CaseMaterialTier | null): number | null {
@@ -191,7 +178,8 @@ export function evaluateComparison(
   const waterData = watches.map(resolveWaterMeters);
   const waterWinner = findStrictMaxWinnerIndex(waterData.map((d) => d.meters));
 
-  const crystalRanks = watches.map((w) => getCrystalRank(w.crystal_tier));
+  const crystalInfos = watches.map(formatCrystalInfo);
+  const crystalRanks = crystalInfos.map((c) => c.rank);
   const crystalWinner = findStrictMaxWinnerIndex(crystalRanks);
 
   const caseRanks = watches.map((w) =>
@@ -214,19 +202,29 @@ export function evaluateComparison(
   const warrantyWinner = findStrictMaxWinnerIndex(warrantyValues);
 
   const specoResults = watches.map((w) => {
-    if (!w.specoscore) {
+    if (w.specoscore) {
+      const computed = computeSpecoScore(
+        extractSpecoScoreInputs(w.specoscore),
+        weights,
+        w.specoscore.owner_override_score
+      );
+      if (!computed.isIncomplete && computed.effectiveScore !== null) {
+        return computed;
+      }
+    }
+    const objectiveScore = computeWatchSpecScore(w);
+    if (objectiveScore !== null) {
       return {
-        effectiveScore: null,
-        isIncomplete: true,
-        scoredCount: 0,
+        effectiveScore: objectiveScore,
+        isIncomplete: false,
+        scoredCount: 9,
       };
     }
-    const computed = computeSpecoScore(
-      extractSpecoScoreInputs(w.specoscore),
-      weights,
-      w.specoscore.owner_override_score
-    );
-    return computed;
+    return {
+      effectiveScore: null,
+      isIncomplete: true,
+      scoredCount: 0,
+    };
   });
   const allSpecoComplete =
     watches.length >= 2 &&
@@ -432,9 +430,9 @@ export function evaluateComparison(
           displayValue: formatSpecValue(w.crystal_material),
           isWinner,
           reason: isWinner
-            ? `${formatCrystalTierLabel(w.crystal_tier)} vs ${formatCrystalTierLabel(
-                watches[runnerIdx]?.crystal_tier ?? null
-              )}`
+            ? `${crystalInfos[idx]?.label ?? "Crystal"} vs ${
+                crystalInfos[runnerIdx]?.label ?? "Other"
+              }`
             : null,
           barPercent: isWinner ? 100 : null,
         };
@@ -532,6 +530,14 @@ export function evaluateComparison(
   ];
 
   const otherRows: ComparisonRow[] = [
+    attachWatchIds(
+      buildNeutralRow(
+        "reference_number",
+        "Reference / Model",
+        "Other",
+        watches.map((w) => formatSpecValue(w.reference_number ?? w.model_number))
+      )
+    ),
     attachWatchIds(
       buildNeutralRow(
         "category",

@@ -25,6 +25,7 @@ const PRIMARY_LINKS = [
   { href: "/deals", label: "Deals" },
   { href: "/marketplace", label: "Marketplace" },
   { href: "/brands", label: "Brands" },
+  { href: "/pro-fit", label: "Pro Fit" },
 ] as const;
 
 export interface NavbarUser {
@@ -33,7 +34,13 @@ export interface NavbarUser {
   role: "owner" | "user";
 }
 
-export function Navbar({ user }: { user: NavbarUser | null }) {
+export function Navbar({
+  user,
+  logoUrl = null,
+}: {
+  user: NavbarUser | null;
+  logoUrl?: string | null;
+}) {
   const pathname = usePathname() ?? "";
   const router = useRouter();
   const { items: compareItems, removeItem, clearItems } = useCompareTray();
@@ -70,18 +77,21 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-[var(--border-hairline)] bg-[var(--bg-primary)]/95 backdrop-blur-sm">
+      <header
+        className="sticky top-0 z-40 border-b border-[var(--border-hairline)] bg-[var(--bg-primary)] [contain:layout_style]"
+        style={{ backgroundColor: "var(--header-bg, var(--bg-primary))" }}
+      >
         {/* Top subtle utility strip */}
-        <div className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)]/70">
+        <div className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
           <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-1.5 text-[11px] text-[var(--text-secondary)] sm:px-6 lg:px-8">
             <span className="truncate">
               India&apos;s Watch Specification &amp; Comparison Journal · INR (₹)
             </span>
             <div className="hidden items-center gap-4 sm:flex">
-              <Link href="/pro-guide" className="hover:text-[var(--text-primary)]">
+              <Link href="/pro-fit" prefetch={true} className="hover:text-[var(--text-primary)]">
                 Pro Fit Guide
               </Link>
-              <Link href="/awards" className="hover:text-[var(--text-primary)]">
+              <Link href="/awards" prefetch={true} className="hover:text-[var(--text-primary)]">
                 Year-End Awards
               </Link>
             </div>
@@ -102,14 +112,26 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
 
             <Link
               href="/"
-              className="flex items-baseline gap-2 focus-visible:outline-none"
+              prefetch={true}
+              className="flex items-center gap-2 focus-visible:outline-none"
             >
-              <span className="font-editorial text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
-                WatchoSpec
-              </span>
-              <span className="hidden text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--accent-text)] sm:inline">
-                IN
-              </span>
+              {logoUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={logoUrl}
+                  alt="WatchoSpec"
+                  className="h-8 w-auto max-w-[140px] object-contain"
+                />
+              ) : (
+                <>
+                  <span className="font-editorial text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+                    WatchoSpec
+                  </span>
+                  <span className="hidden text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--accent-text)] sm:inline">
+                    IN
+                  </span>
+                </>
+              )}
             </Link>
           </div>
 
@@ -126,7 +148,8 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`rounded-[5px] px-3 py-2 text-sm font-medium transition-colors ${
+                  prefetch={true}
+                  className={`rounded-[5px] px-3 py-2 text-sm font-medium transition-opacity duration-150 ease-out ${
                     isActive
                       ? "bg-[var(--bg-subtle)] text-[var(--text-primary)]"
                       : "text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]/60 hover:text-[var(--text-primary)]"
@@ -144,7 +167,7 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
               type="button"
               onClick={() => setSearchOpen(true)}
               aria-label="Search watches and brands"
-              className="inline-flex h-9 items-center gap-2 rounded-[5px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 text-xs text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-color)] hover:text-[var(--text-primary)] sm:px-3"
+              className="inline-flex h-9 items-center gap-2 rounded-[5px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 text-xs text-[var(--text-secondary)] transition-opacity duration-150 ease-out hover:border-[var(--accent-color)] hover:text-[var(--text-primary)] sm:px-3"
             >
               <Search className="h-3.5 w-3.5" />
               <span className="hidden md:inline">Search watches…</span>
@@ -154,7 +177,7 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
               type="button"
               onClick={() => setTrayOpen(true)}
               aria-label={`Open compare tray (${compareItems.length} watches)`}
-              className="relative inline-flex h-9 items-center gap-1.5 rounded-[5px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-color)]"
+              className="relative inline-flex h-9 items-center gap-1.5 rounded-[5px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 text-xs font-medium text-[var(--text-primary)] transition-opacity duration-150 ease-out hover:border-[var(--accent-color)]"
             >
               <Scale className="h-3.5 w-3.5 text-[var(--accent-text)]" />
               <span className="hidden sm:inline">Compare</span>
@@ -165,8 +188,9 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
 
             <Link
               href="/favorites"
+              prefetch={true}
               aria-label="Saved favorites"
-              className="hidden h-9 w-9 items-center justify-center rounded-[5px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] transition-colors hover:border-[var(--accent-color)] sm:inline-flex"
+              className="hidden h-9 w-9 items-center justify-center rounded-[5px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] transition-opacity duration-150 ease-out hover:border-[var(--accent-color)] sm:inline-flex"
             >
               <Heart className="h-4 w-4" />
             </Link>
@@ -220,6 +244,7 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
                 <Link
                   key={link.href}
                   href={link.href}
+                  prefetch={true}
                   onClick={() => setMobileOpen(false)}
                   className={`rounded-[5px] px-3 py-2.5 text-sm font-medium ${
                     isActive
@@ -232,7 +257,8 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
               );
             })}
             <Link
-              href="/pro-guide"
+              href="/pro-fit"
+              prefetch={true}
               onClick={() => setMobileOpen(false)}
               className="rounded-[5px] px-3 py-2.5 text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
             >
@@ -240,6 +266,7 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
             </Link>
             <Link
               href="/awards"
+              prefetch={true}
               onClick={() => setMobileOpen(false)}
               className="rounded-[5px] px-3 py-2.5 text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
             >
@@ -247,6 +274,7 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
             </Link>
             <Link
               href="/favorites"
+              prefetch={true}
               onClick={() => setMobileOpen(false)}
               className="rounded-[5px] px-3 py-2.5 text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
             >
@@ -328,6 +356,7 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
                   <Link
                     key={b.slug}
                     href={`/brands/${b.slug}`}
+                    prefetch={true}
                     onClick={() => setSearchOpen(false)}
                     className="rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2.5 py-1 text-xs font-medium hover:border-[var(--accent-color)]"
                   >
@@ -355,6 +384,7 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
                   <li key={w.slug}>
                     <Link
                       href={`/watches/${w.slug}`}
+                      prefetch={true}
                       onClick={() => setSearchOpen(false)}
                       className="flex items-center justify-between px-3 py-2.5 text-sm hover:bg-[var(--bg-subtle)]"
                     >

@@ -10,6 +10,29 @@ export const metadata: Metadata = {
   title: "Watch Deals & Authorized Indian Retailers",
   description:
     "Owner-curated watch deals from Amazon India, Flipkart, and brand stores with verified as-of dates and affiliate disclosures.",
+  openGraph: {
+    type: "website",
+    locale: "en_IN",
+    title: "Verified Watch Deals in India (INR) — WatchoSpec",
+    description:
+      "Authorized retailer links across Amazon India, Flipkart, Ethos, Helios, and official watchmaker stores.",
+    url: "/deals",
+    images: [
+      {
+        url: "/api/og?title=Curated%20Watch%20Deals%20in%20India&subtitle=Verified%20INR%20Offers%20Across%20Authorized%20Stores",
+        width: 1200,
+        height: 630,
+        alt: "Verified Watch Deals in India — WatchoSpec",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Verified Watch Deals in India — WatchoSpec",
+    description:
+      "Owner-curated INR retail watch deals and authorized store links.",
+    images: ["/api/og"],
+  },
 };
 
 export default async function DealsPage() {

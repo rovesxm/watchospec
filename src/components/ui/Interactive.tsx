@@ -47,7 +47,7 @@ export function Dropdown({
       {open && (
         <div
           role="menu"
-          className={`absolute z-40 mt-2 min-w-[180px] rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] py-1 shadow-[var(--overlay-shadow)] ${
+          className={`absolute z-40 mt-2 min-w-[180px] rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] py-1 ${
             align === "right" ? "right-0" : "left-0"
           }`}
         >

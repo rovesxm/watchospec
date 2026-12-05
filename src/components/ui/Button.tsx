@@ -62,7 +62,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref}
         type={type}
         disabled={disabled || loading}
-        className={`inline-flex items-center justify-center gap-2 rounded-[5px] font-medium tracking-tight transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 ${variantClasses[variant]} ${variant === "tertiary" ? "py-1 text-sm" : sizeClasses[size]} ${className}`}
+        className={`inline-flex items-center justify-center gap-2 rounded-[5px] font-medium tracking-tight transition-transform transition-opacity duration-150 ease-out disabled:cursor-not-allowed disabled:opacity-50 ${variantClasses[variant]} ${variant === "tertiary" ? "py-1 text-sm" : sizeClasses[size]} ${className}`}
         {...props}
       >
         {loading && (
@@ -96,7 +96,8 @@ export function ButtonLink({
   return (
     <Link
       href={href}
-      className={`inline-flex items-center justify-center gap-2 rounded-[5px] font-medium tracking-tight transition-colors duration-150 ${variantClasses[variant]} ${variant === "tertiary" ? "py-1 text-sm" : sizeClasses[size]} ${className}`}
+      prefetch={true}
+      className={`inline-flex items-center justify-center gap-2 rounded-[5px] font-medium tracking-tight transition-transform transition-opacity duration-150 ease-out ${variantClasses[variant]} ${variant === "tertiary" ? "py-1 text-sm" : sizeClasses[size]} ${className}`}
       {...props}
     >
       {children}

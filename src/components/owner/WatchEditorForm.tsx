@@ -119,11 +119,24 @@ export function WatchEditorForm({
   const [saving, setSaving] = React.useState(false);
 
   // Image upload fields
+  const watchFileInputRef = React.useRef<HTMLInputElement>(null);
   const [imgFile, setImgFile] = React.useState<File | null>(null);
+  const [imgPreviewUrl, setImgPreviewUrl] = React.useState<string | null>(null);
   const [imgAlt, setImgAlt] = React.useState("");
-  const [imgSource, setImgSource] = React.useState("");
-  const [imgLicense, setImgLicense] = React.useState("");
+  const [imgSource, setImgSource] = React.useState("Owner Studio Upload");
+  const [imgLicense, setImgLicense] = React.useState("Authorized brand / studio photo");
   const [uploadingImg, setUploadingImg] = React.useState(false);
+
+  React.useEffect(() => {
+    return () => {
+      if (imgPreviewUrl) URL.revokeObjectURL(imgPreviewUrl);
+    };
+  }, [imgPreviewUrl]);
+
+  const blankToNull = (value: string) => {
+    const trimmed = value.trim();
+    return trimmed.length > 0 ? trimmed : null;
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -137,33 +150,33 @@ export function WatchEditorForm({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           brand_id: brandId,
-          name,
-          model_number: modelNumber,
-          reference_number: referenceNumber,
-          collection,
+          name: name.trim(),
+          model_number: blankToNull(modelNumber),
+          reference_number: blankToNull(referenceNumber),
+          collection: blankToNull(collection),
           category,
           availability,
           status,
-          price_inr: priceInr || null,
-          price_as_of: priceAsOf || null,
-          movement_type: movementType || null,
-          calibre,
-          power_reserve_hours: powerReserveHours || null,
-          case_diameter_mm: caseDiameter || null,
-          case_thickness_mm: caseThickness || null,
-          lug_to_lug_mm: lugToLug || null,
-          lug_width_mm: lugWidth || null,
-          case_material: caseMaterial,
-          crystal_material: crystalMaterial,
-          dial_color: dialColor,
-          strap_material: strapMaterial,
-          water_resistance_input: waterRes,
-          warranty_months: warrantyMonths || null,
-          official_url: officialUrl,
-          last_verified_at: verifiedDate || null,
-          source_name: sourceName,
-          source_url: sourceUrl,
-          verified_date: verifiedDate || null,
+          price_inr: blankToNull(priceInr),
+          price_as_of: blankToNull(priceAsOf),
+          movement_type: blankToNull(movementType),
+          calibre: blankToNull(calibre),
+          power_reserve_hours: blankToNull(powerReserveHours),
+          case_diameter_mm: blankToNull(caseDiameter),
+          case_thickness_mm: blankToNull(caseThickness),
+          lug_to_lug_mm: blankToNull(lugToLug),
+          lug_width_mm: blankToNull(lugWidth),
+          case_material: blankToNull(caseMaterial),
+          crystal_material: blankToNull(crystalMaterial),
+          dial_color: blankToNull(dialColor),
+          strap_material: blankToNull(strapMaterial),
+          water_resistance_input: blankToNull(waterRes),
+          warranty_months: blankToNull(warrantyMonths),
+          official_url: blankToNull(officialUrl),
+          last_verified_at: blankToNull(verifiedDate),
+          source_name: blankToNull(sourceName),
+          source_url: blankToNull(sourceUrl),
+          verified_date: blankToNull(verifiedDate),
         }),
       });
       const data = await res.json();
@@ -203,9 +216,10 @@ export function WatchEditorForm({
       }
       pushToast("Watch image uploaded.", "success");
       setImgFile(null);
+      setImgPreviewUrl(null);
       setImgAlt("");
-      setImgSource("");
-      setImgLicense("");
+      setImgSource("Owner Studio Upload");
+      setImgLicense("Authorized brand / studio photo");
       router.refresh();
     } finally {
       setUploadingImg(false);
@@ -491,13 +505,44 @@ export function WatchEditorForm({
             onSubmit={handleImageUpload}
             className="grid grid-cols-1 gap-3 border-t border-[var(--border-hairline)] pt-4 sm:grid-cols-2"
           >
-            <input
-              type="file"
-              accept="image/jpeg,image/png,image/webp,image/avif"
-              onChange={(e) => setImgFile(e.target.files?.[0] ?? null)}
-              className="sm:col-span-2 text-xs"
-              required
-            />
+            <div className="sm:col-span-2 space-y-2.5">
+              <div className="flex flex-wrap items-center gap-3">
+                <input
+                  ref={watchFileInputRef}
+                  type="file"
+                  accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                  onChange={(e) => {
+                    const selected = e.target.files?.[0] ?? null;
+                    setImgFile(selected);
+                    if (imgPreviewUrl) URL.revokeObjectURL(imgPreviewUrl);
+                    setImgPreviewUrl(selected ? URL.createObjectURL(selected) : null);
+                  }}
+                  className="hidden"
+                />
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => watchFileInputRef.current?.click()}
+                >
+                  <Upload className="h-3.5 w-3.5" />
+                  Upload Photo from Device
+                </Button>
+                <span className="text-xs text-[var(--text-secondary)]">
+                  {imgFile ? imgFile.name : "Select JPG, PNG, or WebP from File Explorer"}
+                </span>
+              </div>
+              {imgPreviewUrl && (
+                <div className="h-28 w-28 overflow-hidden rounded-[4px] border border-[var(--border-hairline)] bg-[#F7F5F0]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={imgPreviewUrl}
+                    alt="Selected watch upload preview"
+                    className="h-full w-full object-contain p-1.5"
+                  />
+                </div>
+              )}
+            </div>
             <Input
               label="Image Source"
               value={imgSource}

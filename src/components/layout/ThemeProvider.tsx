@@ -26,20 +26,26 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   React.useEffect(() => {
     const attr = document.documentElement.getAttribute("data-theme");
+    const applyTheme = (resolved: Theme) => {
+      document.documentElement.setAttribute("data-theme", resolved);
+      document.documentElement.classList.toggle("dark", resolved === "dark");
+      setThemeState(resolved);
+    };
+
     if (attr === "dark" || attr === "light") {
-      setThemeState(attr);
+      applyTheme(attr);
       return;
     }
     const stored = window.localStorage.getItem("watchospec-theme");
     const resolved: Theme =
       stored === "dark" || stored === "light" ? stored : "light";
-    document.documentElement.setAttribute("data-theme", resolved);
-    setThemeState(resolved);
+    applyTheme(resolved);
   }, []);
 
   const setTheme = React.useCallback((next: Theme) => {
     setThemeState(next);
     document.documentElement.setAttribute("data-theme", next);
+    document.documentElement.classList.toggle("dark", next === "dark");
     window.localStorage.setItem("watchospec-theme", next);
   }, []);
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { evaluateComparison } from "@/lib/domain/comparison";
-import { computeSpecoScore } from "@/lib/domain/specoscore";
+import { computeSpecoScore, computeWatchSpecScore } from "@/lib/domain/specoscore";
 import { FALLBACK_WATCHES } from "@/lib/data/catalogue";
 import {
   DEFAULT_SITE_SETTINGS,
@@ -133,28 +133,45 @@ describe("Green-Bar Comparison Rules (B4)", () => {
     expect(wrTie.cells.every((c) => !c.isWinner)).toBe(true);
   });
 
-  it("Sapphire beats Hardlex/Mineral, and Hardlex ties with Mineral", () => {
+  it("Sapphire (4) beats Hardlex (3), Hardlex beats Mineral (2), and Mineral beats Acrylic (1)", () => {
     const wSapphire = makeWatch("a", {
-      crystal_material: "Sapphire",
+      crystal_material: "Sapphire Crystal",
       crystal_tier: "sapphire",
     });
-    const wMineral = makeWatch("b", {
+    const wHardlex = makeWatch("b", {
+      crystal_material: "Hardlex Crystal",
+      crystal_tier: "hardlex_mineral",
+    });
+    const wMineral = makeWatch("c", {
+      crystal_material: "Mineral Glass",
+      crystal_tier: "hardlex_mineral",
+    });
+    const wAcrylic = makeWatch("d", {
+      crystal_material: "Acrylic",
+      crystal_tier: "acrylic",
+    });
+
+    const resSapphireVsHardlex = evaluateComparison([wSapphire, wHardlex], weights);
+    const r1 = findRow(resSapphireVsHardlex, "crystal_material");
+    expect(r1.cells[0]?.isWinner).toBe(true);
+    expect(r1.cells[1]?.isWinner).toBe(false);
+
+    const resHardlexVsMineral = evaluateComparison([wHardlex, wMineral], weights);
+    const r2 = findRow(resHardlexVsMineral, "crystal_material");
+    expect(r2.cells[0]?.isWinner).toBe(true);
+    expect(r2.cells[1]?.isWinner).toBe(false);
+
+    const resMineralVsAcrylic = evaluateComparison([wMineral, wAcrylic], weights);
+    const r3 = findRow(resMineralVsAcrylic, "crystal_material");
+    expect(r3.cells[0]?.isWinner).toBe(true);
+    expect(r3.cells[1]?.isWinner).toBe(false);
+
+    const wMineral2 = makeWatch("e", {
       crystal_material: "Mineral",
       crystal_tier: "hardlex_mineral",
     });
-    const wHardlex = makeWatch("c", {
-      crystal_material: "Hardlex",
-      crystal_tier: "hardlex_mineral",
-    });
-
-    const resBeat = evaluateComparison([wSapphire, wMineral], weights);
-    const rowBeat = findRow(resBeat, "crystal_material");
-    expect(rowBeat.cells[0]?.isWinner).toBe(true);
-    expect(rowBeat.cells[1]?.isWinner).toBe(false);
-
-    const resTie = evaluateComparison([wMineral, wHardlex], weights);
-    const rowTie = findRow(resTie, "crystal_material");
-    expect(rowTie.cells.every((c) => !c.isWinner)).toBe(true);
+    const resTie = evaluateComparison([wMineral, wMineral2], weights);
+    expect(findRow(resTie, "crystal_material").cells.every((c) => !c.isWinner)).toBe(true);
   });
 
   it("Titanium and Ceramic tie on top tier, while beating 316L Stainless Steel", () => {
@@ -212,30 +229,67 @@ describe("Green-Bar Comparison Rules (B4)", () => {
     expect(prMixed.cells.every((c) => !c.isWinner)).toBe(true);
   });
 
-  it("shows no winner if any compared watch has 'Not available' or incomplete SpecoScore", () => {
+  it("shows no winner when core specs are missing, and computes objective SpecScore when core specs exist", () => {
     const w1 = makeWatch("a", {
       water_resistance_m: 100,
       water_resistance_display: "10 ATM (100 m)",
       specoscore: makeCompleteScore("a", 85),
     });
-    const wMissingWr = makeWatch("b", {
+    const wMissingAll = makeWatch("b", {
       water_resistance_m: null,
       water_resistance_display: null,
-      specoscore: {
-        ...makeCompleteScore("b", 80),
-        lume: null,
-        is_incomplete: true,
-        computed_score: null,
-      },
+      crystal_material: null,
+      crystal_tier: null,
+      movement_type: null,
+      movement_kind: "other",
+      calibre: null,
+      power_reserve_hours: null,
+      case_material: null,
+      case_material_tier: null,
+      specoscore: null,
     });
 
-    const res = evaluateComparison([w1, wMissingWr], weights);
+    const resMissing = evaluateComparison([w1, wMissingAll], weights);
     expect(
-      findRow(res, "water_resistance").cells.every((c) => !c.isWinner)
+      findRow(resMissing, "water_resistance").cells.every((c) => !c.isWinner)
     ).toBe(true);
-    expect(findRow(res, "specoscore").cells.every((c) => !c.isWinner)).toBe(
-      true
-    );
+    expect(
+      findRow(resMissing, "specoscore").cells.every((c) => !c.isWinner)
+    ).toBe(true);
+
+    // Watches with core specs always get deterministic objective SpecScore (0-100)
+    const wSapphireAuto = makeWatch("c", {
+      crystal_material: "Sapphire Crystal",
+      crystal_tier: "sapphire",
+      water_resistance_m: 200,
+      movement_type: "automatic",
+      calibre: "Powermatic 80",
+      case_material: "316L Stainless Steel",
+      price_inr: 65000,
+      specoscore: null,
+    });
+    const wMineralQuartz = makeWatch("d", {
+      crystal_material: "Mineral Glass",
+      crystal_tier: "hardlex_mineral",
+      water_resistance_m: 30,
+      movement_type: "quartz",
+      calibre: "Miyota 2035",
+      case_material: "Brass",
+      price_inr: 4500,
+      specoscore: null,
+    });
+
+    const s1 = computeWatchSpecScore(wSapphireAuto);
+    const s2 = computeWatchSpecScore(wMineralQuartz);
+    expect(s1).not.toBeNull();
+    expect(s2).not.toBeNull();
+    expect(s1!).toBeGreaterThan(s2!);
+
+    const resScored = evaluateComparison([wSapphireAuto, wMineralQuartz], weights);
+    const scoreRow = findRow(resScored, "specoscore");
+    expect(scoreRow.cells[0]?.isWinner).toBe(true);
+    expect(scoreRow.cells[1]?.isWinner).toBe(false);
+    expect(scoreRow.cells[0]?.displayValue).toBe(`${s1} / 100`);
   });
 
   it("awards Price/Value green ONLY when cheapest watch wins or ties all objective rows", () => {

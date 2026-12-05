@@ -1,8 +1,19 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { getCurrentUserContext } from "@/lib/auth/guards";
+import { getUserFavoriteWatchIds } from "@/lib/data/catalogue";
 import { isSupabaseConfigured } from "@/lib/env";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { favoriteSchema } from "@/lib/validation/catalogue";
 import { checkRateLimit } from "@/lib/security/rate-limit";
+
+export async function GET() {
+  const authUser = await getCurrentUserContext();
+  if (!authUser) {
+    return NextResponse.json({ isSignedIn: false, watchIds: [] });
+  }
+  const watchIds = await getUserFavoriteWatchIds(authUser.userId);
+  return NextResponse.json({ isSignedIn: true, watchIds });
+}
 
 export async function POST(request: NextRequest) {
   if (!isSupabaseConfigured()) {

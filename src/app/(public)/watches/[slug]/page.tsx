@@ -2,16 +2,22 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { ExternalLink, ShieldCheck } from "lucide-react";
+import { Award, ExternalLink, ShieldCheck } from "lucide-react";
 import { Alert, Badge, Breadcrumb, Card } from "@/components/ui";
-import { WatchPlaceholder } from "@/components/watches/WatchPlaceholder";
+import { BrandStoryTriggerButton } from "@/components/brands/BrandStoryModal";
+import { WatchVisualCard } from "@/components/watches/WatchVisualCard";
 import { WatchCard } from "@/components/watches/WatchCard";
 import { WatchDetailActions } from "@/components/watches/WatchDetailActions";
+import { WatchReviewsSection } from "@/components/watches/WatchReviewsSection";
+import { ProFitMatcher } from "@/components/pro-fit/ProFitMatcher";
+import { findBrandStory } from "@/data/brandStories";
 import {
+  getPublishedWatches,
   getUserFavoriteWatchIds,
   getWatchBySlug,
 } from "@/lib/data/catalogue";
 import { getCurrentUserContext } from "@/lib/auth/guards";
+import { getAwardsForWatch, getReviewsForWatch } from "@/lib/data/editorial";
 import { formatAvailability } from "@/lib/domain/catalogue";
 import {
   formatIndianDate,
@@ -21,14 +27,17 @@ import {
 import {
   SPECOSCORE_CATEGORIES,
   computeSpecoScore,
+  computeWatchSpecScore,
   extractSpecoScoreInputs,
 } from "@/lib/domain/specoscore";
 import { getSiteSettings } from "@/lib/data/site-settings";
 import { getAffiliateProductsForWatch } from "@/lib/data/affiliates";
 import {
   computeDiscountPercent,
-  formatRetailerLabel,
+  mergeWatchBuyOffers,
 } from "@/lib/domain/affiliates";
+
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -36,12 +45,59 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const { watch } = await getWatchBySlug(slug);
+  const [{ watch }, { settings }] = await Promise.all([
+    getWatchBySlug(slug),
+    getSiteSettings(),
+  ]);
   if (!watch) return { title: "Watch Not Found" };
 
+  const fullWatchTitle = `${watch.brand.name} ${watch.name}`;
+  const title = `${fullWatchTitle} — Specs & Price in India`;
+  const priceText =
+    watch.price_inr !== null
+      ? `INR ${watch.price_inr.toLocaleString("en-IN")}`
+      : "INR Price N/A";
+  const speco = computeSpecoScore(
+    extractSpecoScoreInputs(watch.specoscore),
+    settings.specoscore_weights,
+    watch.specoscore?.owner_override_score
+  );
+  const scoreVal = speco.effectiveScore ?? computeWatchSpecScore(watch) ?? "N/A";
+  const ogSubtitle = `${priceText} • SpecoScore ${scoreVal}/100`;
+  const priceNote =
+    watch.price_inr !== null
+      ? ` Indicative India price ₹${watch.price_inr.toLocaleString("en-IN")}.`
+      : "";
+  const description = `Verified horological specifications, dimensions, crystal, water resistance, wrist fit & INR offers for the ${fullWatchTitle}.${priceNote}`;
+  const ogImageUrl = `/api/og?title=${encodeURIComponent(fullWatchTitle)}&subtitle=${encodeURIComponent(ogSubtitle)}&slug=${encodeURIComponent(watch.slug)}`;
+
   return {
-    title: `${watch.brand.name} ${watch.name} — Specs & Price in India`,
-    description: `Verified specifications, dimensions, water resistance, and INR pricing for the ${watch.brand.name} ${watch.name}.`,
+    title,
+    description,
+    alternates: {
+      canonical: `/watches/${watch.slug}`,
+    },
+    openGraph: {
+      type: "website",
+      locale: "en_IN",
+      url: `/watches/${watch.slug}`,
+      title,
+      description,
+      images: [
+        {
+          url: ogImageUrl,
+          width: 1200,
+          height: 630,
+          alt: `${fullWatchTitle} — WatchoSpec`,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [ogImageUrl],
+    },
   };
 }
 
@@ -51,19 +107,103 @@ export default async function WatchDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const [{ watch, related }, authUser, { settings }] = await Promise.all([
-    getWatchBySlug(slug),
-    getCurrentUserContext(),
-    getSiteSettings(),
-  ]);
+  const [{ watch, related }, { watches: allWatches }, authUser, { settings }] =
+    await Promise.all([
+      getWatchBySlug(slug),
+      getPublishedWatches(),
+      getCurrentUserContext(),
+      getSiteSettings(),
+    ]);
 
   if (!watch) notFound();
 
-  const favoriteIds = await getUserFavoriteWatchIds(authUser?.userId ?? null);
-  const { products: affiliateOffers } = await getAffiliateProductsForWatch(watch.id);
+  const [favoriteIds, { products: persistedOffers }, { awards }, { reviews }] =
+    await Promise.all([
+      getUserFavoriteWatchIds(authUser?.userId ?? null),
+      getAffiliateProductsForWatch(watch.id),
+      getAwardsForWatch(watch.id),
+      getReviewsForWatch(watch.id, authUser?.userId ?? null),
+    ]);
+  const affiliateOffers = mergeWatchBuyOffers(watch, persistedOffers);
   const isFavorited = favoriteIds.includes(watch.id);
   const primaryImage =
     watch.images.find((img) => img.is_primary) ?? watch.images[0] ?? null;
+
+  const numericOfferPrices = affiliateOffers
+    .map((o) => o.priceInr)
+    .filter((p): p is number => typeof p === "number" && p > 0);
+  if (watch.price_inr !== null && watch.price_inr > 0) {
+    numericOfferPrices.push(watch.price_inr);
+  }
+  const lowPrice =
+    numericOfferPrices.length > 0 ? Math.min(...numericOfferPrices) : undefined;
+  const highPrice =
+    numericOfferPrices.length > 0 ? Math.max(...numericOfferPrices) : undefined;
+  const schemaAvailability =
+    watch.availability === "out_of_stock"
+      ? "https://schema.org/OutOfStock"
+      : watch.availability === "discontinued"
+        ? "https://schema.org/Discontinued"
+        : "https://schema.org/InStock";
+
+  const productJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: `${watch.brand.name} ${watch.name}`,
+    sku: watch.reference_number ?? watch.model_number ?? watch.slug,
+    mpn: watch.reference_number ?? watch.model_number ?? undefined,
+    image: primaryImage?.public_url ? [primaryImage.public_url] : undefined,
+    description: `${watch.brand.name} ${watch.name} (${watch.movement_type ?? "Watch"}, ${
+      watch.case_diameter_mm ? `${watch.case_diameter_mm}mm` : "verified case"
+    }, ${watch.crystal_material ?? "verified crystal"}, ${
+      watch.water_resistance_display ?? "verified WR"
+    }).`,
+    brand: {
+      "@type": "Brand",
+      name: watch.brand.name,
+    },
+    ...(lowPrice !== undefined
+      ? {
+          offers: {
+            "@type": "AggregateOffer",
+            priceCurrency: "INR",
+            lowPrice,
+            highPrice: highPrice ?? lowPrice,
+            offerCount: Math.max(1, affiliateOffers.length),
+            availability: schemaAvailability,
+            offers: affiliateOffers.map((offer) => ({
+              "@type": "Offer",
+              priceCurrency: "INR",
+              price: offer.priceInr ?? lowPrice,
+              availability:
+                offer.availability === "out_of_stock"
+                  ? "https://schema.org/OutOfStock"
+                  : "https://schema.org/InStock",
+              seller: {
+                "@type": "Organization",
+                name: offer.retailerLabel,
+              },
+              url: offer.href,
+            })),
+          },
+        }
+      : {}),
+    ...(reviews.length > 0
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: Number(
+              (
+                reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length
+              ).toFixed(1)
+            ),
+            reviewCount: reviews.length,
+            bestRating: 5,
+            worstRating: 1,
+          },
+        }
+      : {}),
+  };
 
   const specoInputs = extractSpecoScoreInputs(watch.specoscore);
   const specoComputed = computeSpecoScore(
@@ -183,6 +323,12 @@ export default async function WatchDetailPage({
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 space-y-12">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(productJsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
       <Breadcrumb
         items={[
           { label: "Home", href: "/" },
@@ -197,18 +343,17 @@ export default async function WatchDetailPage({
         {/* Left Gallery */}
         <div className="lg:col-span-5 space-y-3">
           <div className="relative overflow-hidden rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] aspect-[4/5]">
-            {primaryImage ? (
-              <Image
-                src={primaryImage.public_url}
-                alt={primaryImage.alt_text}
-                fill
-                priority
-                sizes="(max-width: 1024px) 100vw, 42vw"
-                className="object-cover"
-              />
-            ) : (
-              <WatchPlaceholder label="Image pending" />
-            )}
+            <WatchVisualCard
+              imageUrl={primaryImage?.public_url ?? null}
+              brand={watch.brand.name}
+              model={watch.name}
+              category={watch.category}
+              movementType={watch.movement_type}
+              caseDiameterMm={watch.case_diameter_mm}
+              waterResistance={watch.water_resistance_display}
+              dialColor={watch.dial_color}
+              aspectClass="h-full w-full"
+            />
           </div>
 
           {primaryImage ? (
@@ -252,10 +397,22 @@ export default async function WatchDetailPage({
               >
                 {watch.brand.name}
               </Link>
+              <BrandStoryTriggerButton
+                story={
+                  findBrandStory(watch.brand.slug) ??
+                  findBrandStory(watch.brand.name)
+                }
+              />
               {watch.is_sample && <Badge variant="sample">Sample Data</Badge>}
               <Badge variant="default" className="capitalize">
                 {watch.category.replace("_", " ")}
               </Badge>
+              {awards.map((award) => (
+                <Badge key={award.id} variant="brass" className="gap-1">
+                  <Award className="h-3 w-3" />
+                  {award.badge_label}
+                </Badge>
+              ))}
             </div>
 
             <h1 className="font-editorial text-3xl text-[var(--text-primary)] sm:text-4xl">
@@ -266,6 +423,23 @@ export default async function WatchDetailPage({
               Reference: {formatSpecValue(watch.reference_number)} · Last
               verified: {formatIndianDate(watch.last_verified_at)}
             </p>
+
+            {awards.some(
+              (a) => a.category && a.category !== a.badge_label
+            ) && (
+              <div className="mt-2 space-y-1 rounded-[5px] border border-[var(--accent-color)]/30 bg-[var(--bg-subtle)]/70 px-3.5 py-2.5 text-xs">
+                {awards
+                  .filter((a) => a.category && a.category !== a.badge_label)
+                  .map((award) => (
+                    <p key={award.id} className="text-[var(--text-primary)]">
+                      <span className="font-semibold text-[var(--accent-text)]">
+                        {award.badge_label}:
+                      </span>{" "}
+                      {award.category}
+                    </p>
+                  ))}
+              </div>
+            )}
           </div>
 
           {/* Pricing Block (Rule A3) */}
@@ -406,11 +580,11 @@ export default async function WatchDetailPage({
             )}
           </Card>
 
-          {/* Where to buy + Official URL (Rule B6) */}
+          {/* Where to buy in India + Official URL */}
           <Card variant="surface" className="p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-editorial text-lg text-[var(--text-primary)]">
-                Where to Buy &amp; Official Reference
+                Where to Buy in India &amp; Official Reference
               </h2>
               <Link
                 href="/legal/affiliate-disclosure"
@@ -420,66 +594,57 @@ export default async function WatchDetailPage({
               </Link>
             </div>
 
-            {affiliateOffers.length === 0 ? (
-              <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-                No retailer links have been published for this model yet.
-                WatchoSpec never invents stock or store links.
-              </p>
-            ) : (
-              <div className="divide-y divide-[var(--border-hairline)] rounded-[5px] border border-[var(--border-hairline)]">
-                {affiliateOffers.map((offer) => {
-                  const discount = computeDiscountPercent(
-                    offer.price_inr,
-                    offer.original_price_inr
-                  );
-                  return (
-                    <div
-                      key={offer.id}
-                      className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs"
-                    >
-                      <div className="space-y-0.5">
-                        <div className="flex items-center gap-2">
-                          <span className="font-semibold text-[var(--text-primary)]">
-                            {formatRetailerLabel(offer.retailer)}
-                          </span>
-                          {offer.is_sample && (
-                            <Badge variant="sample">Sample</Badge>
-                          )}
-                          {discount !== null && (
-                            <Badge variant="success">{discount}% off</Badge>
-                          )}
-                        </div>
-                        <p className="text-[11px] text-[var(--text-secondary)]">
-                          {offer.price_inr !== null
-                            ? formatINR(offer.price_inr)
-                            : "Price pending"}{" "}
-                          {offer.price_as_of
-                            ? `as of ${formatIndianDate(offer.price_as_of)}`
-                            : ""}
-                          {" · "}
-                          {offer.direct_product_url
-                            ? "Direct listing"
-                            : "Search fallback"}
-                          {" · "}
-                          {formatAvailability(offer.availability)}
-                          {" · Live store price may vary"}
-                        </p>
+            <div className="divide-y divide-[var(--border-hairline)] rounded-[5px] border border-[var(--border-hairline)]">
+              {affiliateOffers.map((offer) => {
+                const discount = computeDiscountPercent(
+                  offer.priceInr,
+                  offer.originalPriceInr
+                );
+                return (
+                  <div
+                    key={offer.id}
+                    className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs"
+                  >
+                    <div className="space-y-0.5">
+                      <div className="flex items-center gap-2">
+                        <span className="font-semibold text-[var(--text-primary)]">
+                          {offer.retailerLabel}
+                        </span>
+                        {offer.isSample && (
+                          <Badge variant="sample">Sample</Badge>
+                        )}
+                        {discount !== null && (
+                          <Badge variant="success">{discount}% off</Badge>
+                        )}
                       </div>
-
-                      <a
-                        href={`/api/affiliate/click/${offer.id}`}
-                        target="_blank"
-                        rel="noopener noreferrer sponsored"
-                        className="inline-flex h-8 items-center gap-1.5 rounded-[4px] bg-[var(--brand-deep)] px-3 text-xs font-medium text-[var(--brand-deep-foreground)] hover:bg-[var(--brand-deep-hover)]"
-                      >
-                        Buy on {formatRetailerLabel(offer.retailer)}
-                        <ExternalLink className="h-3 w-3" />
-                      </a>
+                      <p className="text-[11px] text-[var(--text-secondary)]">
+                        {offer.priceInr !== null
+                          ? formatINR(offer.priceInr)
+                          : "Check live price"}{" "}
+                        {offer.priceAsOf
+                          ? `as of ${formatIndianDate(offer.priceAsOf)}`
+                          : ""}
+                        {" · "}
+                        {offer.isDirect ? "Direct store link" : "India retailer search"}
+                        {" · "}
+                        {formatAvailability(offer.availability)}
+                        {" · Live store price may vary"}
+                      </p>
                     </div>
-                  );
-                })}
-              </div>
-            )}
+
+                    <a
+                      href={offer.href}
+                      target="_blank"
+                      rel="noopener noreferrer sponsored"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-[4px] bg-[var(--brand-deep)] px-3 text-xs font-medium text-[var(--brand-deep-foreground)] hover:bg-[var(--brand-deep-hover)]"
+                    >
+                      Buy on {offer.retailerLabel}
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                  </div>
+                );
+              })}
+            </div>
 
             <p className="text-[11px] text-[var(--text-secondary)]">
               WatchoSpec does not sell or ship watches directly. Retailer prices
@@ -541,6 +706,15 @@ export default async function WatchDetailPage({
         </div>
       </section>
 
+      {/* Pro Fit Wrist Size & Skin-Tone Dial Matcher */}
+      <ProFitMatcher
+        watches={allWatches}
+        focusedWatch={watch}
+        proGuideSettings={settings.pro_guide_settings}
+        proModePriceInr={settings.pro_mode_price_inr}
+        mode="watch-detail"
+      />
+
       {/* Per-watch & Per-spec Provenance Citations */}
       <section className="space-y-4">
         <div className="flex items-center gap-2">
@@ -590,6 +764,15 @@ export default async function WatchDetailPage({
           </Card>
         )}
       </section>
+
+      {/* User Ratings & Collector Reviews */}
+      <WatchReviewsSection
+        watchId={watch.id}
+        watchSlug={watch.slug}
+        initialReviews={reviews}
+        currentUserId={authUser?.userId ?? null}
+        isSignedIn={Boolean(authUser)}
+      />
 
       {/* Related Watches & Quick Comparisons */}
       {related.length > 0 && (

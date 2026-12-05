@@ -178,3 +178,10 @@ CREATE POLICY "site_settings_owner_write"
   FOR ALL
   USING (public.is_owner())
   WITH CHECK (public.is_owner());
+
+-- Explicit SQL grants so PostgREST authenticated/anon roles never hit 42501
+-- when RLS policies govern row visibility.
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.profiles TO authenticated;
+GRANT SELECT ON public.site_settings TO anon, authenticated;
+GRANT INSERT, UPDATE, DELETE ON public.site_settings TO authenticated;

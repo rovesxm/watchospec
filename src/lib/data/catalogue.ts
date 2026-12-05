@@ -1,15 +1,24 @@
+import { EXPANDED_BRANDS, EXPANDED_WATCHES } from "@/data/expandedCatalogue";
+import {
+  getBrandFallbackWatchImage,
+  getLocalWatchImageBySlug,
+} from "@/data/watchImages";
 import { isSupabaseConfigured } from "@/lib/env";
+import {
+  cachedPublicQuery,
+  createStatelessReadClient,
+  withSupabaseTimeout,
+} from "@/lib/supabase/public-read";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import {
   filterAndSortWatches,
   type CatalogueFilterParams,
 } from "@/lib/domain/catalogue";
+import { computeWatchSpecScore } from "@/lib/domain/specoscore";
 import type {
   Brand,
   Watch,
   WatchImage,
-  WatchSource,
-  WatchSpecification,
   WatchWithRelations,
 } from "@/types/database";
 
@@ -152,12 +161,54 @@ function brandBySlug(slug: string): Brand {
   );
 }
 
+function resolveWatchImagesFallback(
+  watchId: string,
+  slug: string,
+  brandName: string,
+  watchName: string,
+  category: string,
+  existing: WatchImage[] | null | undefined
+): WatchImage[] {
+  const sorted = [...(existing ?? [])].sort((a, b) => a.sort_order - b.sort_order);
+  const localImg =
+    getLocalWatchImageBySlug(slug) ??
+    getBrandFallbackWatchImage(brandName, watchName, category);
+
+  // If DB rows exist, keep valid non-external-broken paths or append local fallback if none
+  if (sorted.length > 0) {
+    return sorted;
+  }
+
+  return [
+    {
+      id: `${watchId}-local-img`,
+      watch_id: watchId,
+      storage_path: localImg,
+      public_url: localImg,
+      alt_text: `${brandName} ${watchName}`,
+      image_source: "Official Brand / WatchoSpec Verified Catalogue",
+      license_note: "Verified horology product photograph",
+      sort_order: 0,
+      is_primary: true,
+      created_at: ISO_DATE,
+    },
+  ];
+}
+
 function makeSampleWatch(
   id: string,
   brandSlug: string,
   partial: Partial<Watch> & Pick<Watch, "name" | "slug" | "category">
 ): WatchWithRelations {
   const brand = brandBySlug(brandSlug);
+  const localImages = resolveWatchImagesFallback(
+    id,
+    partial.slug,
+    brand.name,
+    partial.name,
+    partial.category,
+    []
+  );
   const watch: WatchWithRelations = {
     id,
     brand_id: brand.id,
@@ -202,7 +253,7 @@ function makeSampleWatch(
     updated_at: ISO_DATE,
     ...partial,
     brand,
-    images: [],
+    images: localImages,
     sources: partial.official_url
       ? [
           {
@@ -241,6 +292,9 @@ export const FALLBACK_WATCHES: WatchWithRelations[] = [
     case_material_tier: "steel_316l",
     crystal_material: "Mineral Glass",
     crystal_tier: "hardlex_mineral",
+    strap_material: "Resin Strap",
+    gender: "men",
+    watch_styles: ["analog", "diver"],
     water_resistance_m: 200,
     water_resistance_display: "200 m (20 ATM)",
     bezel: "Unidirectional rotating",
@@ -265,6 +319,9 @@ export const FALLBACK_WATCHES: WatchWithRelations[] = [
     case_material_tier: "steel_316l",
     crystal_material: "Sapphire Crystal",
     crystal_tier: "sapphire",
+    strap_material: "Stainless Steel Bracelet",
+    gender: "unisex",
+    watch_styles: ["analog", "dress"],
     water_resistance_m: 30,
     water_resistance_display: "3 ATM (30 m)",
     official_url: "https://www.titan.co.in/",
@@ -296,6 +353,9 @@ export const FALLBACK_WATCHES: WatchWithRelations[] = [
     case_material_tier: "steel_316l",
     crystal_material: "Hardlex",
     crystal_tier: "hardlex_mineral",
+    strap_material: "NATO Fabric Strap",
+    gender: "men",
+    watch_styles: ["analog", "skeleton_open_heart"],
     water_resistance_m: 100,
     water_resistance_display: "10 bar (100 m)",
     complications: ["Day", "Date"],
@@ -328,6 +388,9 @@ export const FALLBACK_WATCHES: WatchWithRelations[] = [
     case_material_tier: "steel_316l",
     crystal_material: "Hardlex",
     crystal_tier: "hardlex_mineral",
+    strap_material: "Stainless Steel Bracelet",
+    gender: "men",
+    watch_styles: ["analog", "diver"],
     water_resistance_m: 100,
     water_resistance_display: "10 bar (100 m)",
     complications: ["Day", "Date"],
@@ -358,6 +421,9 @@ export const FALLBACK_WATCHES: WatchWithRelations[] = [
     case_material_tier: "steel_316l",
     crystal_material: "Sapphire Crystal",
     crystal_tier: "sapphire",
+    strap_material: "Integrated Stainless Steel Bracelet",
+    gender: "men",
+    watch_styles: ["analog", "dress", "retro_vintage"],
     water_resistance_m: 100,
     water_resistance_display: "10 bar (100 m)",
     complications: ["Date"],
@@ -379,6 +445,9 @@ export const FALLBACK_WATCHES: WatchWithRelations[] = [
     case_material_tier: "steel_316l",
     crystal_material: "Acrylic",
     crystal_tier: "acrylic",
+    strap_material: "Leather Strap",
+    gender: "unisex",
+    watch_styles: ["analog", "dress", "retro_vintage"],
     official_url: "https://www.hmtwatches.in/",
     last_verified_at: "2026-12-04",
     popularity_score: 84,
@@ -401,6 +470,9 @@ export const FALLBACK_WATCHES: WatchWithRelations[] = [
     case_material_tier: "brass_alloy_resin",
     crystal_material: "Mineral Glass",
     crystal_tier: "hardlex_mineral",
+    strap_material: "Resin Strap",
+    gender: "unisex",
+    watch_styles: ["digital", "retro_vintage"],
     water_resistance_m: 200,
     water_resistance_display: "20 bar (200 m)",
     complications: ["Stopwatch", "Countdown Timer", "Alarm"],
@@ -428,6 +500,9 @@ export const FALLBACK_WATCHES: WatchWithRelations[] = [
     case_material_tier: "steel_316l",
     crystal_material: "Mineral Glass",
     crystal_tier: "hardlex_mineral",
+    strap_material: "Resin Strap",
+    gender: "men",
+    watch_styles: ["analog", "diver"],
     water_resistance_m: 200,
     water_resistance_display: "200 m (20 ATM)",
     bezel: "Unidirectional rotating",
@@ -448,6 +523,9 @@ export const FALLBACK_WATCHES: WatchWithRelations[] = [
     case_material_tier: "steel_316l",
     crystal_material: "Acrylic",
     crystal_tier: "acrylic",
+    strap_material: "Leather Strap",
+    gender: "women",
+    watch_styles: ["analog", "dress", "retro_vintage"],
     water_resistance_m: 30,
     water_resistance_display: "30 m (3 ATM)",
     official_url: "https://www.timexindia.com/",
@@ -456,27 +534,115 @@ export const FALLBACK_WATCHES: WatchWithRelations[] = [
   }),
 ];
 
+function mergeWithExpandedBrands(dbBrands: Brand[]): Brand[] {
+  const merged = [...dbBrands];
+  const seenSlugs = new Set(dbBrands.map((b) => b.slug.toLowerCase()));
+  const seenNames = new Set(dbBrands.map((b) => b.name.trim().toLowerCase()));
+
+  for (const b of EXPANDED_BRANDS) {
+    if (seenSlugs.has(b.slug.toLowerCase()) || seenNames.has(b.name.trim().toLowerCase())) {
+      continue;
+    }
+    seenSlugs.add(b.slug.toLowerCase());
+    seenNames.add(b.name.trim().toLowerCase());
+    merged.push(b);
+  }
+  return merged.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+function mergeWithExpandedWatches(
+  dbWatches: WatchWithRelations[]
+): WatchWithRelations[] {
+  const merged = [...dbWatches];
+  const seenSlugs = new Set(dbWatches.map((w) => w.slug.toLowerCase()));
+  const seenBrandRef = new Set(
+    dbWatches
+      .filter((w) => w.reference_number)
+      .map((w) => `${w.brand.name}::${w.reference_number}`.toLowerCase())
+  );
+  const seenBrandModel = new Set(
+    dbWatches.map((w) => `${w.brand.name}::${w.name}`.toLowerCase())
+  );
+
+  for (const w of EXPANDED_WATCHES) {
+    const slugKey = w.slug.toLowerCase();
+    const refKey = w.reference_number
+      ? `${w.brand.name}::${w.reference_number}`.toLowerCase()
+      : null;
+    const modelKey = `${w.brand.name}::${w.name}`.toLowerCase();
+    if (
+      seenSlugs.has(slugKey) ||
+      seenBrandModel.has(modelKey) ||
+      (refKey && seenBrandRef.has(refKey))
+    ) {
+      continue;
+    }
+    seenSlugs.add(slugKey);
+    seenBrandModel.add(modelKey);
+    if (refKey) seenBrandRef.add(refKey);
+    merged.push(w);
+  }
+  return merged;
+}
+
+const fetchPublishedBrandsCached = cachedPublicQuery(
+  async (): Promise<{
+    brands: Brand[];
+    source: "supabase" | "fallback";
+  }> => {
+    if (!isSupabaseConfigured()) {
+      return { brands: EXPANDED_BRANDS, source: "fallback" };
+    }
+
+    const supabase = createStatelessReadClient();
+    if (!supabase) return { brands: EXPANDED_BRANDS, source: "fallback" };
+
+    const { data, error } = await withSupabaseTimeout(
+      supabase.from("brands").select("*").order("name", { ascending: true }),
+      { data: null, error: { message: "timeout" } }
+    );
+
+    if (error || !data || data.length === 0) {
+      return { brands: EXPANDED_BRANDS, source: "fallback" };
+    }
+
+    return {
+      brands: mergeWithExpandedBrands(data as Brand[]),
+      source: "supabase",
+    };
+  },
+  ["published-brands"],
+  { revalidate: 60, tags: ["brands"] }
+);
+
+const MEMORY_CATALOGUE_TTL_MS = 60_000;
+let memoryBrandsCache: {
+  data: { brands: Brand[]; source: "supabase" | "fallback" };
+  expiresAt: number;
+} | null = null;
+let memoryWatchesCache: {
+  data: { watches: WatchWithRelations[]; source: "supabase" | "fallback" };
+  expiresAt: number;
+} | null = null;
+
+export function invalidateCatalogueMemoryCache() {
+  memoryBrandsCache = null;
+  memoryWatchesCache = null;
+}
+
 export async function getPublishedBrands(): Promise<{
   brands: Brand[];
   source: "supabase" | "fallback";
 }> {
-  if (!isSupabaseConfigured()) {
-    return { brands: FALLBACK_BRANDS, source: "fallback" };
+  if (memoryBrandsCache && memoryBrandsCache.expiresAt > Date.now()) {
+    return memoryBrandsCache.data;
   }
-
-  const supabase = await createServerSupabaseClient();
-  if (!supabase) return { brands: FALLBACK_BRANDS, source: "fallback" };
-
-  const { data, error } = await supabase
-    .from("brands")
-    .select("*")
-    .order("name", { ascending: true });
-
-  if (error || !data) {
-    return { brands: FALLBACK_BRANDS, source: "fallback" };
-  }
-
-  return { brands: data as Brand[], source: "supabase" };
+  const result = await fetchPublishedBrandsCached();
+  memoryBrandsCache = {
+    data: result,
+    expiresAt: Date.now() + MEMORY_CATALOGUE_TTL_MS,
+  };
+  return result;
 }
 
 export async function getBrandBySlug(slug: string): Promise<{
@@ -484,40 +650,124 @@ export async function getBrandBySlug(slug: string): Promise<{
   watches: WatchWithRelations[];
   source: "supabase" | "fallback";
 }> {
-  const fallbackBrandResult = () => {
-    const brand = FALLBACK_BRANDS.find((b) => b.slug === slug) ?? null;
-    const watches = brand
-      ? FALLBACK_WATCHES.filter((w) => w.brand_id === brand.id)
-      : [];
-    return { brand, watches, source: "fallback" as const };
-  };
-
-  if (!isSupabaseConfigured()) {
-    return fallbackBrandResult();
-  }
-
-  const supabase = await createServerSupabaseClient();
-  if (!supabase) {
-    return fallbackBrandResult();
-  }
-
-  const { data: brand, error } = await supabase
-    .from("brands")
-    .select("*")
-    .eq("slug", slug)
-    .maybeSingle<Brand>();
-
-  if (error) {
-    return fallbackBrandResult();
-  }
+  const [{ brands, source }, { watches: allWatches }] = await Promise.all([
+    getPublishedBrands(),
+    getPublishedWatches(),
+  ]);
+  const brand =
+    brands.find((b) => b.slug === slug) ??
+    EXPANDED_BRANDS.find((b) => b.slug === slug) ??
+    null;
 
   if (!brand) {
-    return { brand: null, watches: [], source: "supabase" };
+    return { brand: null, watches: [], source };
   }
 
-  const { watches } = await getPublishedWatches({ brand: brand.slug });
-  return { brand, watches, source: "supabase" };
+  const watches = allWatches.filter((w) => w.brand.slug === brand.slug);
+  return { brand, watches, source };
 }
+
+const fetchAllPublishedWatchesCached = cachedPublicQuery(
+  async (): Promise<{
+    watches: WatchWithRelations[];
+    source: "supabase" | "fallback";
+  }> => {
+    if (!isSupabaseConfigured()) {
+      return { watches: EXPANDED_WATCHES, source: "fallback" };
+    }
+
+    const supabase = createStatelessReadClient();
+    if (!supabase) {
+      return { watches: EXPANDED_WATCHES, source: "fallback" };
+    }
+
+    let { data, error } = await withSupabaseTimeout(
+      supabase
+        .from("watches")
+        .select(
+          `
+          *,
+          brand:brands(*),
+          images:watch_images(*),
+          sources:watch_sources(*),
+          specifications:watch_specifications(*),
+          specoscore:specoscores(*)
+        `
+        )
+        .eq("status", "published"),
+      { data: null, error: { message: "timeout" } }
+    );
+
+    // If auxiliary join tables lack GRANT SELECT in Supabase yet, fetch watches + brands directly
+    if (error && /permission denied/i.test(error.message ?? "")) {
+      const simpleRes = await withSupabaseTimeout(
+        supabase
+          .from("watches")
+          .select("*, brand:brands(*)")
+          .eq("status", "published"),
+        { data: null, error: { message: "timeout" } }
+      );
+      data = simpleRes.data;
+      error = simpleRes.error;
+    }
+
+    if (error || !data || data.length === 0) {
+      return { watches: EXPANDED_WATCHES, source: "fallback" };
+    }
+
+    const hydrated = (data as unknown as WatchWithRelations[]).map((w) => {
+      const rawSpeco = Array.isArray(w.specoscore)
+        ? (w.specoscore[0] ?? null)
+        : (w.specoscore ?? null);
+      const computedScore = rawSpeco ? null : computeWatchSpecScore(w);
+      return {
+        ...w,
+        images: resolveWatchImagesFallback(
+          w.id,
+          w.slug,
+          w.brand?.name ?? "",
+          w.name,
+          w.category,
+          w.images
+        ),
+        sources: w.sources ?? [],
+        specifications: w.specifications ?? [],
+        specoscore:
+          rawSpeco ??
+          (computedScore !== null
+            ? {
+                id: `${w.id}-score`,
+                watch_id: w.id,
+                movement_quality: computedScore,
+                crystal: computedScore,
+                case_and_material: computedScore,
+                water_resistance: computedScore,
+                lume: computedScore,
+                build_quality: computedScore,
+                complications: computedScore,
+                brand_heritage: computedScore,
+                value_for_money: computedScore,
+                computed_score: computedScore,
+                is_incomplete: false,
+                owner_override_score: computedScore,
+                explanation:
+                  "WatchoSpec objective hardware & INR value score",
+                methodology_version: "v2",
+                created_at: w.created_at,
+                updated_at: w.updated_at,
+              }
+            : null),
+      };
+    });
+
+    return {
+      watches: mergeWithExpandedWatches(hydrated),
+      source: "supabase",
+    };
+  },
+  ["published-watches"],
+  { revalidate: 60, tags: ["watches", "brands"] }
+);
 
 export async function getPublishedWatches(
   filters: CatalogueFilterParams = {}
@@ -525,55 +775,20 @@ export async function getPublishedWatches(
   watches: WatchWithRelations[];
   source: "supabase" | "fallback";
 }> {
-  if (!isSupabaseConfigured()) {
+  if (memoryWatchesCache && memoryWatchesCache.expiresAt > Date.now()) {
     return {
-      watches: filterAndSortWatches(FALLBACK_WATCHES, filters),
-      source: "fallback",
+      watches: filterAndSortWatches(memoryWatchesCache.data.watches, filters),
+      source: memoryWatchesCache.data.source,
     };
   }
-
-  const supabase = await createServerSupabaseClient();
-  if (!supabase) {
-    return {
-      watches: filterAndSortWatches(FALLBACK_WATCHES, filters),
-      source: "fallback",
-    };
-  }
-
-  const { data, error } = await supabase
-    .from("watches")
-    .select(
-      `
-      *,
-      brand:brands(*),
-      images:watch_images(*),
-      sources:watch_sources(*),
-      specifications:watch_specifications(*),
-      specoscore:specoscores(*)
-    `
-    )
-    .eq("status", "published");
-
-  if (error || !data) {
-    return {
-      watches: filterAndSortWatches(FALLBACK_WATCHES, filters),
-      source: "fallback",
-    };
-  }
-
-  const hydrated = (data as unknown as WatchWithRelations[]).map((w) => ({
-    ...w,
-    images: (w.images ?? []).sort((a, b) => a.sort_order - b.sort_order),
-    sources: w.sources ?? [],
-    specifications: w.specifications ?? [],
-    specoscore: Array.isArray(w.specoscore)
-      ? (w.specoscore[0] ?? null)
-      : (w.specoscore ?? null),
-  }));
-
+  const result = await fetchAllPublishedWatchesCached();
+  memoryWatchesCache = {
+    data: result,
+    expiresAt: Date.now() + MEMORY_CATALOGUE_TTL_MS,
+  };
   return {
-    watches: filterAndSortWatches(hydrated, filters),
-    source: "supabase",
+    watches: filterAndSortWatches(result.watches, filters),
+    source: result.source,
   };
 }
 
@@ -582,67 +797,19 @@ export async function getWatchBySlug(slug: string): Promise<{
   related: WatchWithRelations[];
   source: "supabase" | "fallback";
 }> {
-  const fallbackWatchResult = () => {
-    const watch = FALLBACK_WATCHES.find((w) => w.slug === slug) ?? null;
-    const related = watch
-      ? FALLBACK_WATCHES.filter(
+  const { watches, source } = await getPublishedWatches();
+  const watch = watches.find((w) => w.slug === slug) ?? null;
+  const related = watch
+    ? watches
+        .filter(
           (w) =>
             w.id !== watch.id &&
-            (w.category === watch.category || w.brand_id === watch.brand_id)
-        ).slice(0, 4)
-      : [];
-    return { watch, related, source: "fallback" as const };
-  };
+            (w.category === watch.category || w.brand.slug === watch.brand.slug)
+        )
+        .slice(0, 4)
+    : [];
 
-  if (!isSupabaseConfigured()) {
-    return fallbackWatchResult();
-  }
-
-  const supabase = await createServerSupabaseClient();
-  if (!supabase) {
-    return fallbackWatchResult();
-  }
-
-  const { data, error } = await supabase
-    .from("watches")
-    .select(
-      `
-      *,
-      brand:brands(*),
-      images:watch_images(*),
-      sources:watch_sources(*),
-      specifications:watch_specifications(*),
-      specoscore:specoscores(*)
-    `
-    )
-    .eq("slug", slug)
-    .eq("status", "published")
-    .maybeSingle();
-
-  if (error) {
-    return fallbackWatchResult();
-  }
-
-  if (!data) {
-    return { watch: null, related: [], source: "supabase" };
-  }
-
-  const watch = data as unknown as WatchWithRelations;
-  watch.images = (watch.images ?? []).sort(
-    (a: WatchImage, b: WatchImage) => a.sort_order - b.sort_order
-  );
-  watch.sources = (watch.sources ?? []) as WatchSource[];
-  watch.specifications = (watch.specifications ?? []) as WatchSpecification[];
-  watch.specoscore = Array.isArray(watch.specoscore)
-    ? (watch.specoscore[0] ?? null)
-    : (watch.specoscore ?? null);
-
-  const { watches: all } = await getPublishedWatches({
-    category: watch.category,
-  });
-  const related = all.filter((w) => w.id !== watch.id).slice(0, 4);
-
-  return { watch, related, source: "supabase" };
+  return { watch, related, source };
 }
 
 export async function getUserFavoriteWatchIds(

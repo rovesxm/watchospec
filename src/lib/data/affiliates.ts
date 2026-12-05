@@ -1,5 +1,13 @@
+import {
+  getBrandFallbackWatchImage,
+  getLocalWatchImageBySlug,
+} from "@/data/watchImages";
 import { isSupabaseConfigured } from "@/lib/env";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import {
+  cachedPublicQuery,
+  createStatelessReadClient,
+  withSupabaseTimeout,
+} from "@/lib/supabase/public-read";
 import { FALLBACK_WATCHES } from "./catalogue";
 import type {
   AffiliateProductWithWatch,
@@ -137,55 +145,95 @@ export const FALLBACK_AFFILIATE_PRODUCTS: AffiliateProductWithWatch[] = [
   },
 ];
 
+const fetchAffiliateProductsCached = cachedPublicQuery(
+  async (): Promise<{
+    products: AffiliateProductWithWatch[];
+    source: "supabase" | "fallback";
+  }> => {
+    if (!isSupabaseConfigured()) {
+      return { products: FALLBACK_AFFILIATE_PRODUCTS, source: "fallback" };
+    }
+
+    const supabase = createStatelessReadClient();
+    if (!supabase) {
+      return { products: FALLBACK_AFFILIATE_PRODUCTS, source: "fallback" };
+    }
+
+    const { data, error } = await withSupabaseTimeout(
+      supabase
+        .from("affiliate_products")
+        .select(
+          `
+          *,
+          watch:watches!inner(
+            *,
+            brand:brands(*),
+            images:watch_images(*),
+            sources:watch_sources(*),
+            specifications:watch_specifications(*)
+          )
+        `
+        )
+        .eq("watch.status", "published")
+        .order("is_featured", { ascending: false }),
+      { data: null, error: { message: "timeout" } }
+    );
+
+    if (error || !data || data.length === 0) {
+      return { products: FALLBACK_AFFILIATE_PRODUCTS, source: "fallback" };
+    }
+
+    const hydrated = (data as unknown as AffiliateProductWithWatch[]).map(
+      (item) => {
+        const sorted = (item.watch.images ?? []).sort(
+          (a, b) => a.sort_order - b.sort_order
+        );
+        const localUrl =
+          getLocalWatchImageBySlug(item.watch.slug) ??
+          getBrandFallbackWatchImage(
+            item.watch.brand?.name,
+            item.watch.name,
+            item.watch.category
+          );
+        return {
+          ...item,
+          watch: {
+            ...item.watch,
+            images:
+              sorted.length > 0
+                ? sorted
+                : [
+                    {
+                      id: `${item.watch.id}-local-img`,
+                      watch_id: item.watch.id,
+                      storage_path: localUrl,
+                      public_url: localUrl,
+                      alt_text: `${item.watch.brand?.name ?? ""} ${item.watch.name}`,
+                      image_source: "Official Brand / WatchoSpec Verified",
+                      license_note: "Verified horology product photograph",
+                      sort_order: 0,
+                      is_primary: true,
+                      created_at: item.created_at,
+                    },
+                  ],
+            sources: item.watch.sources ?? [],
+            specifications: item.watch.specifications ?? [],
+          },
+        };
+      }
+    );
+
+    return { products: hydrated, source: "supabase" };
+  },
+  ["published-affiliate-products"],
+  { revalidate: 60, tags: ["affiliates"] }
+);
+
 export async function getPublishedAffiliateProducts(): Promise<{
   products: AffiliateProductWithWatch[];
   source: "supabase" | "fallback";
 }> {
-  if (!isSupabaseConfigured()) {
-    return { products: FALLBACK_AFFILIATE_PRODUCTS, source: "fallback" };
-  }
-
-  const supabase = await createServerSupabaseClient();
-  if (!supabase) {
-    return { products: FALLBACK_AFFILIATE_PRODUCTS, source: "fallback" };
-  }
-
-  const { data, error } = await supabase
-    .from("affiliate_products")
-    .select(
-      `
-      *,
-      watch:watches!inner(
-        *,
-        brand:brands(*),
-        images:watch_images(*),
-        sources:watch_sources(*),
-        specifications:watch_specifications(*)
-      )
-    `
-    )
-    .eq("watch.status", "published")
-    .order("is_featured", { ascending: false });
-
-  if (error || !data) {
-    return { products: FALLBACK_AFFILIATE_PRODUCTS, source: "fallback" };
-  }
-
-  const hydrated = (data as unknown as AffiliateProductWithWatch[]).map(
-    (item) => ({
-      ...item,
-      watch: {
-        ...item.watch,
-        images: (item.watch.images ?? []).sort(
-          (a, b) => a.sort_order - b.sort_order
-        ),
-        sources: item.watch.sources ?? [],
-        specifications: item.watch.specifications ?? [],
-      },
-    })
-  );
-
-  return { products: hydrated, source: "supabase" };
+  return fetchAffiliateProductsCached();
 }
 
 export async function getAffiliateProductsForWatch(

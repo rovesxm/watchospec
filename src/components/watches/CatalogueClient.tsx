@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useSearchParams } from "next/navigation";
 import { SlidersHorizontal } from "lucide-react";
 import {
   Alert,
@@ -15,12 +16,19 @@ import {
 import { WatchCard } from "./WatchCard";
 import {
   filterAndSortWatches,
+  HOROLOGY_MOVEMENT_OPTIONS,
+  HOROLOGY_STYLE_OPTIONS,
+  STRAP_MATERIAL_OPTIONS,
+  WATCH_GENDER_OPTIONS,
   type CatalogueSort,
+  type StrapFilter,
+  type WatchGenderFilter,
+  type WatchStyleFilter,
 } from "@/lib/domain/catalogue";
+import { useDebouncedValue } from "@/lib/hooks/useDebouncedValue";
 import type {
   Brand,
   MovementType,
-  WatchCategory,
   WatchWithRelations,
 } from "@/types/database";
 
@@ -29,32 +37,118 @@ const PAGE_SIZE = 12;
 export function CatalogueClient({
   watches,
   brands,
-  favoriteWatchIds,
-  isSignedIn,
+  favoriteWatchIds: initialFavoriteWatchIds = [],
+  isSignedIn: initialIsSignedIn = false,
   usingFallback,
   initialQuery = "",
   initialBrand = "all",
+  initialMovement = "all",
+  initialStyle = "all",
+  initialGender = "all",
+  initialStrap = "all",
+  initialMaxDiameter = "",
 }: {
   watches: WatchWithRelations[];
   brands: Brand[];
-  favoriteWatchIds: string[];
-  isSignedIn: boolean;
+  favoriteWatchIds?: string[];
+  isSignedIn?: boolean;
   usingFallback: boolean;
   initialQuery?: string;
   initialBrand?: string;
+  initialMovement?: MovementType | "all";
+  initialStyle?: WatchStyleFilter;
+  initialGender?: WatchGenderFilter;
+  initialStrap?: StrapFilter;
+  initialMaxDiameter?: string;
 }) {
-  const [q, setQ] = React.useState(initialQuery);
-  const [brand, setBrand] = React.useState(initialBrand);
-  const [category, setCategory] = React.useState<WatchCategory | "all">("all");
-  const [movement, setMovement] = React.useState<MovementType | "all">("all");
+  const searchParams = useSearchParams();
+  const [favoriteWatchIds, setFavoriteWatchIds] = React.useState<string[]>(
+    initialFavoriteWatchIds
+  );
+  const [isSignedIn, setIsSignedIn] = React.useState(initialIsSignedIn);
+
+  const [q, setQ] = React.useState(
+    () => searchParams.get("q") ?? initialQuery
+  );
+  const [brand, setBrand] = React.useState(
+    () => searchParams.get("brand") ?? initialBrand
+  );
+  const [style, setStyle] = React.useState<WatchStyleFilter>(
+    () => (searchParams.get("style") as WatchStyleFilter) ?? initialStyle
+  );
+  const [movement, setMovement] = React.useState<MovementType | "all">(
+    () => (searchParams.get("movement") as MovementType | "all") ?? initialMovement
+  );
+  const [gender, setGender] = React.useState<WatchGenderFilter>(
+    () => (searchParams.get("gender") as WatchGenderFilter) ?? initialGender
+  );
+  const [strap, setStrap] = React.useState<StrapFilter>(
+    () => (searchParams.get("strap") as StrapFilter) ?? initialStrap
+  );
   const [minPrice, setMinPrice] = React.useState("");
   const [maxPrice, setMaxPrice] = React.useState("");
   const [minDiameter, setMinDiameter] = React.useState("");
-  const [maxDiameter, setMaxDiameter] = React.useState("");
+  const [maxDiameter, setMaxDiameter] = React.useState(
+    () => searchParams.get("maxDiameter") ?? initialMaxDiameter
+  );
   const [minWaterRes, setMinWaterRes] = React.useState("all");
   const [sort, setSort] = React.useState<CatalogueSort>("popularity");
   const [page, setPage] = React.useState(1);
   const [mobileFiltersOpen, setMobileFiltersOpen] = React.useState(false);
+
+  const searchKey = searchParams.toString();
+  const prevSearchKeyRef = React.useRef(searchKey);
+
+  React.useEffect(() => {
+    if (prevSearchKeyRef.current === searchKey) return;
+    prevSearchKeyRef.current = searchKey;
+    setQ(searchParams.get("q") ?? initialQuery);
+    setBrand(searchParams.get("brand") ?? initialBrand);
+    setStyle((searchParams.get("style") as WatchStyleFilter) ?? initialStyle);
+    setMovement(
+      (searchParams.get("movement") as MovementType | "all") ?? initialMovement
+    );
+    setGender((searchParams.get("gender") as WatchGenderFilter) ?? initialGender);
+    setStrap((searchParams.get("strap") as StrapFilter) ?? initialStrap);
+    setMaxDiameter(searchParams.get("maxDiameter") ?? initialMaxDiameter);
+  }, [
+    searchKey,
+    searchParams,
+    initialQuery,
+    initialBrand,
+    initialStyle,
+    initialMovement,
+    initialGender,
+    initialStrap,
+    initialMaxDiameter,
+  ]);
+
+  React.useEffect(() => {
+    let active = true;
+    fetch("/api/favorites", { credentials: "same-origin" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data) return;
+        if (typeof data.isSignedIn === "boolean") {
+          setIsSignedIn(data.isSignedIn);
+        }
+        if (Array.isArray(data.watchIds)) {
+          setFavoriteWatchIds(data.watchIds as string[]);
+        }
+      })
+      .catch(() => {
+        // non-fatal
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const debouncedQ = useDebouncedValue(q, 150);
+  const debouncedMinPrice = useDebouncedValue(minPrice, 150);
+  const debouncedMaxPrice = useDebouncedValue(maxPrice, 150);
+  const debouncedMinDiameter = useDebouncedValue(minDiameter, 150);
+  const debouncedMaxDiameter = useDebouncedValue(maxDiameter, 150);
 
   const favSet = React.useMemo(
     () => new Set(favoriteWatchIds),
@@ -64,27 +158,31 @@ export function CatalogueClient({
   const filtered = React.useMemo(
     () =>
       filterAndSortWatches(watches, {
-        q,
+        q: debouncedQ,
         brand,
-        category,
+        style,
         movement,
-        minPrice: minPrice ? Number(minPrice) : null,
-        maxPrice: maxPrice ? Number(maxPrice) : null,
-        minDiameter: minDiameter ? Number(minDiameter) : null,
-        maxDiameter: maxDiameter ? Number(maxDiameter) : null,
+        gender,
+        strap,
+        minPrice: debouncedMinPrice ? Number(debouncedMinPrice) : null,
+        maxPrice: debouncedMaxPrice ? Number(debouncedMaxPrice) : null,
+        minDiameter: debouncedMinDiameter ? Number(debouncedMinDiameter) : null,
+        maxDiameter: debouncedMaxDiameter ? Number(debouncedMaxDiameter) : null,
         minWaterResistance: minWaterRes !== "all" ? Number(minWaterRes) : null,
         sort,
       }),
     [
       watches,
-      q,
+      debouncedQ,
       brand,
-      category,
+      style,
       movement,
-      minPrice,
-      maxPrice,
-      minDiameter,
-      maxDiameter,
+      gender,
+      strap,
+      debouncedMinPrice,
+      debouncedMaxPrice,
+      debouncedMinDiameter,
+      debouncedMaxDiameter,
       minWaterRes,
       sort,
     ]
@@ -93,14 +191,16 @@ export function CatalogueClient({
   React.useEffect(() => {
     setPage(1);
   }, [
-    q,
+    debouncedQ,
     brand,
-    category,
+    style,
     movement,
-    minPrice,
-    maxPrice,
-    minDiameter,
-    maxDiameter,
+    gender,
+    strap,
+    debouncedMinPrice,
+    debouncedMaxPrice,
+    debouncedMinDiameter,
+    debouncedMaxDiameter,
     minWaterRes,
     sort,
   ]);
@@ -112,8 +212,10 @@ export function CatalogueClient({
   const resetAll = () => {
     setQ("");
     setBrand("all");
-    setCategory("all");
+    setStyle("all");
     setMovement("all");
+    setGender("all");
+    setStrap("all");
     setMinPrice("");
     setMaxPrice("");
     setMinDiameter("");
@@ -135,34 +237,31 @@ export function CatalogueClient({
       />
 
       <Select
-        label="Category"
-        value={category}
-        onChange={(e) => setCategory(e.target.value as WatchCategory | "all")}
-        options={[
-          { value: "all", label: "All categories" },
-          { value: "everyday", label: "Everyday" },
-          { value: "dress", label: "Dress" },
-          { value: "diver", label: "Diver" },
-          { value: "field", label: "Field" },
-          { value: "pilot", label: "Pilot" },
-          { value: "chronograph", label: "Chronograph" },
-          { value: "gmt", label: "GMT" },
-          { value: "digital", label: "Digital" },
-        ]}
+        label="Movement (Traditional Only)"
+        value={movement}
+        onChange={(e) => setMovement(e.target.value as MovementType | "all")}
+        options={HOROLOGY_MOVEMENT_OPTIONS}
       />
 
       <Select
-        label="Movement"
-        value={movement}
-        onChange={(e) => setMovement(e.target.value as MovementType | "all")}
-        options={[
-          { value: "all", label: "All movements" },
-          { value: "automatic", label: "Automatic" },
-          { value: "manual", label: "Manual" },
-          { value: "quartz", label: "Quartz" },
-          { value: "solar_quartz", label: "Solar Quartz" },
-          { value: "digital", label: "Digital" },
-        ]}
+        label="Style & Display"
+        value={style}
+        onChange={(e) => setStyle(e.target.value as WatchStyleFilter)}
+        options={HOROLOGY_STYLE_OPTIONS}
+      />
+
+      <Select
+        label="Fit / Gender"
+        value={gender}
+        onChange={(e) => setGender(e.target.value as WatchGenderFilter)}
+        options={WATCH_GENDER_OPTIONS}
+      />
+
+      <Select
+        label="Strap Material"
+        value={strap}
+        onChange={(e) => setStrap(e.target.value as StrapFilter)}
+        options={STRAP_MATERIAL_OPTIONS}
       />
 
       <div className="grid grid-cols-2 gap-2">
@@ -317,12 +416,13 @@ export function CatalogueClient({
             />
           ) : (
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
-              {paginated.map((watch) => (
+              {paginated.map((watch, idx) => (
                 <WatchCard
                   key={watch.id}
                   watch={watch}
                   initialFavorited={favSet.has(watch.id)}
                   isSignedIn={isSignedIn}
+                  priority={idx < 4}
                 />
               ))}
             </div>

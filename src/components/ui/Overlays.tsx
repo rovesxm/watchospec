@@ -43,12 +43,12 @@ export function Modal({
       aria-labelledby="modal-title"
     >
       <div
-        className="fixed inset-0 bg-black/55 backdrop-blur-[1px]"
+        className="fixed inset-0 bg-black/60"
         onClick={onClose}
         aria-hidden="true"
       />
       <div
-        className={`relative z-10 w-full ${maxWidthClass} rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 shadow-[var(--overlay-shadow)]`}
+        className={`relative z-10 w-full ${maxWidthClass} rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6`}
       >
         <div className="flex items-start justify-between gap-4 border-b border-[var(--border-hairline)] pb-3">
           <div>
@@ -129,7 +129,7 @@ export function Drawer({
         aria-hidden="true"
       />
       <div
-        className={`fixed z-10 flex flex-col border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[var(--overlay-shadow)] ${sideClasses}`}
+        className={`fixed z-10 flex flex-col border-[var(--border-hairline)] bg-[var(--bg-surface)] ${sideClasses}`}
       >
         <div className="flex items-center justify-between border-b border-[var(--border-hairline)] px-5 py-4">
           <h2 className="font-editorial text-lg text-[var(--text-primary)]">

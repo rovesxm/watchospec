@@ -10,6 +10,7 @@ const ALLOWED_IMAGE_MIME = new Set([
 ]);
 
 export const MAX_IMAGE_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB
+export const MAX_OWNER_MEDIA_UPLOAD_BYTES = 10 * 1024 * 1024; // 10 MB
 
 export function detectImageSignature(
   bytes: Uint8Array

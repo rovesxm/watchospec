@@ -17,7 +17,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/marketplace",
     "/brands",
     "/awards",
-    "/pro-guide",
+    "/pro-fit",
     "/about",
     "/contact",
   ];

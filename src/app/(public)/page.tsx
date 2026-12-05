@@ -3,14 +3,15 @@ import {
   FestivalBannerSection,
   HomepageSections,
 } from "@/components/home/HomeSections";
-import { getCurrentUserContext } from "@/lib/auth/guards";
 import {
   getPublishedBrands,
   getPublishedWatches,
-  getUserFavoriteWatchIds,
 } from "@/lib/data/catalogue";
 import { getTrendingComparisons } from "@/lib/data/comparisons";
+import { getDailyPoll } from "@/lib/data/editorial";
 import { getSiteSettings } from "@/lib/data/site-settings";
+
+export const revalidate = 60;
 
 export default async function HomePage() {
   const [
@@ -18,18 +19,14 @@ export default async function HomePage() {
     { watches },
     { brands },
     { comparisons: trendingComparisons },
-    authUser,
+    dailyPoll,
   ] = await Promise.all([
     getSiteSettings(),
     getPublishedWatches(),
     getPublishedBrands(),
     getTrendingComparisons(),
-    getCurrentUserContext(),
+    getDailyPoll(null),
   ]);
-
-  const favoriteWatchIds = await getUserFavoriteWatchIds(
-    authUser?.userId ?? null
-  );
 
   return (
     <>
@@ -42,8 +39,9 @@ export default async function HomePage() {
         watches={watches}
         brands={brands}
         trendingComparisons={trendingComparisons}
-        favoriteWatchIds={favoriteWatchIds}
-        isSignedIn={Boolean(authUser)}
+        favoriteWatchIds={[]}
+        isSignedIn={false}
+        dailyPoll={dailyPoll}
       />
     </>
   );

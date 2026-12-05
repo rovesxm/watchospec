@@ -3,24 +3,25 @@ import {
   ArrowRight,
   Award,
   CheckCircle2,
-  Compass,
   FileText,
   Ruler,
   Scale,
+  ShieldCheck,
   Tag,
-  Vote,
 } from "lucide-react";
 import { Badge, ButtonLink, Card } from "@/components/ui";
-import { WatchCard } from "@/components/watches/WatchCard";
-import { WatchPlaceholder } from "@/components/watches/WatchPlaceholder";
+import { BrandHeritageShowcase } from "@/components/brands/BrandHeritageShowcase";
 import { YEAR_END_AWARD_CATEGORIES } from "@/lib/data/sample-preview";
 import type {
   Brand,
+  DailyPollData,
   SiteSettings,
   WatchWithRelations,
 } from "@/types/database";
 import type { TrendingComparisonView } from "@/lib/data/comparisons";
 
+import { DailyVoteBox } from "./DailyVoteBox";
+import { FeaturedHorologyLineup } from "./FeaturedHorologyLineup";
 import { FestivalBanner } from "./FestivalBanner";
 
 export function FestivalBannerSection({
@@ -44,47 +45,23 @@ export function HomepageSections({
   trendingComparisons,
   favoriteWatchIds,
   isSignedIn,
+  dailyPoll = null,
 }: {
   watches: WatchWithRelations[];
   brands: Brand[];
   trendingComparisons: TrendingComparisonView[];
   favoriteWatchIds: string[];
   isSignedIn: boolean;
+  dailyPoll?: DailyPollData | null;
 }) {
-  const featuredWatches = watches.slice(0, 4);
-  const favSet = new Set(favoriteWatchIds);
-
   return (
     <div>
-      {/* 1. Catalogue Strip */}
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-3 border-b border-[var(--border-hairline)] pb-5 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="editorial-kicker">01 · Watch Catalogue</p>
-            <h2 className="mt-1 font-editorial text-2xl text-[var(--text-primary)] sm:text-3xl">
-              Traditional wristwatches for India
-            </h2>
-            <p className="mt-1 text-sm text-[var(--text-secondary)]">
-              Every specification cites its primary source. Unverified prices or
-              attributes always display &ldquo;Not available&rdquo;.
-            </p>
-          </div>
-          <ButtonLink href="/watches" variant="tertiary">
-            Explore full catalogue <ArrowRight className="h-4 w-4" />
-          </ButtonLink>
-        </div>
-
-        <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {featuredWatches.map((watch) => (
-            <WatchCard
-              key={watch.id}
-              watch={watch}
-              initialFavorited={favSet.has(watch.id)}
-              isSignedIn={isSignedIn}
-            />
-          ))}
-        </div>
-      </section>
+      {/* 1. Featured Horology Lineup (12–16+ Watches + Interactive Filters) */}
+      <FeaturedHorologyLineup
+        watches={watches}
+        favoriteWatchIds={favoriteWatchIds}
+        isSignedIn={isSignedIn}
+      />
 
       {/* 2. Year-End Awards Flashcards */}
       <section className="border-y border-[var(--border-hairline)] bg-[#16302B] text-[#F7F4EE]">
@@ -104,6 +81,7 @@ export function HomepageSections({
             </div>
             <Link
               href="/awards"
+              prefetch={true}
               className="inline-flex items-center gap-1.5 text-sm font-medium text-[#C4A05E] underline underline-offset-4 hover:text-white"
             >
               Browse Awards archive <ArrowRight className="h-4 w-4" />
@@ -114,7 +92,7 @@ export function HomepageSections({
             {YEAR_END_AWARD_CATEGORIES.map((item, idx) => (
               <div
                 key={item.id}
-                className="flex flex-col justify-between rounded-[4px] border-[6px] border-[#F7F4EE] bg-[#102420] p-5 text-[#F7F4EE] transition-transform duration-200 hover:-translate-y-0.5"
+                className="flex flex-col justify-between rounded-[4px] border-[6px] border-[#F7F4EE] bg-[#102420] p-5 text-[#F7F4EE] transition-transform duration-150 ease-out hover:[transform:translate3d(0,-2px,0)]"
               >
                 <div>
                   <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.14em] text-[#C4A05E]">
@@ -189,6 +167,7 @@ export function HomepageSections({
                     <Link
                       key={cmp.id}
                       href={`/compare?watches=${cmp.shareSlug}`}
+                      prefetch={true}
                       className="group flex items-center justify-between gap-3 rounded-[5px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/45 p-3.5 transition-colors hover:border-[var(--accent-color)]"
                     >
                       <div className="min-w-0 flex-1">
@@ -222,33 +201,7 @@ export function HomepageSections({
       {/* 4. Daily Vote & Pro Guide Asymmetric Split */}
       <section className="border-y border-[var(--border-hairline)] bg-[var(--bg-subtle)]/55">
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:px-8">
-          <Card
-            variant="surface"
-            className="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between"
-          >
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="editorial-kicker">04 · Daily Watch Vote</span>
-                <Vote className="h-4 w-4 text-[var(--accent-text)]" />
-              </div>
-              <h2 className="font-editorial text-2xl text-[var(--text-primary)]">
-                Daily Collector Head-to-Head
-              </h2>
-              <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-                One verified vote per signed-in user each IST day, enforced at
-                the database layer. Live percentages and historical archives
-                launch in Phase 5.
-              </p>
-            </div>
-            <div className="mt-6 flex items-center justify-between border-t border-[var(--border-hairline)] pt-4">
-              <span className="text-xs text-[var(--text-secondary)]">
-                No active poll published today
-              </span>
-              <ButtonLink href="/login" variant="secondary" size="sm">
-                Sign in to vote
-              </ButtonLink>
-            </div>
-          </Card>
+          <DailyVoteBox initialPoll={dailyPoll} />
 
           <Card
             variant="surface"
@@ -272,7 +225,7 @@ export function HomepageSections({
               <span className="text-xs text-[var(--text-secondary)]">
                 Manual calculation · No photo upload
               </span>
-              <ButtonLink href="/pro-guide" variant="primary" size="sm">
+              <ButtonLink href="/pro-fit" variant="primary" size="sm">
                 Open Pro Guide
               </ButtonLink>
             </div>
@@ -280,47 +233,8 @@ export function HomepageSections({
         </div>
       </section>
 
-      {/* 5. Featured Brands */}
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-3 border-b border-[var(--border-hairline)] pb-5 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="editorial-kicker">06 · Featured Watchmakers</p>
-            <h2 className="mt-1 font-editorial text-2xl text-[var(--text-primary)] sm:text-3xl">
-              Traditional watch brands on WatchoSpec
-            </h2>
-          </div>
-          <ButtonLink href="/brands" variant="tertiary">
-            Explore all brands <ArrowRight className="h-4 w-4" />
-          </ButtonLink>
-        </div>
-
-        <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-8">
-          {brands.slice(0, 8).map((brand) => (
-            <Link
-              key={brand.id}
-              href={`/brands/${brand.slug}`}
-              className="flex flex-col justify-between rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 transition-colors hover:border-[var(--accent-color)]"
-            >
-              <div className="flex items-center justify-between gap-1">
-                <Compass className="h-4 w-4 text-[var(--accent-text)]" />
-                {brand.is_sample && (
-                  <span className="text-[10px] uppercase tracking-wider text-[var(--text-secondary)]">
-                    Sample
-                  </span>
-                )}
-              </div>
-              <div className="mt-4">
-                <p className="font-editorial text-base font-medium text-[var(--text-primary)]">
-                  {brand.name}
-                </p>
-                <p className="text-[11px] text-[var(--text-secondary)]">
-                  {brand.country ?? "Not available"}
-                </p>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
+      {/* 5. Brand Heritage & Interactive Stories */}
+      <BrandHeritageShowcase dbBrands={brands} />
 
       {/* 6. Marketplace Highlights & Latest Reviews */}
       <section className="border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)]/40">
@@ -330,7 +244,7 @@ export function HomepageSections({
               <div>
                 <p className="editorial-kicker">07 · Watch Marketplace</p>
                 <h2 className="mt-1 font-editorial text-2xl text-[var(--text-primary)]">
-                  Buy, Sell &amp; Rent across India
+                  Pre-Owned Buy, Sell &amp; Rent across India
                 </h2>
               </div>
               <ButtonLink href="/marketplace" variant="tertiary">
@@ -338,28 +252,30 @@ export function HomepageSections({
               </ButtonLink>
             </div>
 
-            <Card variant="surface" className="p-5 space-y-3">
+            <Card variant="surface" className="p-5 space-y-4">
               <div className="flex items-center justify-between">
-                <Badge variant="promoted">Promoted Slot</Badge>
+                <Badge variant="success">Authenticity Checked</Badge>
                 <span className="text-xs text-[var(--text-secondary)]">
-                  Phase 7 &amp; 8
+                  Phase 5 Live
                 </span>
               </div>
-              <div className="flex items-start gap-4">
-                <div className="w-24 shrink-0 overflow-hidden rounded-[4px] border border-[var(--border-hairline)]">
-                  <WatchPlaceholder label="Pending" />
-                </div>
-                <div className="space-y-1.5">
-                  <p className="font-editorial text-lg text-[var(--text-primary)]">
-                    Moderated collector listings with state &amp; city filters
-                  </p>
-                  <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-                    Every listing undergoes owner moderation and displays
-                    explicit box/invoice checkboxes. Promoted listings are always
-                    badged &ldquo;Promoted&rdquo; and never disguised as organic
-                    results.
-                  </p>
-                </div>
+              <div className="space-y-2">
+                <p className="font-editorial text-lg text-[var(--text-primary)]">
+                  Collector-grade listings with Bill, Box, Papers &amp; Serial checks
+                </p>
+                <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                  Buy, sell, or rent authentic mechanical and quartz wristwatches across
+                  Mumbai, Delhi NCR, Bengaluru, Gurugram, and more—with daily/weekly
+                  rental rates, refundable security deposits, and zero replicas permitted.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-hairline)] pt-3">
+                <span className="inline-flex items-center gap-1.5 text-xs text-[var(--status-success)] font-medium">
+                  <ShieldCheck className="h-3.5 w-3.5" /> Zero counterfeits or smartwatches
+                </span>
+                <ButtonLink href="/marketplace" variant="primary" size="sm">
+                  Open Marketplace
+                </ButtonLink>
               </div>
             </Card>
           </div>

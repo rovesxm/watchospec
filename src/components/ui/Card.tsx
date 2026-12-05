@@ -8,7 +8,7 @@ const cardVariants: Record<CardVariant, string> = {
   subtle:
     "bg-[var(--bg-subtle)] border border-[var(--border-hairline)] rounded-[6px]",
   editorial:
-    "bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[6px] transition-colors hover:border-[var(--accent-color)]",
+    "bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[6px] hover:border-[var(--accent-color)]",
   stat: "bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[6px] p-4",
 };
 

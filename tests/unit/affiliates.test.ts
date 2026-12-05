@@ -8,6 +8,7 @@ import {
 } from "@/lib/domain/affiliates";
 import { FALLBACK_AFFILIATE_PRODUCTS } from "@/lib/data/affiliates";
 import { affiliateProductSchema } from "@/lib/validation/affiliates";
+import { siteSettingsSchema } from "@/lib/validation/settings";
 
 describe("Amazon India & Flipkart affiliate tag builder", () => {
   it("appends and replaces Amazon ?tag= while keeping existing query params", () => {
@@ -110,5 +111,43 @@ describe("Deals filtering & Zod validation", () => {
       is_featured: false,
     });
     expect(valid.success).toBe(true);
+  });
+
+  it("validates siteSettingsSchema with local /images/... paths, internal /deals link, and https:// URLs", () => {
+    const base = {
+      contact_gmail: "somkhandai09@gmail.com",
+      footer_tagline: "Know Your Watch. Compare Smarter. Buy Better.",
+      social_links: { instagram: "", youtube: "", x: "" },
+      festival_banner_enabled: true,
+      festival_banner_headline: "Republic Day Watch Edit",
+      festival_banner_subtext: "Verified INR deals",
+      festival_banner_image_url: "/images/festival-wallpaper.svg",
+      festival_banner_link: "/deals",
+      festival_banner_overlay_opacity: 60,
+      festival_accent_color: "#A8864A",
+      amazon_affiliate_tag: "watchospec-21",
+      flipkart_affiliate_tag: "watchospec",
+      pro_mode_price_inr: 49,
+    };
+    expect(siteSettingsSchema.safeParse(base).success).toBe(true);
+    expect(
+      siteSettingsSchema.safeParse({
+        ...base,
+        festival_banner_image_url: "https://images.unsplash.com/photo-1.jpg",
+        festival_banner_link: "https://watchospec.in/deals",
+      }).success
+    ).toBe(true);
+    expect(
+      siteSettingsSchema.safeParse({
+        ...base,
+        festival_banner_image_url: "javascript:alert(1)",
+      }).success
+    ).toBe(false);
+    expect(
+      siteSettingsSchema.safeParse({
+        ...base,
+        festival_banner_link: "//evil.com",
+      }).success
+    ).toBe(false);
   });
 });

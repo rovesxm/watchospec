@@ -12,6 +12,7 @@ import {
 import { parseCsv, stringifyCsv } from "@/lib/domain/csv";
 import { FALLBACK_WATCHES } from "@/lib/data/catalogue";
 import { validateImageBuffer } from "@/lib/security/upload";
+import { watchInputSchema } from "@/lib/validation/catalogue";
 
 describe("Catalogue filtering, sorting & water resistance", () => {
   it("normalizes ATM, bar, and meter ratings consistently", () => {
@@ -146,5 +147,76 @@ describe("Image upload signature validation", () => {
 
     const htmlBytes = new TextEncoder().encode("<html><script>alert(1)</script></html>");
     expect(validateImageBuffer(htmlBytes.buffer, "image/png").ok).toBe(false);
+  });
+});
+
+describe("watchInputSchema optional blank & null handling", () => {
+  it("accepts null and blank strings across all optional text, date, number, and URL fields", () => {
+    const parsed = watchInputSchema.safeParse({
+      brand_id: "00000000-0000-4000-8000-000000000103",
+      name: "Seiko 5 Test",
+      slug: null,
+      model_number: "",
+      reference_number: "  ",
+      collection: null,
+      launch_year: "",
+      availability: "unknown",
+      category: "everyday",
+      price_inr: null,
+      original_price_inr: "",
+      price_as_of: null,
+      movement_type: null,
+      movement_manufacturer: null,
+      calibre: "",
+      power_reserve_hours: null,
+      power_reserve_display: null,
+      case_diameter_mm: "",
+      case_thickness_mm: null,
+      lug_to_lug_mm: null,
+      lug_width_mm: null,
+      case_material: "",
+      crystal_material: null,
+      dial_color: "",
+      strap_material: null,
+      water_resistance_input: "",
+      lume: null,
+      complications: null,
+      bezel: null,
+      clasp: null,
+      weight_g: null,
+      warranty_months: "",
+      official_url: null,
+      last_verified_at: null,
+      status: "draft",
+      source_name: "",
+      source_url: null,
+      verified_date: null,
+    });
+    expect(parsed.success).toBe(true);
+    if (parsed.success) {
+      expect(parsed.data.price_as_of).toBeNull();
+      expect(parsed.data.official_url).toBeNull();
+      expect(parsed.data.model_number).toBeNull();
+      expect(parsed.data.reference_number).toBeNull();
+      expect(parsed.data.complications).toEqual([]);
+    }
+  });
+
+  it("still rejects invalid non-empty date and URL values", () => {
+    expect(
+      watchInputSchema.safeParse({
+        brand_id: "00000000-0000-4000-8000-000000000103",
+        name: "Seiko 5 Test",
+        price_as_of: "04-12-2026",
+      }).success
+    ).toBe(false);
+
+    expect(
+      watchInputSchema.safeParse({
+        brand_id: "00000000-0000-4000-8000-000000000103",
+        name: "Seiko 5 Test",
+        official_url: "ftp://example.com",
+      }).success
+    ).toBe(false);
   });
 });

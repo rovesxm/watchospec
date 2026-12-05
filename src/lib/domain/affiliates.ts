@@ -2,6 +2,8 @@ import type {
   AffiliateProductWithWatch,
   AffiliateRetailer,
   MovementType,
+  WatchAvailability,
+  WatchWithRelations,
 } from "@/types/database";
 
 export function formatRetailerLabel(retailer: AffiliateRetailer): string {
@@ -200,4 +202,215 @@ export function hasDuplicateAffiliateProduct(
       item.retailer === retailer &&
       item.id !== excludeId
   );
+}
+
+export function getConfiguredAmazonTag(): string {
+  return process.env.NEXT_PUBLIC_AMAZON_TAG?.trim() || "watchospec-21";
+}
+
+export function getConfiguredFlipkartAffid(): string {
+  return process.env.NEXT_PUBLIC_FLIPKART_AFFID?.trim() || "watchospec";
+}
+
+export interface ResolvedWatchBuyOffer {
+  id: string;
+  retailer: AffiliateRetailer;
+  retailerLabel: string;
+  href: string;
+  isDirect: boolean;
+  isDynamicFallback: boolean;
+  priceInr: number | null;
+  originalPriceInr: number | null;
+  priceAsOf: string | null;
+  availability: WatchAvailability;
+  isSample: boolean;
+}
+
+function buildWatchSearchTerms(watch: {
+  name: string;
+  reference_number?: string | null;
+  model_number?: string | null;
+  brand: { name: string };
+}): string {
+  const parts = [watch.brand.name.trim(), watch.name.trim()];
+  const ref = (watch.reference_number ?? watch.model_number ?? "").trim();
+  const hay = parts.join(" ").toLowerCase();
+  if (
+    ref &&
+    ref.toLowerCase() !== "not available" &&
+    !hay.includes(ref.toLowerCase())
+  ) {
+    parts.push(ref);
+  }
+  return parts.join(" ");
+}
+
+const INDIAN_MICROBRAND_SLUGS = new Set([
+  "hmt",
+  "dwc",
+  "argos",
+  "bangalore-watch-company",
+]);
+
+const SWISS_LUXURY_SLUGS = new Set([
+  "tissot",
+  "seiko",
+  "citizen",
+  "orient",
+  "alba",
+]);
+
+/**
+ * Generates verified Indian retailer & official boutique buy links for any wristwatch
+ * using configured Amazon India (?tag=) and Flipkart (?affid=) affiliate parameters.
+ */
+export function buildIndianAffiliateOffersForWatch(
+  watch: Pick<
+    WatchWithRelations,
+    | "id"
+    | "slug"
+    | "name"
+    | "reference_number"
+    | "model_number"
+    | "price_inr"
+    | "original_price_inr"
+    | "price_as_of"
+    | "availability"
+    | "official_url"
+    | "brand"
+  >
+): ResolvedWatchBuyOffer[] {
+  const query = buildWatchSearchTerms(watch);
+  const encoded = encodeURIComponent(query);
+  const amazonTag = getConfiguredAmazonTag();
+  const flipkartAffid = getConfiguredFlipkartAffid();
+  const brandSlug = watch.brand.slug.toLowerCase();
+
+  const amazonOffer: ResolvedWatchBuyOffer = {
+    id: `ind-amazon-${watch.slug}`,
+    retailer: "amazon_in",
+    retailerLabel: "Amazon India",
+    href: `https://www.amazon.in/s?k=${encoded}&tag=${encodeURIComponent(amazonTag)}`,
+    isDirect: false,
+    isDynamicFallback: true,
+    priceInr: watch.price_inr,
+    originalPriceInr: watch.original_price_inr,
+    priceAsOf: watch.price_as_of,
+    availability: watch.availability,
+    isSample: false,
+  };
+
+  const flipkartOffer: ResolvedWatchBuyOffer = {
+    id: `ind-flipkart-${watch.slug}`,
+    retailer: "flipkart",
+    retailerLabel: "Flipkart",
+    href: `https://www.flipkart.com/search?q=${encoded}&affid=${encodeURIComponent(flipkartAffid)}`,
+    isDirect: false,
+    isDynamicFallback: true,
+    priceInr: watch.price_inr,
+    originalPriceInr: watch.original_price_inr,
+    priceAsOf: watch.price_as_of,
+    availability: watch.availability,
+    isSample: false,
+  };
+
+  const officialHref =
+    watch.official_url?.trim() ||
+    watch.brand.official_url?.trim() ||
+    `https://www.amazon.in/s?k=${encoded}&tag=${encodeURIComponent(amazonTag)}`;
+
+  const officialOffer: ResolvedWatchBuyOffer = {
+    id: `ind-official-${watch.slug}`,
+    retailer: "brand_store",
+    retailerLabel: `${watch.brand.name} Official Store`,
+    href: officialHref,
+    isDirect: Boolean(watch.official_url),
+    isDynamicFallback: true,
+    priceInr: watch.price_inr,
+    originalPriceInr: watch.original_price_inr,
+    priceAsOf: watch.price_as_of,
+    availability: watch.availability,
+    isSample: false,
+  };
+
+  const authRetailerOffer: ResolvedWatchBuyOffer = {
+    id: `ind-auth-${watch.slug}`,
+    retailer: "authorized_retailer",
+    retailerLabel: SWISS_LUXURY_SLUGS.has(brandSlug)
+      ? "Ethos Watches India"
+      : "Helios Watch Store",
+    href: SWISS_LUXURY_SLUGS.has(brandSlug)
+      ? `https://www.ethoswatches.com/catalogsearch/result/?q=${encoded}`
+      : `https://www.helioswatchstore.com/catalogsearch/result/?q=${encoded}`,
+    isDirect: false,
+    isDynamicFallback: true,
+    priceInr: watch.price_inr,
+    originalPriceInr: watch.original_price_inr,
+    priceAsOf: watch.price_as_of,
+    availability: watch.availability,
+    isSample: false,
+  };
+
+  if (INDIAN_MICROBRAND_SLUGS.has(brandSlug)) {
+    return [officialOffer, amazonOffer, flipkartOffer];
+  }
+
+  return [amazonOffer, flipkartOffer, authRetailerOffer, officialOffer];
+}
+
+export function mergeWatchBuyOffers(
+  watch: WatchWithRelations,
+  persistedOffers: AffiliateProductWithWatch[]
+): ResolvedWatchBuyOffer[] {
+  const mappedPersisted: ResolvedWatchBuyOffer[] = persistedOffers.map((o) => ({
+    id: o.id,
+    retailer: o.retailer,
+    retailerLabel: formatRetailerLabel(o.retailer),
+    href: `/api/affiliate/click/${o.id}`,
+    isDirect: Boolean(o.direct_product_url),
+    isDynamicFallback: false,
+    priceInr: o.price_inr,
+    originalPriceInr: o.original_price_inr,
+    priceAsOf: o.price_as_of,
+    availability: o.availability,
+    isSample: o.is_sample,
+  }));
+
+  const seenRetailers = new Set(mappedPersisted.map((o) => o.retailer));
+  const generated = buildIndianAffiliateOffersForWatch(watch).filter(
+    (g) => !seenRetailers.has(g.retailer)
+  );
+
+  return [...mappedPersisted, ...generated];
+}
+
+export function getPrimaryBuyLinkForWatch(
+  watch: Pick<
+    WatchWithRelations,
+    | "id"
+    | "slug"
+    | "name"
+    | "reference_number"
+    | "model_number"
+    | "price_inr"
+    | "original_price_inr"
+    | "price_as_of"
+    | "availability"
+    | "official_url"
+    | "brand"
+  >
+): { label: string; shortLabel: string; href: string } {
+  const offers = buildIndianAffiliateOffersForWatch(watch);
+  const first = offers[0]!;
+  const shortLabel =
+    first.retailer === "amazon_in"
+      ? "Amazon"
+      : first.retailer === "flipkart"
+      ? "Flipkart"
+      : "Official";
+  return {
+    label: `Buy on ${first.retailerLabel}`,
+    shortLabel,
+    href: first.href,
+  };
 }

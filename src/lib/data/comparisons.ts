@@ -1,5 +1,9 @@
 import { isSupabaseConfigured } from "@/lib/env";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
+import {
+  cachedPublicQuery,
+  createStatelessReadClient,
+  withSupabaseTimeout,
+} from "@/lib/supabase/public-read";
 import { getPublishedWatches } from "./catalogue";
 import type { WatchWithRelations } from "@/types/database";
 
@@ -10,6 +14,30 @@ export interface TrendingComparisonView {
   watches: WatchWithRelations[];
   isSample: boolean;
 }
+
+const fetchTrendingComparisonRows = cachedPublicQuery(
+  async () => {
+    const supabase = createStatelessReadClient();
+    if (!supabase) return null;
+    const { data } = await withSupabaseTimeout(
+      supabase
+        .from("saved_comparisons")
+        .select("*")
+        .eq("is_trending", true)
+        .order("created_at", { ascending: false })
+        .limit(6),
+      { data: null }
+    );
+    return data as Array<{
+      id: string;
+      title: string | null;
+      watch_ids: string[];
+      is_sample: boolean;
+    }> | null;
+  },
+  ["trending-comparisons"],
+  { revalidate: 60, tags: ["comparisons"] }
+);
 
 export async function getTrendingComparisons(): Promise<{
   comparisons: TrendingComparisonView[];
@@ -59,17 +87,7 @@ export async function getTrendingComparisons(): Promise<{
     return { comparisons: buildFallbackTrending(), source: "fallback" };
   }
 
-  const supabase = await createServerSupabaseClient();
-  if (!supabase) {
-    return { comparisons: buildFallbackTrending(), source: "fallback" };
-  }
-
-  const { data } = await supabase
-    .from("saved_comparisons")
-    .select("*")
-    .eq("is_trending", true)
-    .order("created_at", { ascending: false })
-    .limit(6);
+  const data = await fetchTrendingComparisonRows();
 
   if (!data || data.length === 0) {
     return { comparisons: buildFallbackTrending(), source: "supabase" };

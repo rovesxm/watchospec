@@ -26,9 +26,9 @@ const OWNER_NAV = [
   { href: "/owner/brands", label: "Brands", icon: Compass, phase: "P2" },
   { href: "/owner/compare", label: "Compare & SpecoScore", icon: Scale, phase: "P3" },
   { href: "/owner/affiliates", label: "Affiliates & Deals", icon: Link2, phase: "P4" },
-  { href: "/owner/settings", label: "Site Settings", icon: Settings, phase: "P1" },
-  { href: "/owner#editorial", label: "Editorial & Awards", icon: Award, phase: "P5" },
-  { href: "/owner#marketplace", label: "Marketplace Mod", icon: Store, phase: "P7" },
+  { href: "/owner/settings", label: "Theme & Media Studio", icon: Settings, phase: "Studio" },
+  { href: "/owner/editorial", label: "Editorial & Awards", icon: Award, phase: "P5" },
+  { href: "/owner/marketplace", label: "Marketplace Mod", icon: Store, phase: "P5" },
   { href: "/owner#boosts", label: "Boosts & Razorpay", icon: BadgeIndianRupee, phase: "P8" },
 ] as const;
 

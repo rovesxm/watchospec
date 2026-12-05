@@ -41,32 +41,32 @@ export function Footer({ settings }: { settings: SiteSettings }) {
             </h3>
             <ul className="space-y-2 text-sm text-[#D8D3C8]">
               <li>
-                <Link href="/watches" className="hover:text-white">
+                <Link href="/watches" prefetch={true} className="hover:text-white">
                   Watch Catalogue
                 </Link>
               </li>
               <li>
-                <Link href="/compare" className="hover:text-white">
+                <Link href="/compare" prefetch={true} className="hover:text-white">
                   Compare Watches
                 </Link>
               </li>
               <li>
-                <Link href="/reviews" className="hover:text-white">
+                <Link href="/reviews" prefetch={true} className="hover:text-white">
                   Reviews
                 </Link>
               </li>
               <li>
-                <Link href="/deals" className="hover:text-white">
+                <Link href="/deals" prefetch={true} className="hover:text-white">
                   Deals
                 </Link>
               </li>
               <li>
-                <Link href="/marketplace" className="hover:text-white">
+                <Link href="/marketplace" prefetch={true} className="hover:text-white">
                   Marketplace
                 </Link>
               </li>
               <li>
-                <Link href="/brands" className="hover:text-white">
+                <Link href="/brands" prefetch={true} className="hover:text-white">
                   Brands
                 </Link>
               </li>
@@ -80,22 +80,22 @@ export function Footer({ settings }: { settings: SiteSettings }) {
             </h3>
             <ul className="space-y-2 text-sm text-[#D8D3C8]">
               <li>
-                <Link href="/about" className="hover:text-white">
+                <Link href="/about" prefetch={true} className="hover:text-white">
                   About
                 </Link>
               </li>
               <li>
-                <Link href="/contact" className="hover:text-white">
+                <Link href="/contact" prefetch={true} className="hover:text-white">
                   Contact
                 </Link>
               </li>
               <li>
-                <Link href="/pro-guide" className="hover:text-white">
+                <Link href="/pro-fit" prefetch={true} className="hover:text-white">
                   Pro Fit Guide
                 </Link>
               </li>
               <li>
-                <Link href="/awards" className="hover:text-white">
+                <Link href="/awards" prefetch={true} className="hover:text-white">
                   Year-End Awards
                 </Link>
               </li>
@@ -109,23 +109,24 @@ export function Footer({ settings }: { settings: SiteSettings }) {
             </h3>
             <ul className="space-y-2 text-sm text-[#D8D3C8]">
               <li>
-                <Link href="/legal/privacy" className="hover:text-white">
+                <Link href="/legal/privacy" prefetch={true} className="hover:text-white">
                   Privacy Policy (Draft)
                 </Link>
               </li>
               <li>
-                <Link href="/legal/terms" className="hover:text-white">
+                <Link href="/legal/terms" prefetch={true} className="hover:text-white">
                   Terms of Service (Draft)
                 </Link>
               </li>
               <li>
-                <Link href="/legal/cookies" className="hover:text-white">
+                <Link href="/legal/cookies" prefetch={true} className="hover:text-white">
                   Cookie Policy (Draft)
                 </Link>
               </li>
               <li>
                 <Link
                   href="/legal/affiliate-disclosure"
+                  prefetch={true}
                   className="hover:text-white"
                 >
                   Affiliate Disclosure (Draft)
@@ -134,6 +135,7 @@ export function Footer({ settings }: { settings: SiteSettings }) {
               <li>
                 <Link
                   href="/legal/marketplace-rules"
+                  prefetch={true}
                   className="hover:text-white"
                 >
                   Marketplace Rules (Draft)

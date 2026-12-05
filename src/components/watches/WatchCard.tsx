@@ -2,12 +2,12 @@
 
 import * as React from "react";
 import Link from "next/link";
-import Image from "next/image";
-import { Check, Heart, Plus } from "lucide-react";
+import { Check, ExternalLink, Heart, Plus } from "lucide-react";
 import { Badge } from "@/components/ui";
-import { WatchPlaceholder } from "./WatchPlaceholder";
+import { WatchVisualCard } from "./WatchVisualCard";
 import { useCompareTray } from "@/components/layout/CompareTrayContext";
 import { useToast } from "@/components/ui/Toast";
+import { getPrimaryBuyLinkForWatch } from "@/lib/domain/affiliates";
 import { formatINR, formatIndianDate } from "@/lib/domain/format";
 import type { WatchWithRelations } from "@/types/database";
 
@@ -15,19 +15,26 @@ export function WatchCard({
   watch,
   initialFavorited = false,
   isSignedIn = false,
+  priority = false,
 }: {
   watch: WatchWithRelations;
   initialFavorited?: boolean;
   isSignedIn?: boolean;
+  priority?: boolean;
 }) {
   const { addItem, removeItem, hasItem } = useCompareTray();
   const { pushToast } = useToast();
   const [favorited, setFavorited] = React.useState(initialFavorited);
   const [favPending, setFavPending] = React.useState(false);
 
+  React.useEffect(() => {
+    setFavorited(initialFavorited);
+  }, [initialFavorited]);
+
   const inCompare = hasItem(watch.slug);
   const primaryImage =
     watch.images.find((img) => img.is_primary) ?? watch.images[0] ?? null;
+  const primaryBuyLink = getPrimaryBuyLinkForWatch(watch);
 
   const handleToggleCompare = () => {
     if (inCompare) {
@@ -78,21 +85,22 @@ export function WatchCard({
   };
 
   return (
-    <article className="group flex flex-col justify-between rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] transition-colors hover:border-[var(--accent-color)]">
+    <article className="card-cv-auto group flex flex-col justify-between rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] transition-transform transition-opacity duration-150 ease-out hover:[transform:translate3d(0,-2px,0)] hover:will-change-transform hover:border-[var(--accent-color)]">
       <div>
-        <div className="relative overflow-hidden rounded-t-[5px] border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
-          <Link href={`/watches/${watch.slug}`} className="block aspect-[4/5] relative">
-            {primaryImage ? (
-              <Image
-                src={primaryImage.public_url}
-                alt={primaryImage.alt_text}
-                fill
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-              />
-            ) : (
-              <WatchPlaceholder label="Image pending" />
-            )}
+        <div className="relative overflow-hidden rounded-t-[5px] border-b border-[var(--border-hairline)] bg-[var(--watch-stage-bg,#F7F5F0)]">
+          <Link href={`/watches/${watch.slug}`} prefetch={true} className="block">
+            <WatchVisualCard
+              imageUrl={primaryImage?.public_url ?? null}
+              brand={watch.brand.name}
+              model={watch.name}
+              category={watch.category}
+              movementType={watch.movement_type}
+              caseDiameterMm={watch.case_diameter_mm}
+              waterResistance={watch.water_resistance_display}
+              dialColor={watch.dial_color}
+              aspectClass="aspect-[4/3]"
+              priority={priority}
+            />
           </Link>
 
           <div className="absolute left-2.5 top-2.5 flex flex-wrap gap-1 pointer-events-none">
@@ -108,7 +116,7 @@ export function WatchCard({
                 ? `Remove ${watch.brand.name} ${watch.name} from favorites`
                 : `Save ${watch.brand.name} ${watch.name} to favorites`
             }
-            className={`absolute right-2.5 top-2.5 inline-flex h-8 w-8 items-center justify-center rounded-[4px] border bg-[var(--bg-surface)]/92 transition-colors ${
+            className={`absolute right-2.5 top-2.5 inline-flex h-8 w-8 items-center justify-center rounded-[4px] border bg-[var(--bg-surface)] transition-opacity duration-150 ease-out hover:opacity-90 ${
               favorited
                 ? "border-[var(--status-danger)] text-[var(--status-danger)]"
                 : "border-[var(--border-hairline)] text-[var(--text-secondary)] hover:border-[var(--accent-color)] hover:text-[var(--text-primary)]"
@@ -122,6 +130,7 @@ export function WatchCard({
           <div className="flex items-center justify-between gap-2">
             <Link
               href={`/brands/${watch.brand.slug}`}
+              prefetch={true}
               className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent-text)] hover:underline underline-offset-4"
             >
               {watch.brand.name}
@@ -136,6 +145,7 @@ export function WatchCard({
           <h3 className="font-editorial text-lg leading-snug text-[var(--text-primary)]">
             <Link
               href={`/watches/${watch.slug}`}
+              prefetch={true}
               className="hover:underline underline-offset-4 decoration-[var(--accent-color)]"
             >
               {watch.name}
@@ -168,17 +178,30 @@ export function WatchCard({
         </div>
       </div>
 
-      <div className="flex items-center justify-between border-t border-[var(--border-hairline)] px-4 py-2.5">
-        <Link
-          href={`/watches/${watch.slug}`}
-          className="text-xs font-medium text-[var(--accent-text)] hover:underline underline-offset-4"
-        >
-          View specs →
-        </Link>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] px-4 py-2.5">
+        <div className="flex items-center gap-3">
+          <Link
+            href={`/watches/${watch.slug}`}
+            prefetch={true}
+            className="text-xs font-medium text-[var(--accent-text)] hover:underline underline-offset-4"
+          >
+            View specs →
+          </Link>
+          <a
+            href={primaryBuyLink.href}
+            target="_blank"
+            rel="noopener noreferrer sponsored"
+            title={primaryBuyLink.label}
+            className="inline-flex items-center gap-1 rounded-[4px] border border-[var(--accent-color)]/45 bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent-text)] transition-opacity duration-150 ease-out hover:opacity-85 hover:border-[var(--accent-color)]"
+          >
+            {primaryBuyLink.shortLabel}
+            <ExternalLink className="h-2.5 w-2.5" />
+          </a>
+        </div>
         <button
           type="button"
           onClick={handleToggleCompare}
-          className={`inline-flex items-center gap-1 rounded-[4px] border px-2.5 py-1 text-xs font-medium transition-colors ${
+          className={`inline-flex items-center gap-1 rounded-[4px] border px-2.5 py-1 text-xs font-medium transition-opacity duration-150 ease-out hover:opacity-90 ${
             inCompare
               ? "border-[var(--brand-deep)] bg-[var(--brand-deep)] text-[var(--brand-deep-foreground)]"
               : "border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-primary)] hover:border-[var(--accent-color)]"

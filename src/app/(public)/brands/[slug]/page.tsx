@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ExternalLink } from "lucide-react";
 import { Badge, Breadcrumb, Card, EmptyState } from "@/components/ui";
+import { BrandStoryTriggerButton } from "@/components/brands/BrandStoryModal";
 import { WatchCard } from "@/components/watches/WatchCard";
+import { findBrandStory } from "@/data/brandStories";
 import { getBrandBySlug, getUserFavoriteWatchIds } from "@/lib/data/catalogue";
 import { getCurrentUserContext } from "@/lib/auth/guards";
 
@@ -66,18 +68,23 @@ export default async function BrandDetailPage({
           )}
         </div>
 
-        <h1 className="font-editorial text-3xl text-[var(--text-primary)] sm:text-4xl">
-          {brand.name}
-        </h1>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="font-editorial text-3xl text-[var(--text-primary)] sm:text-4xl">
+            {brand.name}
+          </h1>
+          <BrandStoryTriggerButton
+            story={findBrandStory(brand.slug) ?? findBrandStory(brand.name)}
+          />
+        </div>
 
         <p className="text-xs text-[var(--text-secondary)]">
-          Founded: {brand.founding_year ?? "Not available"}
+          Founded: {brand.founding_year ?? findBrandStory(brand.slug)?.foundingYear ?? "Not available"}
         </p>
 
         <p className="prose-measure text-sm leading-relaxed text-[var(--text-secondary)]">
-          {brand.story
-            ? brand.story
-            : "Brand history and editorial overview have not been entered yet. WatchoSpec never invents unverified brand heritage."}
+          {brand.story ??
+            findBrandStory(brand.slug)?.summary ??
+            "Brand history and editorial overview have not been entered yet. WatchoSpec never invents unverified brand heritage."}
         </p>
       </Card>
 

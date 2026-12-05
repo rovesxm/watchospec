@@ -39,19 +39,12 @@ export function parseWaterResistance(
   }
 
   const raw = input.trim();
-  if (!raw) return { meters: null, display: null };
-
-  const atmMatch = /^(\d+(?:\.\d+)?)\s*(?:atm|bar)s?$/i.exec(raw);
-  if (atmMatch && atmMatch[1]) {
-    const atm = Number.parseFloat(atmMatch[1]);
-    const meters = Math.round(atm * 10);
-    return {
-      meters,
-      display: `${atm} ATM (${meters} m)`,
-    };
+  if (!raw || raw.toLowerCase() === "not available") {
+    return { meters: null, display: null };
   }
 
-  const meterMatch = /^(\d+(?:\.\d+)?)\s*(?:m|meter|meters|metre|metres)?$/i.exec(
+  // Prefer explicit meters anywhere in strings like "30m (3 ATM)" or "WR 200 meters"
+  const meterMatch = /(\d+(?:\.\d+)?)\s*(?:m|meter|meters|metre|metres)\b/i.exec(
     raw
   );
   if (meterMatch && meterMatch[1]) {
@@ -61,6 +54,29 @@ export function parseWaterResistance(
       meters,
       display: meters === 0 ? "0 m" : `${meters} m (${atm} ATM)`,
     };
+  }
+
+  const atmMatch = /(\d+(?:\.\d+)?)\s*(?:atm|bar)s?\b/i.exec(raw);
+  if (atmMatch && atmMatch[1]) {
+    const atm = Number.parseFloat(atmMatch[1]);
+    const meters = Math.round(atm * 10);
+    return {
+      meters,
+      display: `${atm} ATM (${meters} m)`,
+    };
+  }
+
+  if (/^\d+(?:\.\d+)?$/.test(raw)) {
+    const meters = Math.round(Number.parseFloat(raw));
+    const atm = Number((meters / 10).toFixed(1));
+    return {
+      meters,
+      display: meters === 0 ? "0 m" : `${meters} m (${atm} ATM)`,
+    };
+  }
+
+  if (/\bwater[\s-]*resistant\b/i.test(raw) || /\bsplash\b/i.test(raw)) {
+    return { meters: 30, display: "30 m (3 ATM)" };
   }
 
   return { meters: null, display: raw };
@@ -128,11 +144,210 @@ export function formatAvailability(status: WatchAvailability): string {
 
 export type CatalogueSort = "popularity" | "price_asc" | "price_desc" | "newest";
 
+export type WatchStyleFilter =
+  | "all"
+  | "analog"
+  | "digital"
+  | "ana_digi"
+  | "chronograph"
+  | "dress"
+  | "diver"
+  | "field_pilot"
+  | "skeleton_open_heart"
+  | "retro_vintage"
+  | "gmt_world_time";
+
+export type WatchGenderFilter = "all" | "men" | "women" | "unisex";
+
+export type StrapFilter =
+  | "all"
+  | "stainless_steel"
+  | "leather"
+  | "rubber_resin"
+  | "nato_fabric";
+
+export const HOROLOGY_MOVEMENT_OPTIONS: Array<{
+  value: MovementType | "all";
+  label: string;
+}> = [
+  { value: "all", label: "All Movements" },
+  { value: "automatic", label: "Automatic" },
+  { value: "manual", label: "Mechanical (Manual-Wind)" },
+  { value: "quartz", label: "Quartz" },
+  { value: "solar_quartz", label: "Solar / Eco-Drive" },
+];
+
+export const HOROLOGY_STYLE_OPTIONS: Array<{
+  value: WatchStyleFilter;
+  label: string;
+}> = [
+  { value: "all", label: "All Styles & Displays" },
+  { value: "analog", label: "Analog" },
+  { value: "digital", label: "Digital" },
+  { value: "ana_digi", label: "Ana-Digi" },
+  { value: "chronograph", label: "Chronograph" },
+  { value: "dress", label: "Dress" },
+  { value: "diver", label: "Diver" },
+  { value: "field_pilot", label: "Field / Pilot" },
+  { value: "skeleton_open_heart", label: "Skeleton / Open-Heart" },
+  { value: "retro_vintage", label: "Retro / Vintage" },
+  { value: "gmt_world_time", label: "GMT / World Time" },
+];
+
+export const WATCH_GENDER_OPTIONS: Array<{
+  value: WatchGenderFilter;
+  label: string;
+}> = [
+  { value: "all", label: "All Fits" },
+  { value: "men", label: "Men's" },
+  { value: "women", label: "Women's" },
+  { value: "unisex", label: "Unisex" },
+];
+
+export const STRAP_MATERIAL_OPTIONS: Array<{
+  value: StrapFilter;
+  label: string;
+}> = [
+  { value: "all", label: "All Straps" },
+  { value: "stainless_steel", label: "Stainless Steel" },
+  { value: "leather", label: "Leather" },
+  { value: "rubber_resin", label: "Rubber / Resin" },
+  { value: "nato_fabric", label: "NATO / Fabric" },
+];
+
+export function matchesWatchStyle(
+  watch: WatchWithRelations,
+  style: WatchStyleFilter
+): boolean {
+  if (style === "all") return true;
+  if (watch.watch_styles && watch.watch_styles.includes(style)) {
+    return true;
+  }
+
+  const text = [
+    watch.name,
+    watch.collection ?? "",
+    watch.dial_color ?? "",
+    ...(watch.complications ?? []),
+  ]
+    .join(" ")
+    .toLowerCase();
+
+  switch (style) {
+    case "digital":
+      return watch.category === "digital" || watch.movement_type === "digital";
+    case "ana_digi":
+      return (
+        text.includes("ana-digi") ||
+        text.includes("ana digi") ||
+        text.includes("anadigi")
+      );
+    case "analog":
+      return (
+        watch.category !== "digital" &&
+        watch.movement_type !== "digital" &&
+        !text.includes("ana-digi")
+      );
+    case "chronograph":
+      return watch.category === "chronograph" || text.includes("chronograph");
+    case "dress":
+      return watch.category === "dress";
+    case "diver":
+      return watch.category === "diver" || (watch.water_resistance_m ?? 0) >= 200 && watch.category !== "digital";
+    case "field_pilot":
+      return (
+        watch.category === "field" ||
+        watch.category === "pilot" ||
+        text.includes("field") ||
+        text.includes("pilot") ||
+        text.includes("flieger")
+      );
+    case "skeleton_open_heart":
+      return (
+        text.includes("skeleton") ||
+        text.includes("open-heart") ||
+        text.includes("open heart")
+      );
+    case "retro_vintage":
+      return (
+        text.includes("retro") ||
+        text.includes("vintage") ||
+        text.includes("marlin") ||
+        text.includes("janata") ||
+        text.includes("dw-5600")
+      );
+    case "gmt_world_time":
+      return (
+        watch.category === "gmt" ||
+        text.includes("gmt") ||
+        text.includes("world time")
+      );
+    default:
+      return true;
+  }
+}
+
+export function matchesWatchGender(
+  watch: WatchWithRelations,
+  gender: WatchGenderFilter
+): boolean {
+  if (gender === "all") return true;
+  if (watch.gender) {
+    if (gender === "unisex") return watch.gender === "unisex";
+    return watch.gender === gender || watch.gender === "unisex";
+  }
+
+  const diameter = watch.case_diameter_mm;
+  if (gender === "women") {
+    return diameter !== null && diameter <= 38;
+  }
+  if (gender === "men") {
+    return diameter === null || diameter >= 36;
+  }
+  return diameter !== null && diameter >= 34 && diameter <= 40;
+}
+
+export function matchesStrapMaterial(
+  watch: WatchWithRelations,
+  strap: StrapFilter
+): boolean {
+  if (strap === "all") return true;
+  const val = (watch.strap_material ?? "").toLowerCase();
+  if (!val) return false;
+  switch (strap) {
+    case "stainless_steel":
+      return val.includes("steel") || val.includes("bracelet") || val.includes("mesh");
+    case "leather":
+      return val.includes("leather") || val.includes("suede") || val.includes("calf");
+    case "rubber_resin":
+      return (
+        val.includes("rubber") ||
+        val.includes("resin") ||
+        val.includes("silicone") ||
+        val.includes("urethane") ||
+        val.includes("fkm")
+      );
+    case "nato_fabric":
+      return (
+        val.includes("nato") ||
+        val.includes("fabric") ||
+        val.includes("nylon") ||
+        val.includes("canvas") ||
+        val.includes("textile")
+      );
+    default:
+      return true;
+  }
+}
+
 export interface CatalogueFilterParams {
   q?: string;
   brand?: string;
   category?: WatchCategory | "all";
+  style?: WatchStyleFilter;
   movement?: MovementType | "all";
+  gender?: WatchGenderFilter;
+  strap?: StrapFilter;
   minPrice?: number | null;
   maxPrice?: number | null;
   minDiameter?: number | null;
@@ -148,6 +363,11 @@ export function filterAndSortWatches(
   const q = filters.q?.trim().toLowerCase() ?? "";
 
   const filtered = watches.filter((w) => {
+    // Traditional horology only — exclude smart/hybrid devices
+    if (w.category === "smart_hybrid") {
+      return false;
+    }
+
     if (q) {
       const haystack = [
         w.name,
@@ -156,6 +376,8 @@ export function filterAndSortWatches(
         w.reference_number ?? "",
         w.collection ?? "",
         w.calibre ?? "",
+        w.dial_color ?? "",
+        w.strap_material ?? "",
       ]
         .join(" ")
         .toLowerCase();
@@ -179,11 +401,23 @@ export function filterAndSortWatches(
       return false;
     }
 
+    if (filters.style && !matchesWatchStyle(w, filters.style)) {
+      return false;
+    }
+
     if (
       filters.movement &&
       filters.movement !== "all" &&
       w.movement_type !== filters.movement
     ) {
+      return false;
+    }
+
+    if (filters.gender && !matchesWatchGender(w, filters.gender)) {
+      return false;
+    }
+
+    if (filters.strap && !matchesStrapMaterial(w, filters.strap)) {
       return false;
     }
 

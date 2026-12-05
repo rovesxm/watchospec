@@ -14,7 +14,7 @@ export type BadgeVariant =
 
 const badgeVariants: Record<BadgeVariant, string> = {
   default:
-    "bg-[var(--bg-subtle)] text-[var(--text-secondary)] border-[var(--border-hairline)]",
+    "bg-[var(--badge-bg,var(--bg-subtle))] text-[var(--badge-text-color,var(--text-secondary))] border-[var(--border-hairline)]",
   brass:
     "bg-transparent text-[var(--accent-text)] border-[var(--accent-color)]",
   deep: "bg-[var(--brand-deep)] text-[var(--brand-deep-foreground)] border-transparent",

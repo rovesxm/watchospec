@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { evaluateOwnerAccess } from "@/lib/auth/guards";
-import { getSupabasePublishableKey, isSupabaseConfigured } from "@/lib/env";
+import {
+  evaluateOwnerAccess,
+  resolveProfileWithFallback,
+} from "@/lib/auth/guards";
+import {
+  getOwnerEmail,
+  getSupabasePublishableKey,
+  isSupabaseConfigured,
+} from "@/lib/env";
 import type { Profile } from "@/types/database";
 
 const baseProfile: Profile = {
@@ -107,6 +114,67 @@ describe("Supabase publishable & anon key resolution", () => {
       else process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = prevPub;
       if (prevAnon === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
       else process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = prevAnon;
+    }
+  });
+});
+
+describe("resolveProfileWithFallback & getOwnerEmail", () => {
+  it("preserves explicit DB profile rows without overriding role or suspension", () => {
+    const dbUserProfile: Profile = { ...baseProfile, role: "user" };
+    const resolved = resolveProfileWithFallback({
+      user: { id: "user-1", email: "somkhandai09@gmail.com" },
+      dbProfile: dbUserProfile,
+      dbError: null,
+      ownerEmail: "somkhandai09@gmail.com",
+    });
+    expect(resolved.role).toBe("user");
+  });
+
+  it("recognizes verified owner email when public.profiles query hits permission error 42501", () => {
+    const resolved = resolveProfileWithFallback({
+      user: { id: "user-1", email: "Somkhandai09@gmail.com" },
+      dbProfile: null,
+      dbError: { code: "42501", message: "permission denied for table profiles" },
+      ownerEmail: "somkhandai09@gmail.com",
+    });
+    expect(resolved.role).toBe("owner");
+    expect(resolved.email).toBe("somkhandai09@gmail.com");
+
+    const access = evaluateOwnerAccess({
+      supabaseConfigured: true,
+      user: { id: "user-1", email: "Somkhandai09@gmail.com" },
+      profile: resolved,
+      ownerEmail: "somkhandai09@gmail.com",
+    });
+    expect(access.ok).toBe(true);
+  });
+
+  it("never grants owner role in fallback for non-owner users", () => {
+    const resolved = resolveProfileWithFallback({
+      user: { id: "user-2", email: "other@example.com" },
+      dbProfile: null,
+      dbError: { code: "42501", message: "permission denied" },
+      ownerEmail: "somkhandai09@gmail.com",
+    });
+    expect(resolved.role).toBe("user");
+  });
+
+  it("supports OWNER_EMAIL and NEXT_PUBLIC_OWNER_EMAIL normalized to lowercase", () => {
+    const prevOwner = process.env.OWNER_EMAIL;
+    const prevPubOwner = process.env.NEXT_PUBLIC_OWNER_EMAIL;
+
+    try {
+      delete process.env.OWNER_EMAIL;
+      process.env.NEXT_PUBLIC_OWNER_EMAIL = "  Somkhandai09@GMAIL.com ";
+      expect(getOwnerEmail()).toBe("somkhandai09@gmail.com");
+
+      process.env.OWNER_EMAIL = "  Somkhandai09@Gmail.Com ";
+      expect(getOwnerEmail()).toBe("somkhandai09@gmail.com");
+    } finally {
+      if (prevOwner === undefined) delete process.env.OWNER_EMAIL;
+      else process.env.OWNER_EMAIL = prevOwner;
+      if (prevPubOwner === undefined) delete process.env.NEXT_PUBLIC_OWNER_EMAIL;
+      else process.env.NEXT_PUBLIC_OWNER_EMAIL = prevPubOwner;
     }
   });
 });

@@ -60,7 +60,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            className={`flex items-center justify-between gap-3 rounded-[6px] border px-4 py-3 text-sm shadow-[var(--overlay-shadow)] ${toneClasses[toast.type]}`}
+            className={`flex items-center justify-between gap-3 rounded-[6px] border px-4 py-3 text-sm ${toneClasses[toast.type]}`}
           >
             <span>{toast.message}</span>
             <button

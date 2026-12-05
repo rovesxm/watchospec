@@ -4,6 +4,7 @@ import * as React from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ButtonLink } from "@/components/ui";
+import { WristwatchDialWidget } from "./WristwatchDialWidget";
 
 interface HeroSlide {
   id: string;
@@ -42,7 +43,7 @@ const HERO_SLIDES: HeroSlide[] = [
     headline: "Proportions that fit your wrist, deals that respect facts.",
     description:
       "Calculate ideal case diameter and lug-to-lug span manually, check owner-verified retailer links in INR, and browse moderated Indian listings.",
-    primaryCta: { label: "Open Pro Fit Guide", href: "/pro-guide" },
+    primaryCta: { label: "Open Pro Fit Guide", href: "/pro-fit" },
     secondaryCta: { label: "View Deals", href: "/deals" },
     editorialNote: "No fake discounts, no invented stock, no unverified claims.",
   },
@@ -62,10 +63,10 @@ export function HeroCarousel() {
   return (
     <section
       aria-label="Featured WatchoSpec Highlights"
-      className="relative overflow-hidden border-b border-[var(--border-hairline)] bg-[#16302B] text-[#F7F4EE]"
+      className="relative min-h-[540px] sm:min-h-[580px] lg:min-h-[600px] overflow-hidden border-b border-[var(--border-hairline)] bg-[#16302B] text-[#F7F4EE]"
     >
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-12 lg:items-center lg:gap-12 lg:px-8 lg:py-24">
-        <div className="lg:col-span-7">
+        <div className="min-h-[260px] sm:min-h-[300px] lg:col-span-7">
           <AnimatePresence mode="wait">
             <motion.div
               key={slide.id}
@@ -107,138 +108,48 @@ export function HeroCarousel() {
           </AnimatePresence>
         </div>
 
-        {/* Right architectural dial schematic (clean vector, zero fake product photo) */}
+        {/* Right live analog wristwatch widget with lugs, crown, timezone selector & sweep/quartz toggle */}
         <div className="lg:col-span-5">
-          <div className="relative mx-auto max-w-md rounded-[6px] border border-[#C4A05E]/35 bg-[#102420] p-6 sm:p-8">
-            <div className="flex items-center justify-between border-b border-white/10 pb-3 text-[11px] uppercase tracking-[0.16em] text-[#C4A05E]">
-              <span>Editorial Specimen Frame</span>
-              <span className="tabular-nums">
-                0{index + 1} / 0{HERO_SLIDES.length}
-              </span>
-            </div>
-
-            <div className="my-6 flex flex-col items-center justify-center py-4">
-              <svg
-                viewBox="0 0 220 220"
-                fill="none"
-                className="h-44 w-44 text-[#EFEBE3]"
-                aria-hidden="true"
-              >
-                <circle
-                  cx="110"
-                  cy="110"
-                  r="86"
-                  stroke="#C4A05E"
-                  strokeWidth="1.25"
-                  opacity="0.85"
-                />
-                <circle
-                  cx="110"
-                  cy="110"
-                  r="74"
-                  stroke="#F7F4EE"
-                  strokeWidth="0.75"
-                  strokeDasharray="2 5"
-                  opacity="0.45"
-                />
-                <circle
-                  cx="110"
-                  cy="110"
-                  r="4"
-                  fill="#C4A05E"
-                />
-                <line
-                  x1="110"
-                  y1="30"
-                  x2="110"
-                  y2="44"
-                  stroke="#F7F4EE"
-                  strokeWidth="1.8"
-                />
-                <line
-                  x1="110"
-                  y1="176"
-                  x2="110"
-                  y2="190"
-                  stroke="#F7F4EE"
-                  strokeWidth="1.8"
-                />
-                <line
-                  x1="30"
-                  y1="110"
-                  x2="44"
-                  y2="110"
-                  stroke="#F7F4EE"
-                  strokeWidth="1.8"
-                />
-                <line
-                  x1="176"
-                  y1="110"
-                  x2="190"
-                  y2="110"
-                  stroke="#F7F4EE"
-                  strokeWidth="1.8"
-                />
-                <line
-                  x1="110"
-                  y1="110"
-                  x2="78"
-                  y2="84"
-                  stroke="#F7F4EE"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                />
-                <line
-                  x1="110"
-                  y1="110"
-                  x2="149"
-                  y2="71"
-                  stroke="#C4A05E"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                />
-              </svg>
-              <p className="mt-2 text-center text-[11px] tracking-[0.16em] uppercase text-[#C8C2B5]">
-                Owner hero photography configurable in /owner
-              </p>
-            </div>
-
-            <div className="flex items-center justify-between border-t border-white/10 pt-3">
-              <div className="flex items-center gap-1.5">
-                {HERO_SLIDES.map((s, idx) => (
+          <WristwatchDialWidget
+            slideBadge={`0${index + 1} / 0${HERO_SLIDES.length}`}
+            footerSlot={
+              <div className="flex items-center justify-between border-t border-[var(--border-hairline)] pt-3">
+                <div className="flex items-center gap-1.5">
+                  {HERO_SLIDES.map((s, idx) => (
+                    <button
+                      key={s.id}
+                      type="button"
+                      aria-label={`Go to slide ${idx + 1}`}
+                      onClick={() => setIndex(idx)}
+                      className={`h-1.5 w-5 origin-left rounded-full bg-[#A8864A] transition-transform transition-opacity duration-150 ease-out ${
+                        idx === index
+                          ? "scale-x-100 opacity-100"
+                          : "scale-x-[0.4] opacity-40 hover:opacity-75"
+                      }`}
+                    />
+                  ))}
+                </div>
+                <div className="flex items-center gap-1.5">
                   <button
-                    key={s.id}
                     type="button"
-                    aria-label={`Go to slide ${idx + 1}`}
-                    onClick={() => setIndex(idx)}
-                    className={`h-1.5 rounded-full transition-all ${
-                      idx === index
-                        ? "w-6 bg-[#C4A05E]"
-                        : "w-2 bg-white/30 hover:bg-white/50"
-                    }`}
-                  />
-                ))}
+                    onClick={prevSlide}
+                    aria-label="Previous slide"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[var(--border-hairline)] text-[var(--text-primary)] hover:border-[#A8864A]"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={nextSlide}
+                    aria-label="Next slide"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[var(--border-hairline)] text-[var(--text-primary)] hover:border-[#A8864A]"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
               </div>
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={prevSlide}
-                  aria-label="Previous slide"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-white/20 text-[#F7F4EE] hover:border-[#C4A05E]"
-                >
-                  <ChevronLeft className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={nextSlide}
-                  aria-label="Next slide"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-white/20 text-[#F7F4EE] hover:border-[#C4A05E]"
-                >
-                  <ChevronRight className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
-          </div>
+            }
+          />
         </div>
       </div>
     </section>
