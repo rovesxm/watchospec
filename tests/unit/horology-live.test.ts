@@ -503,6 +503,20 @@ describe("Expanded Catalogue, Brand Stories, Image Safety & Marketplace", () => 
     if (firstUnverifiedIdx !== -1 && lastVerifiedIdx !== -1) {
       expect(lastVerifiedIdx).toBeLessThan(firstUnverifiedIdx);
     }
+
+    const verifiedOnlyList = filterAndSortWatches(EXPANDED_WATCHES, {
+      verifiedOnly: true,
+      sort: "popularity",
+    });
+    expect(verifiedOnlyList.length).toBeGreaterThan(0);
+    expect(verifiedOnlyList.length).toBeLessThan(EXPANDED_WATCHES.length);
+    expect(verifiedOnlyList.every((w) => hasVerifiedWatchPhoto(w))).toBe(true);
+
+    // Search without verifiedOnly searches the full catalogue including placeholder-only watches
+    const submarinerSearch = filterAndSortWatches(EXPANDED_WATCHES, {
+      q: "Submariner",
+    });
+    expect(submarinerSearch.length).toBeGreaterThanOrEqual(1);
   });
 
   it("supports 9 curated Google Fonts, 5 presets, Theme Studio schema, and global CSS var injection", () => {

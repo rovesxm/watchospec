@@ -357,6 +357,7 @@ export interface CatalogueFilterParams {
   minDiameter?: number | null;
   maxDiameter?: number | null;
   minWaterResistance?: number | null;
+  verifiedOnly?: boolean;
   sort?: CatalogueSort;
 }
 
@@ -382,6 +383,10 @@ export function filterAndSortWatches(
   const filtered = watches.filter((w) => {
     // Traditional horology only — exclude smart/hybrid devices
     if (w.category === "smart_hybrid") {
+      return false;
+    }
+
+    if (filters.verifiedOnly && !hasVerifiedWatchPhoto(w)) {
       return false;
     }
 

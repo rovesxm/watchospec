@@ -40,6 +40,7 @@ export async function GET(request: NextRequest) {
   const strap = (sp.get("strap")?.trim() || "all") as StrapFilter;
   const sort = (sp.get("sort")?.trim() || "popularity") as CatalogueSort;
   const includeBrands = sp.get("includeBrands") === "1";
+  const verifiedOnly = sp.get("verifiedOnly") === "1";
 
   const parseNum = (val: string | null): number | null => {
     if (!val || val.trim() === "") return null;
@@ -73,6 +74,7 @@ export async function GET(request: NextRequest) {
     minDiameter,
     maxDiameter,
     minWaterResistance,
+    verifiedOnly,
     sort,
   });
 

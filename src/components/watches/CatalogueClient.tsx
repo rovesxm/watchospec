@@ -36,6 +36,7 @@ const PAGE_SIZE = 24;
 
 export function CatalogueClient({
   watches,
+  verifiedCount,
   totalCount,
   brands,
   favoriteWatchIds: initialFavoriteWatchIds = [],
@@ -50,6 +51,7 @@ export function CatalogueClient({
   initialMaxDiameter = "",
 }: {
   watches: WatchWithRelations[];
+  verifiedCount?: number;
   totalCount?: number;
   brands: Brand[];
   favoriteWatchIds?: string[];
@@ -95,6 +97,9 @@ export function CatalogueClient({
   );
   const [minWaterRes, setMinWaterRes] = React.useState("all");
   const [sort, setSort] = React.useState<CatalogueSort>("popularity");
+  const [userPhotoPref, setUserPhotoPref] = React.useState<
+    "auto" | "verified" | "all"
+  >(() => (searchParams.get("photos") === "all" ? "all" : "auto"));
   const [page, setPage] = React.useState(1);
   const [mobileFiltersOpen, setMobileFiltersOpen] = React.useState(false);
 
@@ -113,6 +118,7 @@ export function CatalogueClient({
     setGender((searchParams.get("gender") as WatchGenderFilter) ?? initialGender);
     setStrap((searchParams.get("strap") as StrapFilter) ?? initialStrap);
     setMaxDiameter(searchParams.get("maxDiameter") ?? initialMaxDiameter);
+    setUserPhotoPref(searchParams.get("photos") === "all" ? "all" : "auto");
   }, [
     searchKey,
     searchParams,
@@ -157,7 +163,18 @@ export function CatalogueClient({
     [favoriteWatchIds]
   );
 
-  const serverMode = typeof totalCount === "number" && totalCount > watches.length;
+  const allCatalogCount = totalCount ?? watches.length;
+  const hasSearchOrBrand = Boolean(debouncedQ.trim()) || brand !== "all";
+  const verifiedPhotosOnly =
+    userPhotoPref === "verified"
+      ? true
+      : userPhotoPref === "all"
+      ? false
+      : !hasSearchOrBrand;
+
+  const initialVerifiedTotal = verifiedCount ?? watches.length;
+  const serverMode =
+    typeof totalCount === "number" && totalCount > watches.length;
   const [serverState, setServerState] = React.useState<{
     watches: WatchWithRelations[];
     total: number;
@@ -165,8 +182,13 @@ export function CatalogueClient({
     loading: boolean;
   }>({
     watches,
-    total: totalCount ?? watches.length,
-    totalPages: Math.max(1, Math.ceil((totalCount ?? watches.length) / PAGE_SIZE)),
+    total: verifiedPhotosOnly ? initialVerifiedTotal : allCatalogCount,
+    totalPages: Math.max(
+      1,
+      Math.ceil(
+        (verifiedPhotosOnly ? initialVerifiedTotal : allCatalogCount) / PAGE_SIZE
+      )
+    ),
     loading: false,
   });
 
@@ -183,18 +205,16 @@ export function CatalogueClient({
     !debouncedMinDiameter &&
     !debouncedMaxDiameter &&
     minWaterRes === "all" &&
-    sort === "popularity";
+    sort === "popularity" &&
+    verifiedPhotosOnly;
 
   React.useEffect(() => {
     if (!serverMode) return;
     if (isDefaultFirstPage) {
       setServerState({
         watches,
-        total: totalCount ?? watches.length,
-        totalPages: Math.max(
-          1,
-          Math.ceil((totalCount ?? watches.length) / PAGE_SIZE)
-        ),
+        total: initialVerifiedTotal,
+        totalPages: Math.max(1, Math.ceil(initialVerifiedTotal / PAGE_SIZE)),
         loading: false,
       });
       return;
@@ -213,6 +233,7 @@ export function CatalogueClient({
     if (debouncedMinDiameter) params.set("minDia", debouncedMinDiameter);
     if (debouncedMaxDiameter) params.set("maxDia", debouncedMaxDiameter);
     if (minWaterRes !== "all") params.set("minWr", minWaterRes);
+    if (verifiedPhotosOnly) params.set("verifiedOnly", "1");
     params.set("sort", sort);
     params.set("page", String(page));
     params.set("limit", String(PAGE_SIZE));
@@ -242,7 +263,7 @@ export function CatalogueClient({
     serverMode,
     isDefaultFirstPage,
     watches,
-    totalCount,
+    initialVerifiedTotal,
     debouncedQ,
     brand,
     style,
@@ -254,6 +275,7 @@ export function CatalogueClient({
     debouncedMinDiameter,
     debouncedMaxDiameter,
     minWaterRes,
+    verifiedPhotosOnly,
     sort,
     page,
   ]);
@@ -274,6 +296,7 @@ export function CatalogueClient({
             minDiameter: debouncedMinDiameter ? Number(debouncedMinDiameter) : null,
             maxDiameter: debouncedMaxDiameter ? Number(debouncedMaxDiameter) : null,
             minWaterResistance: minWaterRes !== "all" ? Number(minWaterRes) : null,
+            verifiedOnly: verifiedPhotosOnly,
             sort,
           }),
     [
@@ -290,6 +313,7 @@ export function CatalogueClient({
       debouncedMinDiameter,
       debouncedMaxDiameter,
       minWaterRes,
+      verifiedPhotosOnly,
       sort,
     ]
   );
@@ -308,6 +332,7 @@ export function CatalogueClient({
     debouncedMinDiameter,
     debouncedMaxDiameter,
     minWaterRes,
+    verifiedPhotosOnly,
     sort,
   ]);
 
@@ -333,10 +358,64 @@ export function CatalogueClient({
     setMaxDiameter("");
     setMinWaterRes("all");
     setSort("popularity");
+    setUserPhotoPref("auto");
   };
+
+  const handleToggleVerifiedPhotos = () => {
+    setUserPhotoPref(verifiedPhotosOnly ? "all" : "verified");
+  };
+
+  const formattedAllCount = allCatalogCount.toLocaleString("en-IN");
 
   const filterForm = (
     <div className="space-y-4">
+      <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/55 p-3 space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <span
+            id="verified-photos-sidebar-label"
+            className="text-xs font-semibold text-[var(--text-primary)]"
+          >
+            Verified Photos Only
+          </span>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={verifiedPhotosOnly}
+            aria-labelledby="verified-photos-sidebar-label"
+            onClick={handleToggleVerifiedPhotos}
+            className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border transition-colors duration-200 ${
+              verifiedPhotosOnly
+                ? "border-[#0F3D2E] bg-[#0F3D2E] dark:border-[var(--accent-gold)] dark:bg-[var(--accent-gold)]"
+                : "border-black/15 bg-black/15 dark:border-white/20 dark:bg-white/20"
+            }`}
+          >
+            <span
+              className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-sm transition-transform duration-200 ${
+                verifiedPhotosOnly ? "translate-x-4" : "translate-x-0.5"
+              }`}
+            />
+          </button>
+        </div>
+        <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--text-secondary)]">
+          <span>
+            {verifiedPhotosOnly
+              ? "Verified photography first"
+              : `All ${formattedAllCount} specs`}
+          </span>
+          <button
+            type="button"
+            onClick={() =>
+              setUserPhotoPref(verifiedPhotosOnly ? "all" : "verified")
+            }
+            className="font-medium text-[var(--accent-text)] underline underline-offset-2 hover:opacity-80"
+          >
+            {verifiedPhotosOnly
+              ? `All ${formattedAllCount} Specs`
+              : "Verified Photos Only"}
+          </button>
+        </div>
+      </div>
+
       <Select
         label="Brand"
         value={brand}
@@ -460,8 +539,8 @@ export function CatalogueClient({
             onChange={(e) => setQ(e.target.value)}
           />
         </div>
-        <div className="flex items-end gap-2">
-          <div className="w-48">
+        <div className="flex flex-wrap items-end gap-2">
+          <div className="min-w-[140px] flex-1 sm:w-48 sm:flex-none">
             <Select
               label="Sort by"
               value={sort}
@@ -474,9 +553,40 @@ export function CatalogueClient({
               ]}
             />
           </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={verifiedPhotosOnly}
+            onClick={handleToggleVerifiedPhotos}
+            className={`lg:hidden inline-flex h-10 shrink-0 items-center gap-2 rounded-lg border px-3 text-xs font-medium transition-colors ${
+              verifiedPhotosOnly
+                ? "border-[#0F3D2E]/30 bg-[#0F3D2E]/10 text-[#0F3D2E] dark:border-[var(--accent-gold)]/40 dark:bg-[var(--accent-gold)]/10 dark:text-[var(--accent-gold)]"
+                : "border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)]"
+            }`}
+          >
+            <span>
+              {verifiedPhotosOnly
+                ? "Verified Photos Only"
+                : `All ${formattedAllCount} Specs`}
+            </span>
+            <span
+              aria-hidden="true"
+              className={`relative inline-flex h-4 w-7 items-center rounded-full transition-colors ${
+                verifiedPhotosOnly
+                  ? "bg-[#0F3D2E] dark:bg-[var(--accent-gold)]"
+                  : "bg-black/20 dark:bg-white/25"
+              }`}
+            >
+              <span
+                className={`inline-block h-3 w-3 rounded-full bg-white transition-transform ${
+                  verifiedPhotosOnly ? "translate-x-3.5" : "translate-x-0.5"
+                }`}
+              />
+            </span>
+          </button>
           <Button
             variant="secondary"
-            className="lg:hidden"
+            className="lg:hidden h-10"
             onClick={() => setMobileFiltersOpen(true)}
           >
             <SlidersHorizontal className="h-4 w-4" />
@@ -504,16 +614,27 @@ export function CatalogueClient({
         {/* Results Grid */}
         <div className="lg:col-span-9 space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
-            <span>
-              Showing{" "}
-              <strong className="text-[var(--text-primary)] tabular-nums">
-                {paginated.length}
-              </strong>{" "}
-              of{" "}
-              <strong className="text-[var(--text-primary)] tabular-nums">
-                {totalMatching}
-              </strong>{" "}
-              watches
+            <span className="flex flex-wrap items-center gap-1.5">
+              <span>
+                Showing{" "}
+                <strong className="text-[var(--text-primary)] tabular-nums">
+                  {paginated.length}
+                </strong>{" "}
+                of{" "}
+                <strong className="text-[var(--text-primary)] tabular-nums">
+                  {totalMatching}
+                </strong>{" "}
+                {verifiedPhotosOnly ? "watches with verified photos" : "watches"}
+              </span>
+              {verifiedPhotosOnly && allCatalogCount > totalMatching && (
+                <button
+                  type="button"
+                  onClick={() => setUserPhotoPref("all")}
+                  className="font-medium text-[var(--accent-text)] underline underline-offset-2 hover:opacity-80"
+                >
+                  · Show All {formattedAllCount} Specs
+                </button>
+              )}
             </span>
             {hasSampleRows && <Badge variant="sample">Sample Data</Badge>}
           </div>

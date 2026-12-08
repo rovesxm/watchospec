@@ -6,6 +6,7 @@ import {
   getPublishedBrands,
   getPublishedWatches,
 } from "@/lib/data/catalogue";
+import { hasVerifiedWatchPhoto } from "@/lib/domain/catalogue";
 
 export const revalidate = 60;
 
@@ -43,7 +44,8 @@ export default async function WatchesPage() {
     getPublishedWatches(),
     getPublishedBrands(),
   ]);
-  const initialPageWatches = watches.slice(0, 24);
+  const verifiedWatches = watches.filter((w) => hasVerifiedWatchPhoto(w));
+  const initialPageWatches = verifiedWatches.slice(0, 24);
 
   return (
     <div className="mx-auto max-w-7xl min-h-[70vh] px-4 py-10 sm:px-6 lg:px-8 space-y-6">
@@ -72,6 +74,7 @@ export default async function WatchesPage() {
       >
         <CatalogueClient
           watches={initialPageWatches}
+          verifiedCount={verifiedWatches.length}
           totalCount={watches.length}
           brands={brands}
           usingFallback={source === "fallback"}
