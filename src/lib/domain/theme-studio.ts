@@ -65,9 +65,9 @@ export const CURATED_HOROLOGY_FONTS: HorologyFontOption[] = [
     id: "plus_jakarta_sans",
     label: "Plus Jakarta Sans",
     category: "Clean Sans",
-    isCorePreloaded: false,
+    isCorePreloaded: true,
     googleFamilyParam: "Plus+Jakarta+Sans:wght@400;500;600;700",
-    cssFamily: "'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif",
+    cssFamily: "var(--font-jakarta), ui-sans-serif, system-ui, sans-serif",
     sampleLine: "Modern Wristwatch Specification Sheet",
   },
   {
@@ -92,9 +92,9 @@ export const CURATED_HOROLOGY_FONTS: HorologyFontOption[] = [
     id: "jetbrains_mono",
     label: "JetBrains Mono",
     category: "Technical Mono",
-    isCorePreloaded: false,
+    isCorePreloaded: true,
     googleFamilyParam: "JetBrains+Mono:wght@400;500;600",
-    cssFamily: "'JetBrains Mono', ui-monospace, monospace",
+    cssFamily: "var(--font-jetbrains-mono), ui-monospace, monospace",
     sampleLine: "28,800 VPH · NH35A · +8s/DAY",
   },
 ];
@@ -410,10 +410,6 @@ html.dark body,
     studio.dark_header_bg ?? "",
     DEFAULT_THEME_STUDIO.dark_header_bg
   );
-  const darkBorder = sanitizeColor(
-    studio.dark_border_color ?? "",
-    DEFAULT_THEME_STUDIO.dark_border_color
-  );
   const darkAccent = sanitizeColor(
     studio.dark_accent_primary ?? "",
     DEFAULT_THEME_STUDIO.dark_accent_primary
@@ -469,15 +465,15 @@ html.dark body,
   --badge-bg: ${badgeBg};
   --badge-text-color: ${badgeTextColor};
   --link-hover-color: ${linkHoverColor};
-  --watch-stage-bg: #F7F5F0;
+  --watch-stage-bg: #F5F2EC;
 }
 html.dark,
 [data-theme="dark"] {
   --bg-primary: ${darkBgPrimary};
   --bg-surface: ${darkBgSurface};
-  --bg-subtle: #1D2422;
+  --bg-subtle: #1B2029;
   --header-bg: ${darkHeaderBg};
-  --border-hairline: ${darkBorder};
+  --border-hairline: rgba(255, 255, 255, 0.08);
   --text-primary: ${darkBody};
   --text-secondary: ${darkMuted};
   --heading-color: ${darkHeading};
@@ -486,13 +482,13 @@ html.dark,
   --accent-color: ${darkAccent};
   --accent-text: ${darkBadgeText};
   --accent-hover: ${darkBadgeText};
-  --brand-deep: #1E443C;
-  --brand-deep-hover: #27574D;
-  --brand-deep-foreground: #F7F4EE;
+  --brand-deep: #0F3D2E;
+  --brand-deep-hover: #16523E;
+  --brand-deep-foreground: #F5F3EF;
   --badge-bg: ${darkBadgeBg};
   --badge-text-color: ${darkBadgeText};
   --link-hover-color: ${darkBadgeText};
-  --watch-stage-bg: #1D2422;
+  --watch-stage-bg: #181D26;
 }
 ${safeWallpaperCss}`;
 }

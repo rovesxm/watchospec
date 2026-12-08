@@ -35,6 +35,7 @@ type SilhouetteKind =
   | "pilot"
   | "skeleton"
   | "integrated"
+  | "fluted_dress"
   | "dress";
 
 function inferSilhouette(
@@ -70,16 +71,41 @@ function inferSilhouette(
   ) {
     return "digital";
   }
-  if (hay.includes("skeleton") || hay.includes("open-heart") || hay.includes("open heart") || hay.includes("unico")) {
+  if (
+    hay.includes("skeleton") ||
+    hay.includes("open-heart") ||
+    hay.includes("open heart") ||
+    hay.includes("unico")
+  ) {
     return "skeleton";
   }
-  if (category === "gmt" || hay.includes("gmt") || hay.includes("zulu") || hay.includes("world time")) {
+  if (
+    category === "gmt" ||
+    hay.includes("gmt") ||
+    hay.includes("zulu") ||
+    hay.includes("world time")
+  ) {
     return "gmt";
   }
-  if (category === "chronograph" || hay.includes("chronograph") || hay.includes("daytona") || hay.includes("speedmaster") || hay.includes("navitimer") || hay.includes("el primero")) {
+  if (
+    category === "chronograph" ||
+    hay.includes("chronograph") ||
+    hay.includes("daytona") ||
+    hay.includes("speedmaster") ||
+    hay.includes("navitimer") ||
+    hay.includes("el primero")
+  ) {
     return "chronograph";
   }
-  if (category === "pilot" || category === "field" || hay.includes("pilot") || hay.includes("field") || hay.includes("flieger") || hay.includes("mark xx") || hay.includes("khaki")) {
+  if (
+    category === "pilot" ||
+    category === "field" ||
+    hay.includes("pilot") ||
+    hay.includes("field") ||
+    hay.includes("flieger") ||
+    hay.includes("mark xx") ||
+    hay.includes("khaki")
+  ) {
     return "pilot";
   }
   if (
@@ -98,6 +124,13 @@ function inferSilhouette(
     return "diver";
   }
   if (
+    hay.includes("datejust") ||
+    hay.includes("day-date") ||
+    hay.includes("fluted")
+  ) {
+    return "fluted_dress";
+  }
+  if (
     hay.includes("integrated") ||
     hay.includes("royal oak") ||
     hay.includes("nautilus") ||
@@ -114,82 +147,132 @@ function inferSilhouette(
 }
 
 function getDialPalette(dialColor?: string | null): {
-  dialFill: string;
-  dialRing: string;
+  center: string;
+  edge: string;
   indexStroke: string;
+  subdialBg: string;
 } {
   const d = (dialColor ?? "").toLowerCase();
   if (d.includes("tiffany") || d.includes("glacier") || d.includes("ice")) {
-    return { dialFill: "#5FB3C2", dialRing: "#4A99A8", indexStroke: "#10181B" };
+    return { center: "#7CCBD8", edge: "#3F8E9D", indexStroke: "#11181C", subdialBg: "#5CAAB8" };
   }
   if (d.includes("blue") || d.includes("navy") || d.includes("cobalt")) {
-    return { dialFill: "#132944", dialRing: "#0D1E33", indexStroke: "#EDE7D9" };
+    return { center: "#1F436E", edge: "#0C1B31", indexStroke: "#F5F2EA", subdialBg: "#122B4B" };
   }
   if (d.includes("green") || d.includes("emerald") || d.includes("olive")) {
-    return { dialFill: "#12352B", dialRing: "#0C261F", indexStroke: "#EDE7D9" };
+    return { center: "#1B4E3E", edge: "#0B241C", indexStroke: "#F5F2EA", subdialBg: "#123429" };
   }
   if (d.includes("burgundy") || d.includes("red") || d.includes("oxblood") || d.includes("crimson")) {
-    return { dialFill: "#4A1822", dialRing: "#371018", indexStroke: "#F2ECE0" };
+    return { center: "#6E2330", edge: "#340D15", indexStroke: "#F7F3E8", subdialBg: "#49141E" };
   }
   if (d.includes("salmon") || d.includes("copper") || d.includes("bronze")) {
-    return { dialFill: "#C78A6B", dialRing: "#AE7355", indexStroke: "#1A1B19" };
+    return { center: "#DDA082", edge: "#9F6346", indexStroke: "#171715", subdialBg: "#BE8163" };
   }
   if (d.includes("cream") || d.includes("ivory") || d.includes("champagne") || d.includes("gold")) {
-    return { dialFill: "#EAE0CA", dialRing: "#D8CDB3", indexStroke: "#1C1E1B" };
+    return { center: "#F4ECD6", edge: "#CFC2A1", indexStroke: "#1A1B18", subdialBg: "#DFD4B8" };
   }
   if (d.includes("silver") || d.includes("white") || d.includes("snowflake") || d.includes("opaline")) {
-    return { dialFill: "#F2EFE8", dialRing: "#E0DBD0", indexStroke: "#1B1E1B" };
+    return { center: "#FAF8F3", edge: "#DCD6CA", indexStroke: "#17191B", subdialBg: "#EAE5DA" };
   }
   if (d.includes("grey") || d.includes("gray") || d.includes("anthracite") || d.includes("meteor")) {
-    return { dialFill: "#33383B", dialRing: "#25292B", indexStroke: "#EDE7D9" };
+    return { center: "#4B5257", edge: "#24282B", indexStroke: "#F4F1E8", subdialBg: "#31363A" };
   }
-  return { dialFill: "#141A18", dialRing: "#0E1210", indexStroke: "#F3EFE4" };
+  return { center: "#22272D", edge: "#0D1014", indexStroke: "#F6F3EB", subdialBg: "#15191E" };
 }
 
-function getCaseAndStrapColors(
+function getMetalAndStrapPalette(
   caseMaterial?: string | null,
   strapMaterial?: string | null,
   kind?: SilhouetteKind
-): { caseFill: string; caseStroke: string; strapFill: string; strapStitch: string } {
+): {
+  metalLight: string;
+  metalMid: string;
+  metalDark: string;
+  strapBase: string;
+  strapHighlight: string;
+  strapBorder: string;
+  isMetalBracelet: boolean;
+} {
   const c = (caseMaterial ?? "").toLowerCase();
   const s = (strapMaterial ?? "").toLowerCase();
 
-  let caseFill = "#37413E";
-  let caseStroke = "#C9C1B0";
+  let metalLight = "#EAECEF";
+  let metalMid = "#A8AFB7";
+  let metalDark = "#5D646C";
+
   if (c.includes("rose gold") || c.includes("pink gold") || c.includes("sedna")) {
-    caseFill = "#9E6D55";
-    caseStroke = "#E5B49A";
+    metalLight = "#F3CEBA";
+    metalMid = "#C99377";
+    metalDark = "#7C513B";
   } else if (c.includes("gold") || c.includes("brass")) {
-    caseFill = "#9A7B3E";
-    caseStroke = "#E7CA84";
+    metalLight = "#F4E0A0";
+    metalMid = "#C8A44D";
+    metalDark = "#7D6224";
   } else if (c.includes("titanium")) {
-    caseFill = "#505756";
-    caseStroke = "#B2BAB8";
-  } else if (c.includes("ceramic") || c.includes("resin") || c.includes("carbon") || kind === "gshock") {
-    caseFill = "#1C2020";
-    caseStroke = "#6E7673";
+    metalLight = "#C4CAC9";
+    metalMid = "#7E8685";
+    metalDark = "#484E4D";
+  } else if (
+    c.includes("ceramic") ||
+    c.includes("resin") ||
+    c.includes("carbon") ||
+    kind === "gshock"
+  ) {
+    metalLight = "#4B5158";
+    metalMid = "#262B31";
+    metalDark = "#121519";
   }
 
-  let strapFill = "#283230";
-  let strapStitch = "#465550";
+  let strapBase = "#9FA7AF";
+  let strapHighlight = "#CED4DA";
+  let strapBorder = "#616870";
+  let isMetalBracelet = true;
+
   if (s.includes("leather") || s.includes("alligator") || s.includes("calf") || s.includes("suede")) {
-    strapFill = "#4C3122";
-    strapStitch = "#8E654A";
-  } else if (s.includes("rubber") || s.includes("fkm") || s.includes("resin") || s.includes("silicone") || kind === "gshock") {
-    strapFill = "#181C1C";
-    strapStitch = "#2E3534";
-  } else if (s.includes("nato") || s.includes("fabric") || s.includes("sailcloth") || s.includes("textile")) {
-    strapFill = "#2D3B32";
-    strapStitch = "#7A8C7E";
+    isMetalBracelet = false;
+    strapBase = "#523322";
+    strapHighlight = "#6E4731";
+    strapBorder = "#331E13";
+  } else if (
+    s.includes("rubber") ||
+    s.includes("fkm") ||
+    s.includes("resin") ||
+    s.includes("silicone") ||
+    kind === "gshock"
+  ) {
+    isMetalBracelet = false;
+    strapBase = "#202429";
+    strapHighlight = "#323840";
+    strapBorder = "#121518";
+  } else if (
+    s.includes("nato") ||
+    s.includes("fabric") ||
+    s.includes("sailcloth") ||
+    s.includes("textile")
+  ) {
+    isMetalBracelet = false;
+    strapBase = "#2F3E34";
+    strapHighlight = "#45594B";
+    strapBorder = "#1B251F";
   } else if (c.includes("gold")) {
-    strapFill = "#8F733A";
-    strapStitch = "#D9BC7A";
-  } else if (s.includes("bracelet") || s.includes("steel") || s.includes("titanium")) {
-    strapFill = "#424B49";
-    strapStitch = "#9BA3A0";
+    strapBase = "#B8933F";
+    strapHighlight = "#E2C374";
+    strapBorder = "#73581E";
+  } else if (c.includes("titanium")) {
+    strapBase = "#747C7B";
+    strapHighlight = "#9DA5A4";
+    strapBorder = "#454B4A";
   }
 
-  return { caseFill, caseStroke, strapFill, strapStitch };
+  return {
+    metalLight,
+    metalMid,
+    metalDark,
+    strapBase,
+    strapHighlight,
+    strapBorder,
+    isMetalBracelet,
+  };
 }
 
 export function HorologicalDialSvg({
@@ -217,6 +300,7 @@ export function HorologicalDialSvg({
   bezel?: string | null;
   label?: string;
 }) {
+  const uid = React.useId().replace(/[^a-zA-Z0-9]/g, "");
   const kind = inferSilhouette(
     brand,
     model,
@@ -225,259 +309,420 @@ export function HorologicalDialSvg({
     strapMaterial,
     bezel
   );
-  const { dialFill, dialRing, indexStroke } = getDialPalette(dialColor);
-  const { caseFill, caseStroke, strapFill, strapStitch } =
-    getCaseAndStrapColors(caseMaterial, strapMaterial, kind);
-  const accentGold = "#C4A05E";
-  const shortBrand = brand.length > 14 ? brand.slice(0, 14).toUpperCase() : brand.toUpperCase();
+  const { center, edge, indexStroke, subdialBg } = getDialPalette(dialColor);
+  const {
+    metalLight,
+    metalMid,
+    metalDark,
+    strapBase,
+    strapHighlight,
+    strapBorder,
+    isMetalBracelet,
+  } = getMetalAndStrapPalette(caseMaterial, strapMaterial, kind);
+
+  const accentGold = "#D4AF37";
+  const shortBrand =
+    brand.length > 14 ? brand.slice(0, 14).toUpperCase() : brand.toUpperCase();
+  const isPepsi = `${model} ${bezel ?? ""}`.toLowerCase().includes("pepsi");
+  const isBatman = `${model} ${bezel ?? ""}`.toLowerCase().includes("batman");
 
   return (
-    <div className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-[#172823] via-[#101D1A] to-[#0C1513] p-3 text-[#F7F4EE]">
-      {/* Top brand & diameter header */}
-      <div className="flex w-full items-center justify-between gap-1 text-[9px] font-semibold uppercase tracking-[0.16em] text-[#C4A05E]">
-        <span className="truncate">{brand}</span>
-        {caseDiameterMm ? (
-          <span className="shrink-0 rounded border border-[#C4A05E]/35 px-1.5 py-0.5 text-[8px] tabular-nums text-[#E5DEC9]">
-            {caseDiameterMm}mm
-          </span>
-        ) : null}
-      </div>
+    <div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-[var(--watch-stage-bg,#F5F2EC)] p-2.5">
+      {/* Soft overhead studio vignette */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_44%,rgba(255,255,255,0.65),rgba(17,19,21,0.06))] dark:bg-[radial-gradient(circle_at_50%_44%,rgba(255,255,255,0.07),rgba(0,0,0,0.45))]"
+      />
 
-      {/* Category-, case-, strap-, and dial-matched horology SVG */}
+      {/* Top right subtle diameter pill */}
+      {caseDiameterMm ? (
+        <span className="absolute right-2 top-2 z-10 rounded-[3px] border border-[var(--border-hairline)] bg-[var(--bg-surface)]/85 px-1.5 py-0.5 font-mono text-[9px] font-medium text-[var(--text-secondary)] tabular-nums">
+          {caseDiameterMm}mm
+        </span>
+      ) : null}
+
       <svg
-        viewBox="0 0 200 220"
-        className="h-[68%] w-full max-w-[152px]"
+        viewBox="0 0 220 240"
+        className="relative z-10 h-full w-full max-h-[210px] max-w-[190px] drop-shadow-[0_8px_14px_rgba(0,0,0,0.22)]"
         fill="none"
-        aria-label={`${brand} ${model} watch illustration`}
+        aria-label={`${brand} ${model} studio timepiece`}
       >
-        {/* Top & bottom strap or bracelet */}
-        <path
-          d={kind === "integrated" ? "M66 16 H134 L126 62 H74 L66 16 Z" : "M72 16 H128 L124 62 H76 L72 16 Z"}
-          fill={strapFill}
-          stroke={strapStitch}
-          strokeWidth="1.4"
-        />
-        <path
-          d={kind === "integrated" ? "M74 158 H126 L134 204 H66 L74 158 Z" : "M76 158 H124 L128 204 H72 L76 158 Z"}
-          fill={strapFill}
-          stroke={strapStitch}
-          strokeWidth="1.4"
-        />
-        <line x1="75" y1="34" x2="125" y2="34" stroke={strapStitch} strokeWidth="1" />
-        <line x1="75" y1="48" x2="125" y2="48" stroke={strapStitch} strokeWidth="1" />
-        <line x1="75" y1="172" x2="125" y2="172" stroke={strapStitch} strokeWidth="1" />
-        <line x1="75" y1="186" x2="125" y2="186" stroke={strapStitch} strokeWidth="1" />
+        <defs>
+          <linearGradient id={`metal-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor={metalLight} />
+            <stop offset="48%" stopColor={metalMid} />
+            <stop offset="100%" stopColor={metalDark} />
+          </linearGradient>
+          <linearGradient id={`strap-${uid}`} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor={strapBorder} />
+            <stop offset="30%" stopColor={strapHighlight} />
+            <stop offset="68%" stopColor={strapBase} />
+            <stop offset="100%" stopColor={strapBorder} />
+          </linearGradient>
+          <radialGradient id={`dial-${uid}`} cx="50%" cy="42%" r="60%">
+            <stop offset="0%" stopColor={center} />
+            <stop offset="100%" stopColor={edge} />
+          </radialGradient>
+        </defs>
 
-        {/* Case lugs */}
+        {/* Top & Bottom Bracelet / Strap */}
         <path
-          d={kind === "integrated"
-            ? "M58 68 L74 56 H126 L142 68 L142 152 L126 164 H74 L58 152 Z"
-            : "M62 72 L76 58 H124 L138 72 L138 148 L124 162 H76 L62 148 Z"}
-          fill={caseFill}
-          stroke={caseStroke}
-          strokeWidth="1.3"
+          d={
+            kind === "integrated"
+              ? "M70 12 H150 L142 66 H78 L70 12 Z"
+              : "M78 12 H142 L138 66 H82 L78 12 Z"
+          }
+          fill={`url(#strap-${uid})`}
+          stroke={strapBorder}
+          strokeWidth="1.2"
+        />
+        <path
+          d={
+            kind === "integrated"
+              ? "M78 174 H142 L150 228 H70 L78 174 Z"
+              : "M82 174 H138 L142 228 H78 L82 174 Z"
+          }
+          fill={`url(#strap-${uid})`}
+          stroke={strapBorder}
+          strokeWidth="1.2"
+        />
+
+        {/* Bracelet links or leather contrast stitching */}
+        {isMetalBracelet ? (
+          <g stroke={strapBorder} strokeWidth="0.9" opacity="0.75">
+            <line x1="80" y1="26" x2="140" y2="26" />
+            <line x1="81" y1="40" x2="139" y2="40" />
+            <line x1="82" y1="53" x2="138" y2="53" />
+            <line x1="82" y1="187" x2="138" y2="187" />
+            <line x1="81" y1="200" x2="139" y2="200" />
+            <line x1="80" y1="214" x2="140" y2="214" />
+            <line x1="99" y1="14" x2="99" y2="65" />
+            <line x1="121" y1="14" x2="121" y2="65" />
+            <line x1="99" y1="175" x2="99" y2="226" />
+            <line x1="121" y1="175" x2="121" y2="226" />
+          </g>
+        ) : (
+          <g stroke="#D4AF37" strokeWidth="0.8" strokeDasharray="3 3" opacity="0.55">
+            <line x1="86" y1="16" x2="86" y2="62" />
+            <line x1="134" y1="16" x2="134" y2="62" />
+            <line x1="86" y1="178" x2="86" y2="224" />
+            <line x1="134" y1="178" x2="134" y2="224" />
+          </g>
+        )}
+
+        {/* Sculpted Case Lugs */}
+        <path
+          d={
+            kind === "integrated"
+              ? "M62 72 L78 56 H142 L158 72 L158 168 L142 184 H78 L62 168 Z"
+              : "M68 74 L82 58 H138 L152 74 L152 166 L138 182 H82 L68 166 Z"
+          }
+          fill={`url(#metal-${uid})`}
+          stroke={metalDark}
+          strokeWidth="1.2"
         />
 
         {kind === "digital" || kind === "gshock" ? (
           <>
             <rect
-              x={kind === "gshock" ? "42" : "46"}
-              y={kind === "gshock" ? "56" : "60"}
-              width={kind === "gshock" ? "116" : "108"}
-              height={kind === "gshock" ? "108" : "100"}
-              rx={kind === "gshock" ? "22" : "16"}
-              fill={kind === "gshock" ? "#1A1E1E" : caseFill}
-              stroke={kind === "gshock" ? "#68706C" : caseStroke}
-              strokeWidth={kind === "gshock" ? "3" : "2.2"}
+              x={kind === "gshock" ? "44" : "50"}
+              y={kind === "gshock" ? "56" : "62"}
+              width={kind === "gshock" ? "132" : "120"}
+              height={kind === "gshock" ? "128" : "116"}
+              rx={kind === "gshock" ? "26" : "18"}
+              fill={`url(#metal-${uid})`}
+              stroke={metalDark}
+              strokeWidth="2.2"
             />
             <rect
-              x="58"
-              y="74"
+              x="60"
+              y="76"
+              width="100"
+              height="88"
+              rx="10"
+              fill="#15191E"
+              stroke={metalLight}
+              strokeWidth="1.2"
+            />
+            <rect
+              x="68"
+              y="84"
               width="84"
               height="68"
-              rx="6"
-              fill={kind === "gshock" ? "#1F2B24" : "#8DA18F"}
-              stroke="#121615"
-              strokeWidth="2"
+              rx="5"
+              fill={kind === "gshock" ? "#1E2B24" : "#9AAEA0"}
+              stroke="#0C100E"
+              strokeWidth="1.6"
             />
             <text
-              x="100"
-              y="102"
+              x="110"
+              y="100"
               textAnchor="middle"
-              fill={kind === "gshock" ? "#D5E6D6" : "#121914"}
-              fontSize="18"
+              fill={kind === "gshock" ? "#D4AF37" : "#18211C"}
+              fontSize="7"
+              fontWeight="700"
+              fontFamily="monospace"
+              letterSpacing="1"
+            >
+              {shortBrand}
+            </text>
+            <text
+              x="110"
+              y="124"
+              textAnchor="middle"
+              fill={kind === "gshock" ? "#E2EFE4" : "#111813"}
+              fontSize="21"
               fontWeight="700"
               fontFamily="monospace"
             >
               10:08
             </text>
             <text
-              x="100"
-              y="122"
+              x="110"
+              y="141"
               textAnchor="middle"
-              fill={kind === "gshock" ? "#C4A05E" : "#1D2820"}
-              fontSize="7.5"
-              fontWeight="700"
+              fill={kind === "gshock" ? "#98B89E" : "#223027"}
+              fontSize="7"
+              fontWeight="600"
               fontFamily="monospace"
             >
-              {shortBrand}
+              DEC 08 · WR 200M
             </text>
-            <rect x="41" y="84" width="5" height="12" rx="1" fill="#A9A192" />
-            <rect x="154" y="84" width="5" height="12" rx="1" fill="#A9A192" />
-            <rect x="154" y="122" width="5" height="12" rx="1" fill="#A9A192" />
+            <rect x="44" y="88" width="6" height="14" rx="1.5" fill={metalLight} />
+            <rect x="170" y="88" width="6" height="14" rx="1.5" fill={metalLight} />
+            <rect x="170" y="136" width="6" height="14" rx="1.5" fill={metalLight} />
           </>
         ) : (
           <>
-            {/* Crown + pushers */}
+            {/* Fluted Crown & Chrono Pushers */}
             <rect
-              x="152"
-              y="102"
-              width="8"
-              height="16"
-              rx="2"
-              fill={accentGold}
-              stroke="#EDE7D9"
-              strokeWidth="0.9"
+              x="167"
+              y="110"
+              width="10"
+              height="20"
+              rx="2.5"
+              fill={`url(#metal-${uid})`}
+              stroke={metalDark}
+              strokeWidth="1"
             />
             {kind === "chronograph" && (
               <>
-                <rect x="148" y="78" width="6" height="10" rx="1.5" fill={caseStroke} />
-                <rect x="148" y="132" width="6" height="10" rx="1.5" fill={caseStroke} />
+                <rect x="161" y="84" width="8" height="12" rx="2" fill={`url(#metal-${uid})`} stroke={metalDark} strokeWidth="0.9" />
+                <rect x="161" y="144" width="8" height="12" rx="2" fill={`url(#metal-${uid})`} stroke={metalDark} strokeWidth="0.9" />
               </>
             )}
 
-            {/* Outer Metallic Case & Bezel */}
+            {/* Outer Brushed Case Ring */}
             <circle
-              cx="100"
-              cy="110"
-              r="54"
-              fill={kind === "diver" || kind === "gmt" ? "#16201D" : caseFill}
-              stroke={caseStroke}
-              strokeWidth="2"
+              cx="110"
+              cy="120"
+              r="60"
+              fill={`url(#metal-${uid})`}
+              stroke={metalDark}
+              strokeWidth="1.5"
             />
-            {kind === "gmt" && (
-              <>
-                <path
-                  d="M 48 110 A 52 52 0 0 1 152 110"
-                  stroke="#20467A"
-                  strokeWidth="7"
-                  fill="none"
-                />
-                <path
-                  d="M 152 110 A 52 52 0 0 1 48 110"
-                  stroke="#6D1E26"
-                  strokeWidth="7"
-                  fill="none"
-                />
-                <polygon points="100,60 96,67 104,67" fill={accentGold} />
-              </>
-            )}
-            {kind === "diver" && (
+
+            {/* Bezel Styling */}
+            {(kind === "diver" || kind === "gmt") && (
               <>
                 <circle
-                  cx="100"
-                  cy="110"
-                  r="49"
-                  stroke={accentGold}
-                  strokeWidth="1.2"
-                  strokeDasharray="3 5"
+                  cx="110"
+                  cy="120"
+                  r="56"
+                  fill={kind === "diver" ? "#151A20" : "#132238"}
+                  stroke={metalDark}
+                  strokeWidth="1"
                 />
-                <polygon points="100,60 96,68 104,68" fill={accentGold} />
+                {kind === "gmt" && (
+                  <>
+                    <path
+                      d="M 57 120 A 53 53 0 0 1 163 120"
+                      stroke={isBatman ? "#161B22" : "#1D447B"}
+                      strokeWidth="8"
+                      fill="none"
+                    />
+                    <path
+                      d="M 163 120 A 53 53 0 0 1 57 120"
+                      stroke={isPepsi ? "#821D27" : isBatman ? "#1F4F8C" : "#6F1D26"}
+                      strokeWidth="8"
+                      fill="none"
+                    />
+                  </>
+                )}
+                <circle
+                  cx="110"
+                  cy="120"
+                  r="52"
+                  stroke="#E5E1D6"
+                  strokeWidth="1"
+                  strokeDasharray="1.5 6.8"
+                  opacity="0.7"
+                />
+                <polygon points="110,64 105.5,72 114.5,72" fill={accentGold} />
+                <circle cx="110" cy="67.5" r="1.5" fill="#FAF8F5" />
               </>
             )}
-            {kind === "chronograph" && (
+
+            {kind === "fluted_dress" && (
               <circle
-                cx="100"
-                cy="110"
-                r="49"
-                stroke="#C9C1B0"
-                strokeWidth="1"
-                strokeDasharray="2 3"
+                cx="110"
+                cy="120"
+                r="55"
+                stroke={metalLight}
+                strokeWidth="3.5"
+                strokeDasharray="2 2.2"
               />
             )}
 
-            {/* Inner Dial */}
+            {kind === "chronograph" && (
+              <circle
+                cx="110"
+                cy="120"
+                r="55"
+                fill="#181C22"
+                stroke="#C9C3B6"
+                strokeWidth="0.9"
+                strokeDasharray="1.2 4.2"
+              />
+            )}
+
+            {/* Inner Sunburst Dial */}
             <circle
-              cx="100"
-              cy="110"
-              r="43"
-              fill={dialFill}
-              stroke={accentGold}
+              cx="110"
+              cy="120"
+              r="47"
+              fill={`url(#dial-${uid})`}
+              stroke={metalDark}
               strokeWidth="1.2"
             />
             <circle
-              cx="100"
-              cy="110"
-              r="39"
-              stroke={dialRing}
-              strokeWidth="1"
+              cx="110"
+              cy="120"
+              r="44"
+              stroke={indexStroke}
+              strokeWidth="0.5"
+              opacity="0.25"
             />
 
             {/* Pilot triangle at 12 */}
             {kind === "pilot" && (
-              <polygon points="100,72 95,80 105,80" fill={accentGold} />
+              <polygon points="110,77 104.5,86 115.5,86" fill={accentGold} />
             )}
 
-            {/* Hour markers */}
-            {[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map(
-              (deg) => {
-                if (kind === "pilot" && deg === 0) return null;
-                const rad = (deg * Math.PI) / 180;
-                const x1 = 100 + Math.sin(rad) * 34;
-                const y1 = 110 - Math.cos(rad) * 34;
-                const x2 = 100 + Math.sin(rad) * 40;
-                const y2 = 110 - Math.cos(rad) * 40;
+            {/* Applied Baton / Diver Hour Indices */}
+            {[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((deg) => {
+              if (kind === "pilot" && deg === 0) return null;
+              if (kind !== "chronograph" && kind !== "skeleton" && deg === 90) return null;
+              const rad = (deg * Math.PI) / 180;
+              if (kind === "diver" && deg % 90 !== 0) {
+                const cx = 110 + Math.sin(rad) * 39;
+                const cy = 120 - Math.cos(rad) * 39;
                 return (
-                  <line
+                  <circle
                     key={deg}
-                    x1={x1}
-                    y1={y1}
-                    x2={x2}
-                    y2={y2}
-                    stroke={deg % 90 === 0 ? accentGold : indexStroke}
-                    strokeWidth={deg % 90 === 0 ? "2.4" : "1.3"}
-                    strokeLinecap="round"
+                    cx={cx}
+                    cy={cy}
+                    r="2.4"
+                    fill="#FAF8F5"
+                    stroke={accentGold}
+                    strokeWidth="0.6"
                   />
                 );
               }
+              const x1 = 110 + Math.sin(rad) * 36;
+              const y1 = 120 - Math.cos(rad) * 36;
+              const x2 = 110 + Math.sin(rad) * 43;
+              const y2 = 120 - Math.cos(rad) * 43;
+              return (
+                <line
+                  key={deg}
+                  x1={x1}
+                  y1={y1}
+                  x2={x2}
+                  y2={y2}
+                  stroke={deg % 90 === 0 ? accentGold : indexStroke}
+                  strokeWidth={deg === 0 ? "3" : deg % 90 === 0 ? "2.4" : "1.5"}
+                  strokeLinecap="round"
+                />
+              );
+            })}
+
+            {/* Date aperture at 3 o'clock (clean studio touch) */}
+            {kind !== "chronograph" && kind !== "skeleton" && (
+              <g>
+                <rect
+                  x="145"
+                  y="115.5"
+                  width="9"
+                  height="9"
+                  rx="1.2"
+                  fill="#FAF8F5"
+                  stroke={accentGold}
+                  strokeWidth="0.8"
+                />
+                <text
+                  x="149.5"
+                  y="122"
+                  textAnchor="middle"
+                  fill="#111315"
+                  fontSize="5.8"
+                  fontWeight="700"
+                  fontFamily="monospace"
+                >
+                  8
+                </text>
+              </g>
             )}
 
             {/* Dial brand signature */}
             <text
-              x="100"
-              y="91"
+              x="110"
+              y="99"
               textAnchor="middle"
               fill={indexStroke}
-              fontSize="5.2"
-              fontWeight="600"
-              letterSpacing="0.8"
+              fontSize="5.6"
+              fontWeight="700"
+              letterSpacing="1.1"
             >
               {shortBrand}
             </text>
 
-            {/* Open-heart / skeleton wheel */}
+            {/* Openworked Skeleton Escapement & Bridges */}
             {kind === "skeleton" && (
               <g>
                 <circle
-                  cx="87"
-                  cy="119"
-                  r="11"
-                  fill="#0E1311"
+                  cx="96"
+                  cy="132"
+                  r="13"
+                  fill="#101317"
                   stroke={accentGold}
-                  strokeWidth="1.2"
+                  strokeWidth="1.4"
                 />
-                <circle cx="87" cy="119" r="3" fill={accentGold} />
-                <line x1="78" y1="119" x2="96" y2="119" stroke={accentGold} strokeWidth="0.7" />
-                <line x1="87" y1="110" x2="87" y2="128" stroke={accentGold} strokeWidth="0.7" />
+                <circle cx="96" cy="132" r="9" stroke={metalMid} strokeWidth="0.8" />
+                <circle cx="96" cy="132" r="3" fill="#B23A48" />
+                <line x1="84" y1="132" x2="108" y2="132" stroke={accentGold} strokeWidth="0.8" />
+                <line x1="96" y1="120" x2="96" y2="144" stroke={accentGold} strokeWidth="0.8" />
+                <circle
+                  cx="126"
+                  cy="128"
+                  r="9"
+                  fill="#181C22"
+                  stroke={metalMid}
+                  strokeWidth="1"
+                  strokeDasharray="2 1.5"
+                />
               </g>
             )}
 
-            {/* Chronograph subdials */}
+            {/* Tri-Compax Chronograph Subdials */}
             {kind === "chronograph" && (
               <g>
-                <circle cx="82" cy="110" r="9" stroke={accentGold} strokeWidth="0.9" />
-                <circle cx="118" cy="110" r="9" stroke={accentGold} strokeWidth="0.9" />
-                <circle cx="100" cy="128" r="9" stroke={accentGold} strokeWidth="0.9" />
+                <circle cx="89" cy="120" r="10" fill={subdialBg} stroke={accentGold} strokeWidth="0.9" />
+                <line x1="89" y1="120" x2="89" y2="113" stroke={indexStroke} strokeWidth="1" />
+                <circle cx="131" cy="120" r="10" fill={subdialBg} stroke={accentGold} strokeWidth="0.9" />
+                <line x1="131" y1="120" x2="136" y2="116" stroke={indexStroke} strokeWidth="1" />
+                <circle cx="110" cy="141" r="10" fill={subdialBg} stroke={accentGold} strokeWidth="0.9" />
+                <line x1="110" y1="141" x2="110" y2="134" stroke={accentGold} strokeWidth="1" />
               </g>
             )}
 
@@ -485,60 +730,58 @@ export function HorologicalDialSvg({
             {kind === "gmt" && (
               <g>
                 <line
-                  x1="100"
-                  y1="110"
-                  x2="78"
-                  y2="132"
-                  stroke="#E06D3B"
-                  strokeWidth="1.6"
+                  x1="110"
+                  y1="120"
+                  x2="85"
+                  y2="145"
+                  stroke="#E05A2B"
+                  strokeWidth="1.8"
                   strokeLinecap="round"
                 />
-                <polygon points="75,135 81,134 77,128" fill="#E06D3B" />
+                <polygon points="81,149 88,147 83,142" fill="#E05A2B" />
               </g>
             )}
 
             {/* Signature 10:10 Dauphine Hands + Gold Sweep Second */}
             <line
-              x1="100"
-              y1="110"
-              x2="80"
-              y2="97"
+              x1="110"
+              y1="120"
+              x2="88"
+              y2="106"
               stroke={indexStroke}
-              strokeWidth="3.2"
+              strokeWidth="3.5"
               strokeLinecap="round"
             />
             <line
-              x1="100"
-              y1="110"
-              x2="127"
-              y2="90"
+              x1="110"
+              y1="120"
+              x2="139"
+              y2="98"
               stroke={indexStroke}
-              strokeWidth="2.4"
+              strokeWidth="2.5"
               strokeLinecap="round"
             />
             <line
-              x1="93"
-              y1="118"
-              x2="122"
-              y2="132"
+              x1="102"
+              y1="129"
+              x2="133"
+              y2="145"
               stroke={accentGold}
               strokeWidth="1.2"
               strokeLinecap="round"
             />
-            <circle cx="100" cy="110" r="3" fill={accentGold} />
+            <circle cx="110" cy="120" r="3.2" fill={accentGold} stroke="#111315" strokeWidth="0.7" />
           </>
         )}
       </svg>
 
-      {/* Crisp Model Nameplate + WR/category pill */}
-      <div className="w-full space-y-0.5 border-t border-white/10 pt-1.5 text-center">
-        <p className="truncate font-editorial text-[12px] leading-tight text-[#F7F4EE]">
-          {model}
-        </p>
-        <p className="truncate text-[9px] uppercase tracking-[0.14em] text-[#C4A05E]">
-          {label ?? waterResistance ?? (movementType ? movementType.replace("_", " ") : "Horology")}
-        </p>
-      </div>
+      {label ? (
+        <span className="absolute bottom-2 left-2 z-10 rounded-[3px] border border-[var(--border-hairline)] bg-[var(--bg-surface)]/85 px-1.5 py-0.5 font-mono text-[9px] font-medium uppercase tracking-wider text-[var(--text-secondary)]">
+          {label}
+        </span>
+      ) : waterResistance ? (
+        <span className="sr-only">{waterResistance}</span>
+      ) : null}
     </div>
   );
 }
@@ -570,7 +813,9 @@ export function WatchVisualCard({
   const trimmedUrl = imageUrl?.trim() ?? "";
   const verifiedLocalUrl = getVerifiedBrandModelWatchImage(slug, brand, model);
 
-  // Only allow primary URL if it is https:// OR a /watches/ photo verified to belong to this brand
+  // Strict 2-tier visual resolver:
+  // 1) Verified loadable model-accurate photograph (zero cross-brand fallback)
+  // 2) Spec-matched photorealistic layered studio SVG dial render
   const primaryUsable =
     !failed &&
     trimmedUrl.length > 0 &&
@@ -585,7 +830,7 @@ export function WatchVisualCard({
 
   return (
     <div
-      className={`relative overflow-hidden bg-[var(--watch-stage-bg,#F7F5F0)] dark:ring-1 dark:ring-inset dark:ring-white/10 ${aspectClass} ${className}`}
+      className={`relative overflow-hidden bg-[var(--watch-stage-bg,#F5F2EC)] dark:ring-1 dark:ring-inset dark:ring-white/10 ${aspectClass} ${className}`}
     >
       {displayUrl ? (
         // eslint-disable-next-line @next/next/no-img-element

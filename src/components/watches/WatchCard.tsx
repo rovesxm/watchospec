@@ -158,14 +158,15 @@ export function WatchCard({
             </Link>
           </h3>
 
-          <p className="text-xs text-[var(--text-secondary)] tabular-nums">
+          <p className="font-mono text-[11px] text-[var(--text-secondary)] tabular-nums">
             {watch.case_diameter_mm ? `${watch.case_diameter_mm} mm` : "Size N/A"}
             {" · "}
             {watch.water_resistance_display ?? "WR N/A"}
+            {watch.movement_type ? ` · ${watch.movement_type.replace("_", " ")}` : ""}
           </p>
 
           <div className="flex items-center justify-between gap-2 pt-1">
-            <p className="text-sm font-semibold text-[var(--text-primary)] tabular-nums">
+            <p className="font-mono text-sm font-semibold text-[var(--text-primary)] tabular-nums">
               {watch.price_inr !== null
                 ? formatINR(watch.price_inr)
                 : "Price N/A"}

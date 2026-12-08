@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import {
-  Cormorant_Garamond,
-  Inter,
+  JetBrains_Mono,
   Playfair_Display,
+  Plus_Jakarta_Sans,
 } from "next/font/google";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import { CompareTrayProvider } from "@/components/layout/CompareTrayContext";
@@ -17,22 +17,24 @@ import "./globals.css";
 
 const playfairDisplay = Playfair_Display({
   subsets: ["latin"],
+  weight: ["500", "600", "700"],
   variable: "--font-playfair",
   display: "swap",
   adjustFontFallback: true,
 });
 
-const cormorantGaramond = Cormorant_Garamond({
+const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
-  variable: "--font-cormorant",
+  variable: "--font-jakarta",
   display: "swap",
   adjustFontFallback: true,
 });
 
-const inter = Inter({
+const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
-  variable: "--font-inter",
+  weight: ["400", "500"],
+  variable: "--font-jetbrains-mono",
   display: "swap",
   adjustFontFallback: true,
 });
@@ -99,15 +101,15 @@ export default async function RootLayout({
 
   const fontVarsClass = [
     playfairDisplay.variable,
-    cormorantGaramond.variable,
-    inter.variable,
+    plusJakartaSans.variable,
+    jetbrainsMono.variable,
   ].join(" ");
 
   return (
     <html
       lang="en-IN"
       suppressHydrationWarning
-      className={`${fontVarsClass} bg-[#F7F4EE] dark:bg-[#0E1211]`}
+      className={`${fontVarsClass} bg-[#FAF8F5] dark:bg-[#0B0D10]`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
@@ -127,7 +129,7 @@ export default async function RootLayout({
           dangerouslySetInnerHTML={{ __html: studioCss }}
         />
       </head>
-      <body className="bg-[#F7F4EE] text-[#15181D] dark:bg-[#0E1211] dark:text-[#D5D1C8]">
+      <body className="bg-[#FAF8F5] text-[#111315] dark:bg-[#0B0D10] dark:text-[#F5F3EF]">
         <ThemeProvider>
           <CompareTrayProvider>
             <ToastProvider>

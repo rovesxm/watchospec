@@ -41,6 +41,7 @@ export function FestivalBannerSection({
 
 export function HomepageSections({
   watches,
+  totalWatchesCount,
   brands,
   trendingComparisons,
   favoriteWatchIds,
@@ -48,6 +49,7 @@ export function HomepageSections({
   dailyPoll = null,
 }: {
   watches: WatchWithRelations[];
+  totalWatchesCount?: number;
   brands: Brand[];
   trendingComparisons: TrendingComparisonView[];
   favoriteWatchIds: string[];
@@ -56,65 +58,59 @@ export function HomepageSections({
 }) {
   return (
     <div>
-      {/* 1. Featured Horology Lineup (12–16+ Watches + Interactive Filters) */}
+      {/* 1. Featured Horology Lineup */}
       <FeaturedHorologyLineup
         watches={watches}
+        totalWatchesCount={totalWatchesCount}
         favoriteWatchIds={favoriteWatchIds}
         isSignedIn={isSignedIn}
       />
 
       {/* 2. Year-End Awards Flashcards */}
-      <section className="border-y border-[var(--border-hairline)] bg-[#16302B] text-[#F7F4EE]">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-3 border-b border-white/15 pb-5 sm:flex-row sm:items-end sm:justify-between">
+      <section className="border-y border-[var(--border-hairline)] bg-[#0F3D2E] text-[#FAF8F5]">
+        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-3 border-b border-white/15 pb-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#C4A05E]">
-                02 · Annual Horology Honours
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#D4AF37]">
+                02 · Annual Honours
               </p>
-              <h2 className="mt-1 font-editorial text-2xl text-[#F7F4EE] sm:text-3xl">
-                Year-End Awards Flashcards
+              <h2 className="mt-1 font-editorial text-2xl text-[#FAF8F5] sm:text-3xl">
+                Year-End Awards
               </h2>
-              <p className="mt-1 max-w-2xl text-sm text-[#D8D3C8]">
-                Seven distinct categories curated annually by the owner. Winners
-                and runners-up publish once Phase 5 awards are finalized.
-              </p>
             </div>
             <Link
               href="/awards"
               prefetch={true}
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#C4A05E] underline underline-offset-4 hover:text-white"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#D4AF37] underline underline-offset-4 hover:text-white"
             >
-              Browse Awards archive <ArrowRight className="h-4 w-4" />
+              Awards archive <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {YEAR_END_AWARD_CATEGORIES.map((item, idx) => (
               <div
                 key={item.id}
-                className="flex flex-col justify-between rounded-[4px] border-[6px] border-[#F7F4EE] bg-[#102420] p-5 text-[#F7F4EE] transition-transform duration-150 ease-out hover:[transform:translate3d(0,-2px,0)]"
+                className="flex flex-col justify-between rounded-[6px] border border-white/15 bg-[#0B2C21] p-4 text-[#FAF8F5] transition-transform duration-150 ease-out hover:[transform:translate3d(0,-2px,0)]"
               >
                 <div>
-                  <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.14em] text-[#C4A05E]">
+                  <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.14em] text-[#D4AF37]">
                     <span>0{idx + 1}</span>
                     <span>{item.edition}</span>
                   </div>
-                  <div className="mt-4 flex items-center gap-2">
-                    <Award className="h-4 w-4 text-[#C4A05E]" />
-                    <h3 className="font-editorial text-xl text-[#F7F4EE]">
+                  <div className="mt-3 flex items-center gap-2">
+                    <Award className="h-4 w-4 shrink-0 text-[#D4AF37]" />
+                    <h3 className="font-editorial text-lg text-[#FAF8F5]">
                       {item.category}
                     </h3>
                   </div>
-                  <p className="mt-2.5 text-xs leading-relaxed text-[#D8D3C8]">
-                    {item.summary}
-                  </p>
                 </div>
 
-                <div className="mt-6 border-t border-white/15 pt-3">
+                <div className="mt-4 border-t border-white/15 pt-2.5">
                   <p className="text-[10px] uppercase tracking-[0.14em] text-[#C8C2B5]">
-                    2026 Selection
+                    {item.edition} Pick
                   </p>
-                  <p className="mt-0.5 text-sm font-medium text-[#F7F4EE]">
+                  <p className="mt-0.5 text-sm font-semibold text-[#FAF8F5]">
                     {item.winner}
                   </p>
                 </div>
@@ -125,24 +121,20 @@ export function HomepageSections({
       </section>
 
       {/* 3. Trending Comparisons */}
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
-          <div className="lg:col-span-5 space-y-4">
+      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center">
+          <div className="lg:col-span-5 space-y-3">
             <p className="editorial-kicker">03 · Comparison Engine</p>
             <h2 className="font-editorial text-2xl text-[var(--text-primary)] sm:text-3xl">
-              Side-by-side specs, highlighted by objective rules
+              Side-by-Side SpecoScore Matchups
             </h2>
-            <p className="text-sm text-[var(--text-secondary)]">
-              Compare movement, crystal, water resistance, lug-to-lug, and INR
-              value in one clean view.
-            </p>
-            <div className="flex items-center gap-3 pt-1">
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
               <ButtonLink href="/compare" variant="primary">
                 <Scale className="h-4 w-4" />
-                Open Compare Tool
+                Open Compare
               </ButtonLink>
               <ButtonLink href="/watches" variant="tertiary">
-                Pick watches from tray
+                Browse watches
               </ButtonLink>
             </div>
           </div>
@@ -203,71 +195,65 @@ export function HomepageSections({
 
           <Card
             variant="surface"
-            className="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between"
+            className="lg:col-span-6 p-5 sm:p-6 flex flex-col justify-between"
           >
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               <div className="flex items-center justify-between">
-                <span className="editorial-kicker">05 · Pro Fit Guide</span>
+                <span className="editorial-kicker">05 · Pro Mode</span>
                 <Ruler className="h-4 w-4 text-[var(--accent-text)]" />
               </div>
               <h2 className="font-editorial text-2xl text-[var(--text-primary)]">
-                Find proportions that match your wrist
+                Wrist Size &amp; Lug-to-Lug Fit
               </h2>
-              <p className="text-sm text-[var(--text-secondary)]">
-                Match your wrist size and budget to ideal case diameter and
-                lug-to-lug limits.
-              </p>
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                <Badge variant="brass">14–21 cm Wrists</Badge>
+                <Badge variant="success">Dial Matcher</Badge>
+              </div>
             </div>
-            <div className="mt-6 flex items-center justify-between border-t border-[var(--border-hairline)] pt-4">
-              <span className="text-xs text-[var(--text-secondary)]">
-                Manual calculation · No photo upload
+            <div className="mt-5 flex items-center justify-between border-t border-[var(--border-hairline)] pt-3.5">
+              <span className="font-mono text-xs text-[var(--text-secondary)]">
+                Zero upload needed
               </span>
               <ButtonLink href="/pro-fit" variant="primary" size="sm">
-                Open Pro Guide
+                Open Pro Mode
               </ButtonLink>
             </div>
           </Card>
         </div>
       </section>
 
-      {/* 5. Brand Heritage & Interactive Stories */}
+      {/* 5. Brand Heritage & Interactive Stories (Synced to all 484 Brands) */}
       <BrandHeritageShowcase dbBrands={brands} />
 
       {/* 6. Marketplace Highlights & Latest Reviews */}
       <section className="border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)]/40">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:px-8">
-          <div className="lg:col-span-6 space-y-5">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:px-8">
+          <div className="lg:col-span-6 space-y-4">
             <div className="flex items-end justify-between border-b border-[var(--border-hairline)] pb-3">
               <div>
-                <p className="editorial-kicker">07 · Watch Marketplace</p>
+                <p className="editorial-kicker">07 · Marketplace</p>
                 <h2 className="mt-1 font-editorial text-2xl text-[var(--text-primary)]">
-                  Pre-Owned Buy, Sell &amp; Rent across India
+                  Pre-Owned India Exchange
                 </h2>
               </div>
               <ButtonLink href="/marketplace" variant="tertiary">
-                Browse listings
+                Browse
               </ButtonLink>
             </div>
 
-            <Card variant="surface" className="p-5 space-y-4">
+            <Card variant="surface" className="p-4 sm:p-5 space-y-3">
               <div className="flex items-center justify-between">
-                <Badge variant="success">Authenticity Checked</Badge>
-                <span className="text-xs text-[var(--text-secondary)]">
-                  Phase 5 Live
+                <Badge variant="success">Verified Authentic</Badge>
+                <span className="font-mono text-[11px] text-[var(--text-secondary)]">
+                  28 States · 8 UTs
                 </span>
               </div>
-              <div className="space-y-1.5">
-                <p className="font-editorial text-lg text-[var(--text-primary)]">
-                  Collector listings with Box, Papers &amp; Serial checks
-                </p>
-                <p className="text-xs text-[var(--text-secondary)]">
-                  Buy, sell, or rent authentic watches pan-India across 28 States
-                  and 8 Union Territories.
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-hairline)] pt-3">
+              <p className="font-editorial text-lg text-[var(--text-primary)]">
+                Buy, Sell &amp; Rent Collector Watches
+              </p>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-3">
                 <span className="inline-flex items-center gap-1.5 text-xs text-[var(--status-success)] font-medium">
-                  <ShieldCheck className="h-3.5 w-3.5" /> Zero counterfeits or smartwatches
+                  <ShieldCheck className="h-3.5 w-3.5" /> Box, Papers &amp; Serial Check
                 </span>
                 <ButtonLink href="/marketplace" variant="primary" size="sm">
                   Open Marketplace
@@ -276,39 +262,37 @@ export function HomepageSections({
             </Card>
           </div>
 
-          <div className="lg:col-span-6 space-y-5">
+          <div className="lg:col-span-6 space-y-4">
             <div className="flex items-end justify-between border-b border-[var(--border-hairline)] pb-3">
               <div>
-                <p className="editorial-kicker">08 · Editorial Reviews</p>
+                <p className="editorial-kicker">08 · Reviews &amp; SpecoScore</p>
                 <h2 className="mt-1 font-editorial text-2xl text-[var(--text-primary)]">
-                  Long-form hands-on evaluations
+                  Editorial Evaluations
                 </h2>
               </div>
               <ButtonLink href="/reviews" variant="tertiary">
-                Read reviews
+                Reviews
               </ButtonLink>
             </div>
 
-            <Card variant="surface" className="p-5 space-y-3">
+            <Card variant="surface" className="p-4 sm:p-5 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent-text)]">
-                  <FileText className="h-3.5 w-3.5" /> SpecoScore Methodology
+                  <FileText className="h-3.5 w-3.5" /> SpecoScore System
                 </span>
-                <span className="text-xs text-[var(--text-secondary)]">
-                  Phase 5
-                </span>
+                <Badge variant="brass">9-Pillar Scale</Badge>
               </div>
               <p className="font-editorial text-lg text-[var(--text-primary)]">
-                Hands-on ratings built around finishing, comfort, and value
+                Hands-on wrist tests &amp; objective SpecoScore ratings
               </p>
               <div className="flex flex-wrap gap-3 pt-1 text-xs text-[var(--text-secondary)]">
                 <span className="inline-flex items-center gap-1">
                   <CheckCircle2 className="h-3.5 w-3.5 text-[var(--status-success)]" />
-                  Zero fabricated ratings
+                  Spec-verified data
                 </span>
                 <span className="inline-flex items-center gap-1">
                   <Tag className="h-3.5 w-3.5 text-[var(--accent-text)]" />
-                  Direct Amazon &amp; Flipkart links
+                  Amazon · Flipkart · Official
                 </span>
               </div>
             </Card>

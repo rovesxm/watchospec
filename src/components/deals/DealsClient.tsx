@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { ExternalLink, SlidersHorizontal, Tag } from "lucide-react";
 import {
   Alert,
@@ -14,7 +13,7 @@ import {
   Input,
   Select,
 } from "@/components/ui";
-import { WatchPlaceholder } from "@/components/watches/WatchPlaceholder";
+import { WatchVisualCard } from "@/components/watches/WatchVisualCard";
 import {
   computeDiscountPercent,
   filterAffiliateDeals,
@@ -240,17 +239,21 @@ export function DealsClient({
                           href={`/watches/${item.watch.slug}`}
                           className="block h-full w-full relative"
                         >
-                          {img ? (
-                            <Image
-                              src={img.public_url}
-                              alt={img.alt_text}
-                              fill
-                              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                              className="object-cover"
-                            />
-                          ) : (
-                            <WatchPlaceholder label="Image pending" />
-                          )}
+                          <WatchVisualCard
+                            imageUrl={img?.public_url ?? null}
+                            slug={item.watch.slug}
+                            brand={item.watch.brand.name}
+                            model={item.watch.name}
+                            category={item.watch.category}
+                            movementType={item.watch.movement_type}
+                            caseDiameterMm={item.watch.case_diameter_mm}
+                            waterResistance={item.watch.water_resistance_display}
+                            dialColor={item.watch.dial_color}
+                            strapMaterial={item.watch.strap_material}
+                            caseMaterial={item.watch.case_material}
+                            bezel={item.watch.bezel}
+                            aspectClass="h-full w-full"
+                          />
                         </Link>
                         <div className="absolute left-2.5 top-2.5 flex flex-wrap gap-1">
                           {item.is_sample && (

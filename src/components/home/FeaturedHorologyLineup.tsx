@@ -78,13 +78,16 @@ function matchesLineupTab(watch: WatchWithRelations, tab: LineupTab): boolean {
 
 export function FeaturedHorologyLineup({
   watches,
+  totalWatchesCount,
   favoriteWatchIds,
   isSignedIn,
 }: {
   watches: WatchWithRelations[];
+  totalWatchesCount?: number;
   favoriteWatchIds: string[];
   isSignedIn: boolean;
 }) {
+  const fullTotal = totalWatchesCount ?? watches.length;
   const [activeTab, setActiveTab] = React.useState<LineupTab>("all");
   const [activeStrap, setActiveStrap] = React.useState<StrapFilter>("all");
   const [minBudget, setMinBudget] = React.useState("");
@@ -166,18 +169,15 @@ export function FeaturedHorologyLineup({
       id="featured-lineup"
       className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8"
     >
-      <div className="flex flex-col gap-3 border-b border-[var(--border-hairline)] pb-5 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-3 border-b border-[var(--border-hairline)] pb-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="editorial-kicker">01 · Featured Horology Lineup</p>
+          <p className="editorial-kicker">01 · Featured Horology</p>
           <h2 className="mt-1 font-editorial text-2xl text-[var(--text-primary)] sm:text-3xl">
-            Traditional wristwatches curated for India
+            Curated Timepieces
           </h2>
-          <p className="mt-1 text-xs sm:text-sm text-[var(--text-secondary)]">
-            {watches.length} mechanical, automatic, solar &amp; quartz watches.
-          </p>
         </div>
         <ButtonLink href="/watches" variant="tertiary">
-          Explore full catalogue ({watches.length}) <ArrowRight className="h-4 w-4" />
+          Explore all {fullTotal.toLocaleString("en-IN")} watches <ArrowRight className="h-4 w-4" />
         </ButtonLink>
       </div>
 
