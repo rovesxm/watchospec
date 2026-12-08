@@ -90,7 +90,7 @@ export function CompareClient({
   const { amazonTag, flipkartId } = useStoreTags();
   const { pushToast } = useToast();
   const comparisonSectionRef = React.useRef<HTMLElement | null>(null);
-  const shouldAutoScrollRef = React.useRef(false);
+  const shouldAutoScrollRef = React.useRef(initialSlugs.length >= 2);
 
   const [remoteWatchMap, setRemoteWatchMap] = React.useState<
     Record<string, WatchWithRelations>
@@ -188,6 +188,7 @@ export function CompareClient({
             if (list.length >= 2) {
               const w1 = list[0]!;
               const w2 = list[1]!;
+              shouldAutoScrollRef.current = true;
               setSelectionA(makeCatalogueSelection(w1));
               setQueryA(`${w1.brand.name} ${w1.name}`);
               setSelectionB(makeCatalogueSelection(w2));
@@ -209,6 +210,7 @@ export function CompareClient({
       if (fromTray.length >= 2) {
         const w1 = fromTray[0]!;
         const w2 = fromTray[1]!;
+        shouldAutoScrollRef.current = true;
         setSelectionA(makeCatalogueSelection(w1));
         setQueryA(`${w1.brand.name} ${w1.name}`);
         setSelectionB(makeCatalogueSelection(w2));
@@ -442,6 +444,15 @@ export function CompareClient({
     return evaluateComparison(activeWatches, weights);
   }, [activeWatches, weights]);
 
+  const scrollToComparisonResults = React.useCallback(() => {
+    window.requestAnimationFrame(() => {
+      comparisonSectionRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    });
+  }, []);
+
   React.useEffect(() => {
     if (!comparison || !shouldAutoScrollRef.current) return;
     shouldAutoScrollRef.current = false;
@@ -525,12 +536,14 @@ export function CompareClient({
     if (selectionA?.kind === "catalogue" && selectionB?.kind === "catalogue") {
       setLiveItems(null);
       syncCatalogueUrl(selectionA.slug, selectionB.slug, extraSlugs);
+      scrollToComparisonResults();
       return;
     }
     await runCompareLive(
       selectionQueryText(selectionA, queryA),
       selectionQueryText(selectionB, queryB)
     );
+    scrollToComparisonResults();
   };
 
   const handleImportToCatalogue = async (
@@ -788,6 +801,7 @@ export function CompareClient({
                   setLiveItems(null);
                   setLiveError(null);
                   syncCatalogueUrl(wA.slug, wB.slug, []);
+                  scrollToComparisonResults();
                   return;
                 }
                 setQueryA(pair.q1);
@@ -795,6 +809,7 @@ export function CompareClient({
                 setSelectionA({ kind: "ai_custom", label: pair.q1, query: pair.q1 });
                 setSelectionB({ kind: "ai_custom", label: pair.q2, query: pair.q2 });
                 void runCompareLive(pair.q1, pair.q2);
+                scrollToComparisonResults();
               }}
               className="rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2.5 py-1 hover:border-[#A8864A] hover:text-[var(--text-primary)]"
             >
@@ -856,6 +871,7 @@ export function CompareClient({
       {/* 2. Side-by-Side Comparison Matrix */}
       {comparison && (
         <section
+          id="comparison-results"
           ref={comparisonSectionRef}
           aria-label="Watch Comparison Table"
           className="scroll-mt-24 space-y-3"

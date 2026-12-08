@@ -10,6 +10,7 @@ import {
   Scale,
   Search,
   ShieldCheck,
+  Sparkles,
   Trash2,
   User,
   X,
@@ -30,7 +31,6 @@ const MAIN_LINKS = [
 const MORE_LINKS = [
   { href: "/deals", label: "Deals", desc: "Owner-curated Indian store offers" },
   { href: "/brands", label: "Brands", desc: "484+ A–Z heritage watchmakers" },
-  { href: "/pro-fit", label: "Pro Fit", desc: "Wrist size & lug-to-lug guide" },
 ] as const;
 
 export interface NavbarUser {
@@ -245,7 +245,24 @@ export function Navbar({
               );
             })}
 
-            {/* Clean More Dropdown (Deals, Brands, Pro Fit) */}
+            {/* Highlighted Standout Pro Mode Pill in Main Navbar */}
+            <Link
+              href="/pro-fit"
+              prefetch={true}
+              className={`inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors duration-150 ${
+                pathname.startsWith("/pro-fit")
+                  ? "border-[#B08D4F] bg-[#B08D4F]/20 text-[var(--text-primary)] dark:border-[#D4B27A] dark:bg-[#D4B27A]/22"
+                  : "border-[#B08D4F]/75 bg-[#B08D4F]/12 text-[var(--text-primary)] hover:border-[#B08D4F] hover:bg-[#B08D4F]/20 dark:border-[#D4B27A]/70 dark:bg-[#D4B27A]/14 dark:hover:border-[#D4B27A] dark:hover:bg-[#D4B27A]/22"
+              }`}
+            >
+              <Sparkles
+                className="h-3.5 w-3.5 text-[#B08D4F] dark:text-[#D4B27A]"
+                strokeWidth={1.5}
+              />
+              <span>Pro Mode</span>
+            </Link>
+
+            {/* Clean More Dropdown (Deals, Brands) */}
             <div ref={moreRef} className="relative">
               <button
                 type="button"

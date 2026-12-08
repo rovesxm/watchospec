@@ -1,4 +1,5 @@
 import { HomeHero } from "@/components/home/HomeHero";
+import { ProModeSpotlight } from "@/components/home/ProModeSpotlight";
 import {
   FestivalBannerSection,
   HomepageSections,
@@ -44,6 +45,7 @@ export default async function HomePage() {
         totalWatches={watches.length}
         totalBrands={brands.length}
       />
+      <ProModeSpotlight />
       <HomepageSections
         watches={featuredLineup}
         totalWatchesCount={watches.length}

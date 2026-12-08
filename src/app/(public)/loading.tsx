@@ -31,6 +31,11 @@ export default function HomeLoading() {
         </div>
       </section>
 
+      {/* Pro Mode Spotlight Skeleton */}
+      <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
+        <div className="h-20 rounded-2xl border border-[#B08D4F]/30 bg-[var(--bg-surface)]" />
+      </div>
+
       {/* Featured Lineup Skeleton */}
       <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-16 space-y-6">
         <div className="flex flex-col gap-3 border-b border-black/10 pb-4 dark:border-white/10 sm:flex-row sm:items-end sm:justify-between">
