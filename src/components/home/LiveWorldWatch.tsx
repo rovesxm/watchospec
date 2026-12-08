@@ -401,15 +401,15 @@ export function LiveWorldWatch() {
   return (
     <div
       aria-label="Live World-Time Watch"
-      className="mx-auto w-full max-w-[340px] rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 shadow-sm"
+      className="mx-auto w-full max-w-[390px] rounded-[16px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 shadow-[0_6px_24px_rgba(31,42,46,0.06)] transition-[border-color,box-shadow] duration-200 hover:border-[var(--accent-gold)] dark:shadow-[0_8px_28px_rgba(16,24,21,0.45)]"
     >
       {/* Top Header + Automatic/Quartz Segmented Toggle */}
       <div className="flex items-center justify-between gap-2 pb-3">
         <div className="min-w-0">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-secondary)]">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--accent-gold)]">
             Live Calibre
           </p>
-          <p className="truncate text-xs font-semibold text-[var(--text-primary)] tabular-nums">
+          <p className="font-mono truncate text-sm font-semibold text-[var(--text-primary)] tabular-nums">
             <span ref={digitalTimeRef}>--:--:--</span>
           </p>
         </div>
@@ -423,9 +423,9 @@ export function LiveWorldWatch() {
             type="button"
             aria-pressed={movementMode === "automatic"}
             onClick={() => setMovementMode("automatic")}
-            className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors duration-150 ${
+            className={`rounded-full px-3 py-1 text-[11px] font-medium transition-colors duration-150 ${
               movementMode === "automatic"
-                ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs"
+                ? "bg-[var(--brand-deep)] text-[var(--active-chip-gold,#E4C98B)] shadow-xs"
                 : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             }`}
           >
@@ -435,9 +435,9 @@ export function LiveWorldWatch() {
             type="button"
             aria-pressed={movementMode === "quartz"}
             onClick={() => setMovementMode("quartz")}
-            className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors duration-150 ${
+            className={`rounded-full px-3 py-1 text-[11px] font-medium transition-colors duration-150 ${
               movementMode === "quartz"
-                ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs"
+                ? "bg-[var(--brand-deep)] text-[var(--active-chip-gold,#E4C98B)] shadow-xs"
                 : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             }`}
           >
@@ -447,47 +447,42 @@ export function LiveWorldWatch() {
       </div>
 
       {/* Minimalist Swiss Dial SVG */}
-      <div className="mx-auto flex items-center justify-center py-1">
+      <div className="mx-auto flex items-center justify-center py-2">
         <svg
           viewBox="0 0 200 200"
-          className="h-44 w-44 sm:h-48 sm:w-48 select-none"
+          className="h-52 w-52 sm:h-60 sm:w-60 select-none"
           role="img"
           aria-label={`Analog Swiss watch displaying time in ${activeOption.displayLabel} in ${movementMode} mode`}
         >
           <defs>
             <linearGradient id="watchBezelSteel" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#D4D4D8" />
-              <stop offset="45%" stopColor="#71717A" />
-              <stop offset="100%" stopColor="#27272A" />
+              <stop offset="0%" stopColor="#D4C7AE" />
+              <stop offset="45%" stopColor="#7A7F7B" />
+              <stop offset="100%" stopColor="#26332E" />
             </linearGradient>
             <radialGradient id="watchDialSheen" cx="35%" cy="30%" r="75%">
-              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.06" />
-              <stop offset="100%" stopColor="#000000" stopOpacity="0.08" />
+              <stop offset="0%" stopColor="#EDE8DC" stopOpacity="0.08" />
+              <stop offset="100%" stopColor="#14342B" stopOpacity="0.06" />
             </radialGradient>
           </defs>
 
-          {/* Outer brushed steel / obsidian bezel */}
-          <circle
-            cx="100"
-            cy="100"
-            r="96"
-            fill="url(#watchBezelSteel)"
-          />
+          {/* Outer brushed metallic / obsidian bezel */}
+          <circle cx="100" cy="100" r="96" fill="url(#watchBezelSteel)" />
           <circle
             cx="100"
             cy="100"
             r="89"
-            className="fill-[#141416] dark:fill-[#0E0E10]"
-            stroke="#52525B"
-            strokeWidth="0.75"
+            className="fill-[#14342B] dark:fill-[#101815]"
+            stroke="#B08D4F"
+            strokeWidth="0.8"
           />
 
-          {/* Matte dial face */}
+          {/* Matte dial face (Zero pure black or white) */}
           <circle
             cx="100"
             cy="100"
             r="84"
-            className="fill-[#FAFAFA] dark:fill-[#161618]"
+            className="fill-[#F6F3EC] dark:fill-[#17221E]"
           />
           <circle cx="100" cy="100" r="84" fill="url(#watchDialSheen)" />
 
@@ -500,9 +495,9 @@ export function LiveWorldWatch() {
                 x1="100"
                 y1="19"
                 x2="100"
-                y2={isMajor ? "24" : "22"}
+                y2={isMajor ? "24.5" : "22"}
                 strokeWidth={isMajor ? "1.1" : "0.6"}
-                className="stroke-[#71717A] dark:stroke-[#71717A]"
+                className="stroke-[#6B7378] dark:stroke-[#9BA7A2]"
                 transform={`rotate(${deg} 100 100)`}
               />
             );
@@ -515,20 +510,20 @@ export function LiveWorldWatch() {
               return (
                 <g key={deg}>
                   <rect
-                    x="96.8"
+                    x="96.6"
                     y="26"
-                    width="2.4"
+                    width="2.6"
                     height="12"
                     rx="0.6"
-                    className="fill-[#18181B] dark:fill-[#E4E4E7]"
+                    className="fill-[#14342B] dark:fill-[#D4B27A]"
                   />
                   <rect
                     x="100.8"
                     y="26"
-                    width="2.4"
+                    width="2.6"
                     height="12"
                     rx="0.6"
-                    className="fill-[#18181B] dark:fill-[#E4E4E7]"
+                    className="fill-[#14342B] dark:fill-[#D4B27A]"
                   />
                 </g>
               );
@@ -541,63 +536,63 @@ export function LiveWorldWatch() {
                 width="2.8"
                 height="10.5"
                 rx="0.6"
-                className="fill-[#27272A] dark:fill-[#D4D4D8]"
+                className="fill-[#1F2A2E] dark:fill-[#EDE8DC]"
                 transform={`rotate(${deg} 100 100)`}
               />
             );
           })}
 
-          {/* Subtle Date Window at 3 o'clock */}
+          {/* Crisp Date Window at 3 o'clock */}
           <rect
-            x="151"
-            y="92.5"
-            width="19"
-            height="15"
-            rx="2"
-            className="fill-[#F4F4F5] stroke-[#D4D4D8] dark:fill-[#27272A] dark:stroke-[#3F3F46]"
+            x="150"
+            y="92"
+            width="20"
+            height="16"
+            rx="2.5"
+            className="fill-[#EFEAE0] stroke-[#B08D4F] dark:fill-[#1E2C27] dark:stroke-[#D4B27A]"
             strokeWidth="0.9"
           />
           <text
             ref={dateWindowRef}
-            x="160.5"
-            y="103"
+            x="160"
+            y="103.5"
             textAnchor="middle"
-            fontSize="9"
+            fontSize="9.5"
             fontWeight="600"
-            className="fill-[#18181B] dark:fill-[#F4F4F5] tabular-nums"
+            className="font-mono fill-[#1F2A2E] dark:fill-[#EDE8DC] tabular-nums"
           >
             --
           </text>
 
-          {/* Dial Micro-Branding */}
+          {/* Legible Dial Inscription */}
           <text
             x="100"
             y="62"
             textAnchor="middle"
-            fontSize="6.5"
+            fontSize="7.6"
             fontWeight="700"
             letterSpacing="1.6"
-            className="fill-[#18181B] dark:fill-[#F4F4F5]"
+            className="fill-[#14342B] dark:fill-[#D4B27A]"
           >
             WATCHOSPEC
           </text>
           <text
             x="100"
-            y="142"
+            y="141"
             textAnchor="middle"
-            fontSize="5.2"
+            fontSize="6.8"
             fontWeight="600"
-            letterSpacing="1.2"
-            className="fill-[#71717A] dark:fill-[#A1A1AA]"
+            letterSpacing="1.1"
+            className="font-mono fill-[#4B555B] dark:fill-[#C9C3B4]"
           >
-            {movementMode === "automatic" ? "28,800 VPH · 8 BPS" : "QUARTZ · 1 HZ"}
+            {movementMode === "automatic" ? "28,800 VPH" : "QUARTZ · 1 HZ"}
           </text>
 
           {/* Hour Hand */}
           <g ref={hourHandRef}>
             <polygon
-              points="97.5,104 98.3,53 100,48 101.7,53 102.5,104"
-              className="fill-[#18181B] dark:fill-[#F4F4F5]"
+              points="97.4,104 98.2,53 100,48 101.8,53 102.6,104"
+              className="fill-[#14342B] dark:fill-[#EDE8DC]"
             />
           </g>
 
@@ -605,7 +600,7 @@ export function LiveWorldWatch() {
           <g ref={minuteHandRef}>
             <polygon
               points="98.2,106 98.8,34 100,29 101.2,34 101.8,106"
-              className="fill-[#27272A] dark:fill-[#E4E4E7]"
+              className="fill-[#1F2A2E] dark:fill-[#EDE8DC]"
             />
           </g>
 
@@ -616,11 +611,11 @@ export function LiveWorldWatch() {
               y1="118"
               x2="100"
               y2="25"
-              stroke="#DC2626"
-              strokeWidth="1.15"
+              stroke="#B08D4F"
+              strokeWidth="1.35"
               strokeLinecap="round"
             />
-            <circle cx="100" cy="116" r="2.2" fill="#DC2626" />
+            <circle cx="100" cy="116" r="2.3" fill="#B08D4F" />
           </g>
 
           {/* Precision Center Pinion */}
@@ -628,28 +623,28 @@ export function LiveWorldWatch() {
             cx="100"
             cy="100"
             r="3.8"
-            className="fill-[#18181B] stroke-[#D4D4D8] dark:fill-[#F4F4F5] dark:stroke-[#52525B]"
+            className="fill-[#14342B] stroke-[#B08D4F] dark:fill-[#EDE8DC] dark:stroke-[#D4B27A]"
             strokeWidth="1"
           />
         </svg>
       </div>
 
       {/* All Countries & World Timezones Searchable Selector */}
-      <div ref={dropdownRef} className="relative mt-2.5">
+      <div ref={dropdownRef} className="relative mt-3">
         <button
           type="button"
           onClick={() => setDropdownOpen((prev) => !prev)}
           aria-haspopup="listbox"
           aria-expanded={dropdownOpen}
           aria-label="Select world country or timezone"
-          className="flex h-9 w-full items-center justify-between gap-2 rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3 text-left text-xs text-[var(--text-primary)] transition-colors hover:border-[var(--text-primary)]/35"
+          className="flex h-10 w-full items-center justify-between gap-2 rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3 text-left text-xs text-[var(--text-primary)] transition-colors hover:border-[var(--accent-gold)]"
         >
           <span className="flex min-w-0 items-center gap-2">
             <Globe
-              className="h-3.5 w-3.5 shrink-0 text-[var(--text-secondary)]"
+              className="h-3.5 w-3.5 shrink-0 text-[var(--accent-gold)]"
               strokeWidth={1.5}
             />
-            <span className="truncate font-medium tabular-nums">
+            <span className="font-mono truncate font-medium tabular-nums">
               {activeOption.displayLabel}
             </span>
           </span>
@@ -662,10 +657,10 @@ export function LiveWorldWatch() {
         </button>
 
         {dropdownOpen && (
-          <div className="absolute bottom-full left-0 right-0 z-50 mb-1.5 overflow-hidden rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-xl">
+          <div className="absolute bottom-full left-0 right-0 z-50 mb-1.5 overflow-hidden rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-xl">
             <div className="flex items-center gap-2 border-b border-[var(--border-hairline)] px-2.5 py-2">
               <Search
-                className="h-3.5 w-3.5 shrink-0 text-[var(--text-secondary)]"
+                className="h-3.5 w-3.5 shrink-0 text-[var(--accent-gold)]"
                 strokeWidth={1.5}
               />
               <input
@@ -702,18 +697,18 @@ export function LiveWorldWatch() {
                           setDropdownOpen(false);
                           setZoneQuery("");
                         }}
-                        className={`flex w-full items-center justify-between gap-2 rounded-[5px] px-2.5 py-1.5 text-left text-xs transition-colors ${
+                        className={`flex w-full items-center justify-between gap-2 rounded-[6px] px-2.5 py-1.5 text-left text-xs transition-colors ${
                           isSelected
                             ? "bg-[var(--bg-subtle)] font-semibold text-[var(--text-primary)]"
                             : "text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
                         }`}
                       >
-                        <span className="truncate tabular-nums">
+                        <span className="font-mono truncate tabular-nums">
                           {opt.displayLabel}
                         </span>
                         {isSelected && (
                           <Check
-                            className="h-3.5 w-3.5 shrink-0 text-[var(--text-primary)]"
+                            className="h-3.5 w-3.5 shrink-0 text-[var(--accent-gold)]"
                             strokeWidth={1.5}
                           />
                         )}

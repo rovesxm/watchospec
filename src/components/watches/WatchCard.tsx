@@ -90,10 +90,10 @@ function WatchCardComponent({
     : "Watch";
 
   return (
-    <article className="card-cv-auto group flex flex-col justify-between overflow-hidden rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] transition-[transform,box-shadow,border-color] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-md hover:border-[var(--text-primary)]/25">
+    <article className="card-cv-auto group flex flex-col justify-between overflow-hidden rounded-[14px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[0_2px_10px_rgba(31,42,46,0.04)] transition-[transform,box-shadow,border-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-[var(--accent-gold)] hover:shadow-md dark:shadow-[0_4px_16px_rgba(16,24,21,0.35)]">
       <div>
-        {/* Square #F5F5F7 studio image stage with subtle favorite icon only */}
-        <div className="relative overflow-hidden border-b border-[var(--border-hairline)] bg-[#F5F5F7] dark:bg-[#18181B]">
+        {/* Square studio image stage with subtle favorite icon only */}
+        <div className="relative overflow-hidden border-b border-[var(--border-hairline)] bg-[#EFEAE0]/60 dark:bg-[#1E2C27]">
           <Link href={`/watches/${watch.slug}`} prefetch={true} className="block">
             <WatchVisualCard
               imageUrl={primaryImage?.public_url ?? null}
@@ -145,7 +145,7 @@ function WatchCardComponent({
             </Link>
           </h3>
 
-          <p className="truncate text-xs text-[var(--text-secondary)] tabular-nums capitalize">
+          <p className="font-mono truncate text-xs text-[var(--text-secondary)] tabular-nums capitalize">
             {watch.case_diameter_mm ? `${watch.case_diameter_mm} mm` : "Size N/A"}
             {" · "}
             {watch.water_resistance_m ? `${watch.water_resistance_m} m` : "WR N/A"}
@@ -154,13 +154,13 @@ function WatchCardComponent({
           </p>
 
           <div className="flex items-center justify-between gap-2 pt-1.5">
-            <p className="text-[15px] font-bold text-[var(--text-primary)] tabular-nums">
+            <p className="font-mono text-[15px] font-bold text-[var(--text-primary)] tabular-nums">
               {watch.price_inr !== null
                 ? formatINR(watch.price_inr)
                 : "Price N/A"}
             </p>
             {scoreValue !== null && (
-              <span className="inline-flex items-center rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2 py-0.5 text-[11px] font-semibold text-[var(--text-primary)] tabular-nums">
+              <span className="font-mono inline-flex items-center rounded-[6px] border border-[var(--accent-gold)]/40 bg-[var(--bg-subtle)] px-2 py-0.5 text-[11px] font-semibold text-[var(--text-primary)] tabular-nums">
                 SpecoScore {Math.round(scoreValue)}
               </span>
             )}
@@ -168,24 +168,24 @@ function WatchCardComponent({
         </div>
       </div>
 
-      {/* 2 Clean Footer Actions: Compare (outline) + View Specs (solid neutral) */}
+      {/* 2 Clean Footer Actions: Compare (outline) + View Specs (solid primary green) */}
       <div className="grid grid-cols-2 gap-2 border-t border-[var(--border-hairline)] p-3">
         <button
           type="button"
           onClick={handleToggleCompare}
-          className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-[6px] border px-2.5 text-xs font-medium transition-colors duration-150 ${
+          className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-[8px] border px-2.5 text-xs font-medium transition-colors duration-150 ${
             inCompare
-              ? "border-[var(--brand-deep)] bg-[var(--bg-subtle)] font-semibold text-[var(--text-primary)]"
-              : "border-[var(--border-hairline)] bg-transparent text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+              ? "border-[var(--accent-gold)] bg-[var(--bg-subtle)] font-semibold text-[var(--text-primary)]"
+              : "border-[var(--border-hairline)] bg-transparent text-[var(--text-primary)] hover:border-[var(--accent-gold)] hover:bg-[var(--bg-subtle)]"
           }`}
         >
           {inCompare ? (
             <>
-              <Check className="h-3.5 w-3.5" strokeWidth={1.5} /> In Tray
+              <Check className="h-3.5 w-3.5 text-[var(--accent-gold)]" strokeWidth={1.5} /> In Tray
             </>
           ) : (
             <>
-              <Plus className="h-3.5 w-3.5" strokeWidth={1.5} /> Compare
+              <Plus className="h-3.5 w-3.5 text-[var(--accent-gold)]" strokeWidth={1.5} /> Compare
             </>
           )}
         </button>
@@ -193,7 +193,7 @@ function WatchCardComponent({
         <Link
           href={`/watches/${watch.slug}`}
           prefetch={true}
-          className="inline-flex h-9 items-center justify-center rounded-[6px] bg-[var(--brand-deep)] px-2.5 text-xs font-semibold text-[var(--brand-deep-foreground)] transition-opacity duration-150 hover:opacity-90"
+          className="inline-flex h-9 items-center justify-center rounded-[8px] bg-[var(--brand-deep)] px-2.5 text-xs font-semibold text-[var(--brand-deep-foreground)] transition-colors duration-150 hover:bg-[var(--brand-deep-hover)]"
         >
           View Specs
         </Link>

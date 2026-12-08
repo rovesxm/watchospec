@@ -11,10 +11,10 @@ export function Footer({ settings }: { settings: SiteSettings }) {
           {/* Brand summary */}
           <div className="md:col-span-5 space-y-3">
             <div className="flex items-baseline gap-2">
-              <span className="text-xl font-bold tracking-tight text-[var(--text-primary)]">
+              <span className="font-editorial text-xl font-semibold tracking-tight text-[var(--text-primary)]">
                 WatchoSpec
               </span>
-              <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--text-secondary)]">
+              <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--accent-gold)]">
                 India
               </span>
             </div>

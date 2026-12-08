@@ -3,8 +3,8 @@
 
 @theme inline {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-serif: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-serif: var(--font-fraunces), "Playfair Display", Georgia, serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --color-bg-primary: var(--bg-primary);
   --color-bg-surface: var(--bg-surface);
@@ -13,6 +13,7 @@
   --color-text-secondary: var(--text-secondary);
   --color-border-hairline: var(--border-hairline);
   --color-accent: var(--accent-color);
+  --color-accent-gold: var(--accent-gold);
   --color-accent-hover: var(--accent-hover);
   --color-accent-text: var(--accent-text);
   --color-brand-deep: var(--brand-deep);
@@ -29,74 +30,81 @@
 :root,
 [data-theme="light"] {
   color-scheme: light;
-  --bg-primary: #FFFFFF;
+  --bg-primary: #F6F3EC;
   --bg-surface: #FFFFFF;
-  --bg-subtle: #F5F5F7;
-  --text-primary: #111111;
-  --text-secondary: #6B7280;
-  --border-hairline: #E5E7EB;
+  --bg-subtle: #EFEAE0;
+  --text-primary: #1F2A2E;
+  --text-secondary: #6B7378;
+  --heading-color: #1F2A2E;
+  --body-color: #1F2A2E;
+  --muted-color: #6B7378;
+  --border-hairline: #E4DECF;
 
-  --accent-color: #111111;
-  --accent-hover: #262626;
-  --accent-text: #111111;
+  --accent-color: #B08D4F;
+  --accent-gold: #B08D4F;
+  --accent-hover: #967339;
+  --accent-text: #B08D4F;
+  --active-chip-gold: #E4C98B;
 
-  --brand-deep: #111111;
-  --brand-deep-hover: #262626;
-  --brand-deep-foreground: #FFFFFF;
-  --header-bg: #FFFFFF;
-  --watch-stage-bg: #F5F5F7;
+  --brand-deep: #14342B;
+  --brand-deep-hover: #1D4A3D;
+  --brand-deep-foreground: #F6F3EC;
+  --header-bg: #F6F3EC;
+  --watch-stage-bg: #EFEAE0;
 
   --status-success: #15803D;
-  --status-success-bg: #ECFDF5;
+  --status-success-bg: #EAF5EE;
   --status-warning: #B45309;
-  --status-warning-bg: #FFFBEB;
+  --status-warning-bg: #FDF4E3;
   --status-danger: #B91C1C;
-  --status-danger-bg: #FEF2F2;
+  --status-danger-bg: #FCEEEE;
   --status-info: #1D4ED8;
-  --status-info-bg: #EFF6FF;
+  --status-info-bg: #EDF3FC;
 
-  --winner-fill: #15803D;
-  --winner-tint: #ECFDF5;
-  --winner-text: #166534;
+  --winner-fill: #14342B;
+  --winner-tint: #EAF5EE;
+  --winner-text: #14342B;
 }
 
 html.dark,
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg-primary: #0A0A0A;
-  --bg-surface: #141414;
-  --bg-subtle: #1A1A1A;
-  --header-bg: #0A0A0A;
-  --watch-stage-bg: #1A1A1A;
-  --text-primary: #F5F5F7;
-  --text-secondary: #9CA3AF;
-  --heading-color: #F5F5F7;
-  --body-color: #F5F5F7;
-  --muted-color: #9CA3AF;
-  --border-hairline: #262626;
+  --bg-primary: #101815;
+  --bg-surface: #17221E;
+  --bg-subtle: #1E2C27;
+  --header-bg: #101815;
+  --watch-stage-bg: #1E2C27;
+  --text-primary: #EDE8DC;
+  --text-secondary: #9BA7A2;
+  --heading-color: #EDE8DC;
+  --body-color: #EDE8DC;
+  --muted-color: #9BA7A2;
+  --border-hairline: #26332E;
 
-  --accent-color: #FFFFFF;
-  --accent-hover: #E5E7EB;
-  --accent-text: #F5F5F7;
-  --badge-bg: #1F1F1F;
-  --badge-text-color: #F5F5F7;
+  --accent-color: #D4B27A;
+  --accent-gold: #D4B27A;
+  --accent-hover: #E0C493;
+  --accent-text: #D4B27A;
+  --active-chip-gold: #E5C992;
+  --badge-bg: #1E2C27;
+  --badge-text-color: #D4B27A;
 
-  --brand-deep: #FFFFFF;
-  --brand-deep-hover: #E5E7EB;
-  --brand-deep-foreground: #111111;
+  --brand-deep: #2E6B56;
+  --brand-deep-hover: #388067;
+  --brand-deep-foreground: #EDE8DC;
 
   --status-success: #4ADE80;
-  --status-success-bg: #102A1D;
+  --status-success-bg: #172E23;
   --status-warning: #FBBF24;
-  --status-warning-bg: #29200C;
+  --status-warning-bg: #2B2412;
   --status-danger: #F87171;
-  --status-danger-bg: #2B1313;
+  --status-danger-bg: #2E1919;
   --status-info: #60A5FA;
-  --status-info-bg: #122036;
+  --status-info-bg: #172638;
 
-  --winner-fill: #22C55E;
-  --winner-tint: #102A1D;
-  --winner-text: #86EFAC;
+  --winner-fill: #2E6B56;
+  --winner-tint: #172E23;
+  --winner-text: #9FE2BF;
 }
 
 @layer base {
@@ -118,19 +126,30 @@ html.dark,
     overflow-x: hidden;
   }
 
-  h1, h2, h3, h4, .font-editorial {
-    font-family: var(--font-sans);
+  h1, h2, .font-editorial {
+    font-family: var(--font-heading, var(--font-serif));
     color: var(--heading-color, var(--text-primary));
     letter-spacing: -0.02em;
     font-weight: 600;
   }
 
-  .font-banner {
+  h3, h4 {
     font-family: var(--font-sans);
+    color: var(--heading-color, var(--text-primary));
+    letter-spacing: -0.015em;
+  }
+
+  .font-banner {
+    font-family: var(--font-serif);
+  }
+
+  .font-mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
   }
 
   :focus-visible {
-    outline: 2px solid var(--accent-color);
+    outline: 2px solid var(--accent-gold);
     outline-offset: 2px;
   }
 }
@@ -146,9 +165,9 @@ html.dark,
 .editorial-kicker {
   font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--accent-text);
+  color: var(--accent-gold);
 }
 
 /* Skip off-screen card layout/paint until scrolled into view */

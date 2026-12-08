@@ -50,18 +50,18 @@ function TypographicStudioFrame({
 
   return (
     <div
-      className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[#F5F5F7] px-4 text-center dark:bg-[#18181B]"
+      className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[#EFEAE0]/60 px-4 text-center dark:bg-[#1E2C27]"
       aria-label={`${brand} ${model} studio placeholder`}
     >
       <Watch
-        className="h-6 w-6 text-[#9CA3AF] dark:text-[#71717A]"
+        className="h-6 w-6 text-[#6B7378] dark:text-[#9BA7A2]"
         strokeWidth={1.5}
       />
       <div className="w-full max-w-[180px] space-y-0.5">
-        <p className="truncate text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6B7280] dark:text-[#A1A1AA]">
+        <p className="truncate text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6B7378] dark:text-[#9BA7A2]">
           {brand}
         </p>
-        <p className="truncate text-[10px] font-medium text-[#9CA3AF] tabular-nums dark:text-[#71717A]">
+        <p className="font-mono truncate text-[10px] font-medium text-[#6B7378] tabular-nums dark:text-[#9BA7A2]">
           {refText}
         </p>
       </div>
@@ -121,7 +121,7 @@ export function WatchVisualCard({
 
   return (
     <div
-      className={`relative overflow-hidden bg-[#F5F5F7] dark:bg-[#18181B] ${aspectClass} ${className}`}
+      className={`relative overflow-hidden bg-[#EFEAE0]/60 dark:bg-[#1E2C27] ${aspectClass} ${className}`}
     >
       {displayUrl ? (
         // eslint-disable-next-line @next/next/no-img-element

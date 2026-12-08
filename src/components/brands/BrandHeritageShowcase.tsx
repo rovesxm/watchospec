@@ -165,10 +165,10 @@ export function BrandHeritageShowcase({
             setSearchQuery("");
             setLetter("featured");
           }}
-          className={`rounded-[4px] border px-2.5 py-1 text-xs font-medium transition-opacity duration-150 ${
+          className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors duration-150 ${
             !searchQuery && letter === "featured"
-              ? "border-[var(--brand-deep)] bg-[var(--brand-deep)] text-[var(--brand-deep-foreground)]"
-              : "border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              ? "border-[var(--accent-gold)] bg-[var(--brand-deep)] text-[var(--active-chip-gold,#E4C98B)]"
+              : "border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent-gold)] hover:text-[var(--text-primary)]"
           }`}
         >
           Icons
@@ -179,10 +179,10 @@ export function BrandHeritageShowcase({
             setSearchQuery("");
             setLetter("all");
           }}
-          className={`rounded-[4px] border px-2.5 py-1 text-xs font-medium transition-opacity duration-150 ${
+          className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors duration-150 ${
             !searchQuery && letter === "all"
-              ? "border-[var(--brand-deep)] bg-[var(--brand-deep)] text-[var(--brand-deep-foreground)]"
-              : "border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              ? "border-[var(--accent-gold)] bg-[var(--brand-deep)] text-[var(--active-chip-gold,#E4C98B)]"
+              : "border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent-gold)] hover:text-[var(--text-primary)]"
           }`}
         >
           All ({mergedStories.length})
@@ -195,10 +195,10 @@ export function BrandHeritageShowcase({
               setSearchQuery("");
               setLetter(l);
             }}
-            className={`rounded-[4px] border px-2 py-1 text-xs font-medium transition-opacity duration-150 ${
+            className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors duration-150 ${
               !searchQuery && letter === l
-                ? "border-[var(--brand-deep)] bg-[var(--brand-deep)] text-[var(--brand-deep-foreground)]"
-                : "border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                ? "border-[var(--accent-gold)] bg-[var(--brand-deep)] text-[var(--active-chip-gold,#E4C98B)]"
+                : "border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent-gold)] hover:text-[var(--text-primary)]"
             }`}
           >
             {l}
@@ -210,7 +210,7 @@ export function BrandHeritageShowcase({
         {visibleStories.map((story) => (
           <div
             key={story.slug}
-            className="flex flex-col justify-between rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 transition-opacity duration-150 hover:border-[var(--accent-color)]"
+            className="flex flex-col justify-between rounded-[14px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 shadow-[0_2px_10px_rgba(31,42,46,0.04)] transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-[var(--accent-gold)] hover:shadow-md dark:shadow-[0_4px_16px_rgba(16,24,21,0.35)]"
           >
             <div className="space-y-1.5">
               <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--text-secondary)]">

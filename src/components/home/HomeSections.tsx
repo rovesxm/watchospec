@@ -20,6 +20,7 @@ import type {
 } from "@/types/database";
 import type { TrendingComparisonView } from "@/lib/data/comparisons";
 
+import type { LineupTabCounts } from "@/lib/domain/lineup";
 import { DailyVoteBox } from "./DailyVoteBox";
 import { FeaturedHorologyLineup } from "./FeaturedHorologyLineup";
 import { FestivalBanner } from "./FestivalBanner";
@@ -42,6 +43,7 @@ export function FestivalBannerSection({
 export function HomepageSections({
   watches,
   totalWatchesCount,
+  tabCounts,
   brands,
   trendingComparisons,
   favoriteWatchIds,
@@ -50,6 +52,7 @@ export function HomepageSections({
 }: {
   watches: WatchWithRelations[];
   totalWatchesCount?: number;
+  tabCounts?: LineupTabCounts;
   brands: Brand[];
   trendingComparisons: TrendingComparisonView[];
   favoriteWatchIds: string[];
@@ -62,24 +65,25 @@ export function HomepageSections({
       <FeaturedHorologyLineup
         watches={watches}
         totalWatchesCount={totalWatchesCount}
+        tabCounts={tabCounts}
         favoriteWatchIds={favoriteWatchIds}
         isSignedIn={isSignedIn}
       />
 
       {/* 2. Year-End Awards Flashcards */}
       <section className="border-y border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-primary)]">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-3 border-b border-[var(--border-hairline)] pb-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="editorial-kicker">02 · Annual Honours</p>
-              <h2 className="mt-1 text-2xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+              <h2 className="mt-1 font-editorial text-2xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-3xl">
                 Year-End Awards
               </h2>
             </div>
             <Link
               href="/awards"
               prefetch={true}
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-primary)] underline underline-offset-4 hover:opacity-80"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-gold)] underline underline-offset-4 hover:opacity-80"
             >
               Awards archive <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
             </Link>
@@ -89,15 +93,15 @@ export function HomepageSections({
             {YEAR_END_AWARD_CATEGORIES.map((item, idx) => (
               <div
                 key={item.id}
-                className="flex flex-col justify-between rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 text-[var(--text-primary)] transition-[transform,box-shadow,border-color] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-md hover:border-[var(--text-primary)]/25"
+                className="flex flex-col justify-between rounded-[14px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 text-[var(--text-primary)] shadow-[0_2px_10px_rgba(31,42,46,0.04)] transition-[transform,box-shadow,border-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-[var(--accent-gold)] hover:shadow-md dark:shadow-[0_4px_16px_rgba(16,24,21,0.35)]"
               >
                 <div>
-                  <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--text-secondary)] tabular-nums">
-                    <span>0{idx + 1}</span>
+                  <div className="font-mono flex items-center justify-between text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--text-secondary)] tabular-nums">
+                    <span className="text-[var(--accent-gold)]">0{idx + 1}</span>
                     <span>{item.edition}</span>
                   </div>
                   <div className="mt-3 flex items-center gap-2">
-                    <Award className="h-4 w-4 shrink-0 text-[var(--text-primary)]" strokeWidth={1.5} />
+                    <Award className="h-4 w-4 shrink-0 text-[var(--accent-gold)]" strokeWidth={1.5} />
                     <h3 className="text-base font-semibold tracking-tight text-[var(--text-primary)]">
                       {item.category}
                     </h3>
@@ -105,7 +109,7 @@ export function HomepageSections({
                 </div>
 
                 <div className="mt-4 border-t border-[var(--border-hairline)] pt-2.5">
-                  <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-[var(--text-secondary)] tabular-nums">
+                  <p className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-[var(--text-secondary)] tabular-nums">
                     {item.edition} Pick
                   </p>
                   <p className="mt-0.5 text-sm font-semibold text-[var(--text-primary)]">
@@ -156,7 +160,7 @@ export function HomepageSections({
                       key={cmp.id}
                       href={`/compare?watches=${cmp.shareSlug}`}
                       prefetch={true}
-                      className="group flex items-center justify-between gap-3 rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/45 p-3.5 transition-[transform,box-shadow,border-color] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-md hover:border-[var(--text-primary)]/30"
+                      className="group flex items-center justify-between gap-3 rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/45 p-3.5 transition-[transform,box-shadow,border-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-[var(--accent-gold)] hover:shadow-md"
                     >
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-xs font-semibold text-[var(--text-primary)]">

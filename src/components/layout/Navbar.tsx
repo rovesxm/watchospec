@@ -4,28 +4,33 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  ChevronDown,
   Heart,
   Menu,
   Scale,
   Search,
+  ShieldCheck,
   Trash2,
   User,
-  ShieldCheck,
+  X,
 } from "lucide-react";
 import { ThemeToggle } from "./ThemeProvider";
 import { useCompareTray } from "./CompareTrayContext";
-import { Button, ButtonLink, Drawer, Modal, Input } from "@/components/ui";
+import { Button, ButtonLink, Drawer } from "@/components/ui";
 import { useDebouncedValue } from "@/lib/hooks/useDebouncedValue";
 
-const PRIMARY_LINKS = [
+const MAIN_LINKS = [
   { href: "/", label: "Home" },
   { href: "/watches", label: "Watches" },
   { href: "/compare", label: "Compare" },
   { href: "/reviews", label: "Reviews" },
-  { href: "/deals", label: "Deals" },
   { href: "/marketplace", label: "Marketplace" },
-  { href: "/brands", label: "Brands" },
-  { href: "/pro-fit", label: "Pro Fit" },
+] as const;
+
+const MORE_LINKS = [
+  { href: "/deals", label: "Deals", desc: "Owner-curated Indian store offers" },
+  { href: "/brands", label: "Brands", desc: "484+ A–Z heritage watchmakers" },
+  { href: "/pro-fit", label: "Pro Fit", desc: "Wrist size & lug-to-lug guide" },
 ] as const;
 
 export interface NavbarUser {
@@ -46,10 +51,16 @@ export function Navbar({
   const { items: compareItems, removeItem, clearItems } = useCompareTray();
 
   const [mobileOpen, setMobileOpen] = React.useState(false);
-  const [searchOpen, setSearchOpen] = React.useState(false);
+  const [moreOpen, setMoreOpen] = React.useState(false);
+  const [searchExpanded, setSearchExpanded] = React.useState(false);
   const [trayOpen, setTrayOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
   const debouncedQuery = useDebouncedValue(query, 250);
+
+  const moreRef = React.useRef<HTMLDivElement>(null);
+  const searchWrapRef = React.useRef<HTMLDivElement>(null);
+  const searchInputRef = React.useRef<HTMLInputElement>(null);
+
   const [searchResults, setSearchResults] = React.useState<{
     watches: Array<{
       slug: string;
@@ -63,18 +74,60 @@ export function Navbar({
   }>({
     watches: [],
     brands: [],
-    totalWatches: 3468,
+    totalWatches: 10180,
     loading: false,
   });
 
   React.useEffect(() => {
-    if (!searchOpen) return;
-    const controller = new AbortController();
+    const onOutside = (e: MouseEvent) => {
+      if (moreRef.current && !moreRef.current.contains(e.target as Node)) {
+        setMoreOpen(false);
+      }
+      if (
+        searchWrapRef.current &&
+        !searchWrapRef.current.contains(e.target as Node)
+      ) {
+        setSearchExpanded(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMoreOpen(false);
+        setSearchExpanded(false);
+      }
+    };
+    document.addEventListener("mousedown", onOutside);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onOutside);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, []);
+
+  React.useEffect(() => {
+    if (searchExpanded) {
+      window.setTimeout(() => searchInputRef.current?.focus(), 40);
+    }
+  }, [searchExpanded]);
+
+  React.useEffect(() => {
+    if (!searchExpanded) return;
     const q = debouncedQuery.trim();
+    if (!q) {
+      setSearchResults((prev) => ({
+        ...prev,
+        watches: [],
+        brands: [],
+        loading: false,
+      }));
+      return;
+    }
+
+    const controller = new AbortController();
     setSearchResults((prev) => ({ ...prev, loading: true }));
 
     fetch(
-      `/api/watches/search?q=${encodeURIComponent(q)}&limit=8&includeBrands=1`,
+      `/api/watches/search?q=${encodeURIComponent(q)}&limit=6&includeBrands=1`,
       { signal: controller.signal }
     )
       .then((res) => (res.ok ? res.json() : null))
@@ -94,49 +147,39 @@ export function Navbar({
       });
 
     return () => controller.abort();
-  }, [searchOpen, debouncedQuery]);
-
-  const matchedWatches = searchResults.watches.slice(0, 6);
-  const matchedBrands = query.trim() ? searchResults.brands.slice(0, 8) : [];
+  }, [searchExpanded, debouncedQuery]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setSearchOpen(false);
-    router.push(
-      query.trim()
-        ? `/watches?q=${encodeURIComponent(query.trim())}`
-        : "/watches"
-    );
+    const clean = query.trim();
+    setSearchExpanded(false);
+    router.push(clean ? `/watches?q=${encodeURIComponent(clean)}` : "/watches");
   };
+
+  const isMoreActive = MORE_LINKS.some((l) => pathname.startsWith(l.href));
+  const showQuickDropdown =
+    searchExpanded &&
+    query.trim().length > 0 &&
+    (searchResults.loading ||
+      searchResults.watches.length > 0 ||
+      searchResults.brands.length > 0);
 
   return (
     <>
-      <header
-        className="sticky top-0 z-40 border-b border-[var(--border-hairline)] bg-[var(--bg-primary)] [contain:layout_style]"
-        style={{ backgroundColor: "var(--header-bg, var(--bg-primary))" }}
-      >
-        {/* Top subtle utility strip */}
-        <div className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)]">
+      <header className="sticky top-0 z-40 border-b border-[var(--border-hairline)] bg-[var(--bg-primary)]/85 backdrop-blur-md [contain:layout_style]">
+        {/* Subtle top editorial bar (no duplicate Pro Fit Guide link) */}
+        <div className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)]/70">
           <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-1.5 text-[11px] text-[var(--text-secondary)] sm:px-6 lg:px-8">
             <span className="truncate">
               India&apos;s Watch Specification &amp; Comparison Journal · INR (₹)
             </span>
-            <div className="hidden items-center gap-4 sm:flex">
-              <Link
-                href="/pro-fit"
-                prefetch={true}
-                className="whitespace-nowrap hover:text-[var(--text-primary)]"
-              >
-                Pro Fit Guide
-              </Link>
-              <Link
-                href="/awards"
-                prefetch={true}
-                className="whitespace-nowrap hover:text-[var(--text-primary)]"
-              >
-                Year-End Awards
-              </Link>
-            </div>
+            <Link
+              href="/awards"
+              prefetch={true}
+              className="hidden whitespace-nowrap text-[var(--accent-gold)] font-medium transition-opacity hover:opacity-80 sm:inline"
+            >
+              Year-End Awards →
+            </Link>
           </div>
         </div>
 
@@ -147,9 +190,9 @@ export function Navbar({
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation menu"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-[5px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] lg:hidden"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] transition-colors hover:border-[var(--accent-gold)] lg:hidden"
             >
-              <Menu className="h-4 w-4" />
+              <Menu className="h-4 w-4" strokeWidth={1.5} />
             </button>
 
             <Link
@@ -169,7 +212,7 @@ export function Navbar({
                   <span className="font-editorial text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
                     WatchoSpec
                   </span>
-                  <span className="hidden text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--accent-text)] sm:inline">
+                  <span className="hidden text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--accent-gold)] sm:inline">
                     IN
                   </span>
                 </>
@@ -179,9 +222,9 @@ export function Navbar({
 
           <nav
             aria-label="Primary navigation"
-            className="hidden items-center gap-0.5 lg:flex xl:gap-1"
+            className="hidden items-center gap-1 lg:flex xl:gap-2"
           >
-            {PRIMARY_LINKS.map((link) => {
+            {MAIN_LINKS.map((link) => {
               const isActive =
                 link.href === "/"
                   ? pathname === "/"
@@ -191,39 +234,186 @@ export function Navbar({
                   key={link.href}
                   href={link.href}
                   prefetch={true}
-                  className={`whitespace-nowrap shrink-0 rounded-[5px] px-2 py-2 text-[13px] font-medium transition-opacity duration-150 ease-out xl:px-3 xl:text-sm ${
+                  className={`relative whitespace-nowrap shrink-0 px-2.5 py-2 text-[13px] font-medium transition-colors duration-150 ease-out xl:px-3 xl:text-sm ${
                     isActive
-                      ? "bg-[var(--bg-subtle)] text-[var(--text-primary)]"
-                      : "text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]/60 hover:text-[var(--text-primary)]"
+                      ? "text-[var(--text-primary)] after:absolute after:inset-x-2.5 after:-bottom-[1px] after:h-[2px] after:rounded-full after:bg-[var(--accent-gold)]"
+                      : "text-[var(--text-secondary)] hover:text-[var(--accent-gold)]"
                   }`}
                 >
                   {link.label}
                 </Link>
               );
             })}
+
+            {/* Clean More Dropdown (Deals, Brands, Pro Fit) */}
+            <div ref={moreRef} className="relative">
+              <button
+                type="button"
+                aria-expanded={moreOpen}
+                aria-haspopup="menu"
+                onClick={() => setMoreOpen((prev) => !prev)}
+                className={`relative inline-flex items-center gap-1 whitespace-nowrap px-2.5 py-2 text-[13px] font-medium transition-colors duration-150 xl:px-3 xl:text-sm ${
+                  isMoreActive
+                    ? "text-[var(--text-primary)] after:absolute after:inset-x-2.5 after:-bottom-[1px] after:h-[2px] after:rounded-full after:bg-[var(--accent-gold)]"
+                    : "text-[var(--text-secondary)] hover:text-[var(--accent-gold)]"
+                }`}
+              >
+                More
+                <ChevronDown
+                  className={`h-3.5 w-3.5 transition-transform duration-150 ${
+                    moreOpen ? "rotate-180" : ""
+                  }`}
+                  strokeWidth={1.5}
+                />
+              </button>
+
+              {moreOpen && (
+                <div
+                  role="menu"
+                  className="absolute left-0 top-11 z-50 w-64 overflow-hidden rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-1.5 shadow-lg"
+                >
+                  {MORE_LINKS.map((item) => {
+                    const active = pathname.startsWith(item.href);
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        role="menuitem"
+                        prefetch={true}
+                        onClick={() => setMoreOpen(false)}
+                        className={`block rounded-[8px] px-3 py-2 transition-colors duration-150 ${
+                          active
+                            ? "bg-[var(--bg-subtle)] text-[var(--text-primary)]"
+                            : "hover:bg-[var(--bg-subtle)]/70"
+                        }`}
+                      >
+                        <p className="flex items-center justify-between text-xs font-semibold text-[var(--text-primary)]">
+                          <span>{item.label}</span>
+                          {active && (
+                            <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-gold)]" />
+                          )}
+                        </p>
+                        <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">
+                          {item.desc}
+                        </p>
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           </nav>
 
           {/* Right action cluster */}
           <div className="flex shrink-0 items-center gap-1.5 xl:gap-2">
-            <button
-              type="button"
-              onClick={() => setSearchOpen(true)}
-              aria-label="Search watches and brands"
-              className="inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-[5px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 text-xs text-[var(--text-secondary)] transition-opacity duration-150 ease-out hover:border-[var(--accent-color)] hover:text-[var(--text-primary)] xl:px-3"
-            >
-              <Search className="h-3.5 w-3.5 shrink-0" />
-              <span className="hidden whitespace-nowrap xl:inline">Search watches…</span>
-            </button>
+            {/* Collapsible Search Icon that expands smoothly on click */}
+            <div ref={searchWrapRef} className="relative flex items-center">
+              {!searchExpanded ? (
+                <button
+                  type="button"
+                  onClick={() => setSearchExpanded(true)}
+                  aria-label="Search watches and brands"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-colors duration-150 hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)]"
+                >
+                  <Search className="h-4 w-4" strokeWidth={1.5} />
+                </button>
+              ) : (
+                <form
+                  onSubmit={handleSearchSubmit}
+                  className="relative flex items-center"
+                >
+                  <Search
+                    className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-[var(--accent-gold)]"
+                    strokeWidth={1.5}
+                  />
+                  <input
+                    ref={searchInputRef}
+                    type="search"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="Search watches…"
+                    aria-label="Search watches and brands"
+                    className="h-9 w-44 rounded-full border border-[var(--accent-gold)] bg-[var(--bg-surface)] pl-8 pr-8 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] transition-[width] duration-200 focus:outline-none sm:w-60"
+                  />
+                  <button
+                    type="button"
+                    aria-label="Collapse search"
+                    onClick={() => {
+                      setSearchExpanded(false);
+                      setQuery("");
+                    }}
+                    className="absolute right-2 rounded-full p-0.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  >
+                    <X className="h-3.5 w-3.5" strokeWidth={1.5} />
+                  </button>
+                </form>
+              )}
+
+              {showQuickDropdown && (
+                <div className="absolute right-0 top-11 z-50 w-80 overflow-hidden rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-xl">
+                  {searchResults.brands.length > 0 && (
+                    <div className="border-b border-[var(--border-hairline)] px-3 py-2">
+                      <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--accent-gold)]">
+                        Brands
+                      </p>
+                      <div className="flex flex-wrap gap-1">
+                        {searchResults.brands.slice(0, 4).map((b) => (
+                          <Link
+                            key={b.slug}
+                            href={`/brands/${b.slug}`}
+                            prefetch={true}
+                            onClick={() => setSearchExpanded(false)}
+                            className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-primary)] hover:border-[var(--accent-gold)]"
+                          >
+                            {b.name}
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  <div className="max-h-64 overflow-y-auto divide-y divide-[var(--border-hairline)]">
+                    {searchResults.loading &&
+                    searchResults.watches.length === 0 ? (
+                      <p className="px-3 py-2.5 text-xs text-[var(--text-secondary)]">
+                        Searching…
+                      </p>
+                    ) : (
+                      searchResults.watches.map((w) => (
+                        <Link
+                          key={w.slug}
+                          href={`/watches/${w.slug}`}
+                          prefetch={true}
+                          onClick={() => setSearchExpanded(false)}
+                          className="flex items-center justify-between gap-2 px-3 py-2 text-xs hover:bg-[var(--bg-subtle)]"
+                        >
+                          <span className="truncate">
+                            <span className="text-[var(--text-secondary)]">
+                              {w.brand.name} ·{" "}
+                            </span>
+                            <span className="font-medium text-[var(--text-primary)]">
+                              {w.name}
+                            </span>
+                          </span>
+                          <span className="shrink-0 font-mono text-[10px] capitalize text-[var(--text-secondary)]">
+                            {w.movement_type?.replace("_", " ") ?? "Watch"}
+                          </span>
+                        </Link>
+                      ))
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
 
             <button
               type="button"
               onClick={() => setTrayOpen(true)}
               aria-label={`Open compare tray (${compareItems.length} watches)`}
-              className="relative inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-[5px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 text-xs font-medium text-[var(--text-primary)] transition-opacity duration-150 ease-out hover:border-[var(--accent-color)]"
+              className="relative inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 text-xs font-medium text-[var(--text-primary)] transition-colors duration-150 ease-out hover:border-[var(--accent-gold)]"
             >
-              <Scale className="h-3.5 w-3.5 shrink-0 text-[var(--accent-text)]" />
+              <Scale className="h-3.5 w-3.5 shrink-0 text-[var(--accent-gold)]" strokeWidth={1.5} />
               <span className="hidden whitespace-nowrap sm:inline">Compare</span>
-              <span className="inline-flex h-4 min-w-[16px] items-center justify-center rounded-[3px] bg-[var(--brand-deep)] px-1 text-[10px] font-semibold text-[var(--brand-deep-foreground)] tabular-nums">
+              <span className="font-mono inline-flex h-4 min-w-[16px] items-center justify-center rounded-[4px] bg-[var(--brand-deep)] px-1 text-[10px] font-semibold text-[var(--brand-deep-foreground)] tabular-nums">
                 {compareItems.length}
               </span>
             </button>
@@ -232,9 +422,9 @@ export function Navbar({
               href="/favorites"
               prefetch={true}
               aria-label="Saved favorites"
-              className="hidden h-9 w-9 items-center justify-center rounded-[5px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] transition-opacity duration-150 ease-out hover:border-[var(--accent-color)] sm:inline-flex"
+              className="hidden h-9 w-9 items-center justify-center rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] transition-colors duration-150 ease-out hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)] sm:inline-flex"
             >
-              <Heart className="h-4 w-4" />
+              <Heart className="h-4 w-4" strokeWidth={1.5} />
             </Link>
 
             <ThemeToggle />
@@ -248,12 +438,12 @@ export function Navbar({
                     size="sm"
                     className="gap-1"
                   >
-                    <ShieldCheck className="h-3.5 w-3.5 text-[var(--accent-text)]" />
+                    <ShieldCheck className="h-3.5 w-3.5 text-[var(--accent-gold)]" strokeWidth={1.5} />
                     Owner
                   </ButtonLink>
                 )}
                 <ButtonLink href="/dashboard" variant="primary" size="sm">
-                  <User className="h-3.5 w-3.5" />
+                  <User className="h-3.5 w-3.5" strokeWidth={1.5} />
                   Account
                 </ButtonLink>
               </div>
@@ -277,27 +467,25 @@ export function Navbar({
       >
         <div className="flex flex-col gap-5">
           <div className="space-y-1.5">
-            <p className="px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-secondary)]">
+            <p className="px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--accent-gold)]">
               Explore
             </p>
             <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
               {[
                 { href: "/reviews", label: "Reviews" },
                 { href: "/deals", label: "Deals" },
-                { href: "/pro-fit", label: "Pro Fit" },
-                { href: "/pro-fit#guide", label: "Pro Fit Guide" },
+                { href: "/pro-fit", label: "Pro Fit Guide" },
                 { href: "/awards", label: "Year-End Awards" },
                 { href: "/favorites", label: "Favorites" },
               ].map((link) => {
-                const baseHref = link.href.split("#")[0]!;
-                const isActive = pathname.startsWith(baseHref);
+                const isActive = pathname.startsWith(link.href);
                 return (
                   <Link
                     key={link.label}
                     href={link.href}
                     prefetch={true}
                     onClick={() => setMobileOpen(false)}
-                    className={`rounded-[5px] px-3 py-2.5 text-sm font-medium ${
+                    className={`rounded-[8px] px-3 py-2.5 text-sm font-medium ${
                       isActive
                         ? "bg-[var(--bg-subtle)] text-[var(--text-primary)]"
                         : "text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
@@ -311,37 +499,23 @@ export function Navbar({
           </div>
 
           <div className="space-y-1.5 border-t border-[var(--border-hairline)] pt-4">
-            <p className="px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-secondary)]">
+            <p className="px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--accent-gold)]">
               Core Sections
             </p>
             <div className="grid grid-cols-2 gap-1.5 px-1">
-              {PRIMARY_LINKS.slice(0, 5).map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  prefetch={true}
-                  onClick={() => setMobileOpen(false)}
-                  className="rounded-[5px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/50 px-2.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-color)]"
-                >
-                  {link.label}
-                </Link>
-              ))}
-              <Link
-                href="/marketplace"
-                prefetch={true}
-                onClick={() => setMobileOpen(false)}
-                className="rounded-[5px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/50 px-2.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-color)]"
-              >
-                Marketplace
-              </Link>
-              <Link
-                href="/brands"
-                prefetch={true}
-                onClick={() => setMobileOpen(false)}
-                className="rounded-[5px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/50 px-2.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-color)]"
-              >
-                Brands
-              </Link>
+              {[...MAIN_LINKS, { href: "/brands", label: "Brands" }].map(
+                (link) => (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    prefetch={true}
+                    onClick={() => setMobileOpen(false)}
+                    className="rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/50 px-2.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-gold)]"
+                  >
+                    {link.label}
+                  </Link>
+                )
+              )}
             </div>
           </div>
 
@@ -389,89 +563,6 @@ export function Navbar({
         </div>
       </Drawer>
 
-      {/* Search Modal */}
-      <Modal
-        open={searchOpen}
-        onClose={() => setSearchOpen(false)}
-        title="Search WatchoSpec"
-        description="Search 480+ A–Z brands and 3,400+ traditional wristwatches."
-      >
-        <form onSubmit={handleSearchSubmit} className="space-y-4">
-          <div className="flex gap-2">
-            <Input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Try Rolex, Hublot, HMT, Seiko, Tissot PRX…"
-              autoFocus
-            />
-            <Button type="submit" variant="primary">
-              Search
-            </Button>
-          </div>
-
-          {matchedBrands.length > 0 && (
-            <div className="space-y-1.5">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                Brands
-              </p>
-              <div className="flex flex-wrap gap-1.5">
-                {matchedBrands.map((b) => (
-                  <Link
-                    key={b.slug}
-                    href={`/brands/${b.slug}`}
-                    prefetch={true}
-                    onClick={() => setSearchOpen(false)}
-                    className="rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2.5 py-1 text-xs font-medium hover:border-[var(--accent-color)]"
-                  >
-                    {b.name}
-                  </Link>
-                ))}
-              </div>
-            </div>
-          )}
-
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                {searchResults.loading
-                  ? "Searching watches…"
-                  : `Watches (${searchResults.totalWatches})`}
-              </p>
-            </div>
-            {matchedWatches.length === 0 && !searchResults.loading ? (
-              <p className="py-4 text-center text-xs text-[var(--text-secondary)]">
-                No catalogue watches match &ldquo;{query}&rdquo;.
-              </p>
-            ) : (
-              <ul className="divide-y divide-[var(--border-hairline)] rounded-[5px] border border-[var(--border-hairline)]">
-                {matchedWatches.map((w) => (
-                  <li key={w.slug}>
-                    <Link
-                      href={`/watches/${w.slug}`}
-                      prefetch={true}
-                      onClick={() => setSearchOpen(false)}
-                      className="flex items-center justify-between px-3 py-2.5 text-sm hover:bg-[var(--bg-subtle)]"
-                    >
-                      <span>
-                        <span className="text-xs text-[var(--text-secondary)]">
-                          {w.brand.name} ·{" "}
-                        </span>
-                        <span className="font-medium text-[var(--text-primary)]">
-                          {w.name}
-                        </span>
-                      </span>
-                      <span className="text-xs capitalize text-[var(--text-secondary)]">
-                        {w.movement_type?.replace("_", " ") ?? "Watch"}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </form>
-      </Modal>
-
       {/* Compare Tray Drawer */}
       <Drawer
         open={trayOpen}
@@ -486,7 +577,7 @@ export function Navbar({
               side by side in one clean view.
             </p>
             {compareItems.length === 0 ? (
-              <div className="rounded-[6px] border border-dashed border-[var(--border-hairline)] p-6 text-center text-xs text-[var(--text-secondary)]">
+              <div className="rounded-[12px] border border-dashed border-[var(--border-hairline)] p-6 text-center text-xs text-[var(--text-secondary)]">
                 Your compare tray is empty. Use &ldquo;+ Compare&rdquo; on any
                 watch card to add models.
               </div>
@@ -495,7 +586,7 @@ export function Navbar({
                 {compareItems.map((item) => (
                   <li
                     key={item.slug}
-                    className="flex items-center justify-between rounded-[5px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/50 px-3 py-2.5"
+                    className="flex items-center justify-between rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/50 px-3 py-2.5"
                   >
                     <div>
                       <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
@@ -509,9 +600,9 @@ export function Navbar({
                       type="button"
                       onClick={() => removeItem(item.slug)}
                       aria-label={`Remove ${item.name} from compare`}
-                      className="rounded-[4px] p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--status-danger)]"
+                      className="rounded-[6px] p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--status-danger)]"
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <Trash2 className="h-4 w-4" strokeWidth={1.5} />
                     </button>
                   </li>
                 ))}

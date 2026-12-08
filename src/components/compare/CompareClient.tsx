@@ -816,7 +816,7 @@ export function CompareClient({
                   className="flex items-center justify-between gap-3 rounded-[5px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/40 p-3"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-[6px] border border-[var(--border-hairline)] bg-[#F5F5F7] dark:bg-[#18181B]">
+                    <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-[6px] border border-[var(--border-hairline)] bg-[#EFEAE0]/60 dark:bg-[#1E2C27]">
                       <WatchVisualCard
                         imageUrl={w.images[0]?.public_url ?? null}
                         slug={w.slug}
@@ -984,7 +984,7 @@ export function CompareClient({
                         </div>
 
                         {isLiveSpec ? (
-                          <div className="mx-auto mb-2 w-24 sm:w-28 aspect-square overflow-hidden rounded-[6px] border border-[var(--border-hairline)] bg-[#F5F5F7] dark:bg-[#18181B]">
+                          <div className="mx-auto mb-2 w-24 sm:w-28 aspect-square overflow-hidden rounded-[6px] border border-[var(--border-hairline)] bg-[#EFEAE0]/60 dark:bg-[#1E2C27]">
                             <WatchVisualCard
                               imageUrl={
                                 img?.public_url ??
@@ -1012,7 +1012,7 @@ export function CompareClient({
                         ) : (
                           <Link
                             href={`/watches/${w.slug}`}
-                            className="block mx-auto mb-2 w-24 sm:w-28 aspect-square overflow-hidden rounded-[6px] border border-[var(--border-hairline)] bg-[#F5F5F7] dark:bg-[#18181B]"
+                            className="block mx-auto mb-2 w-24 sm:w-28 aspect-square overflow-hidden rounded-[6px] border border-[var(--border-hairline)] bg-[#EFEAE0]/60 dark:bg-[#1E2C27]"
                           >
                             <WatchVisualCard
                               imageUrl={img?.public_url ?? null}

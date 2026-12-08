@@ -353,7 +353,7 @@ export default async function WatchDetailPage({
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
         {/* Left Gallery */}
         <div className="lg:col-span-5 space-y-3">
-          <div className="relative overflow-hidden rounded-[8px] border border-[var(--border-hairline)] bg-[#F5F5F7] dark:bg-[#18181B] aspect-square">
+          <div className="relative overflow-hidden rounded-[14px] border border-[var(--border-hairline)] bg-[#EFEAE0]/60 dark:bg-[#1E2C27] aspect-square">
             <WatchVisualCard
               imageUrl={primaryImage?.public_url ?? null}
               slug={watch.slug}
@@ -389,7 +389,7 @@ export default async function WatchDetailPage({
               {watch.images.map((img) => (
                 <div
                   key={img.id}
-                  className="relative aspect-square overflow-hidden rounded-[6px] border border-[var(--border-hairline)] bg-[#F5F5F7] dark:bg-[#18181B]"
+                  className="relative aspect-square overflow-hidden rounded-[10px] border border-[var(--border-hairline)] bg-[#EFEAE0]/60 dark:bg-[#1E2C27]"
                 >
                   <Image
                     src={img.public_url}

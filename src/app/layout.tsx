@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Fraunces, Inter, JetBrains_Mono } from "next/font/google";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import { CompareTrayProvider } from "@/components/layout/CompareTrayContext";
 import { PersistentChrome } from "@/components/layout/PersistentChrome";
@@ -11,10 +11,26 @@ import {
 } from "@/lib/domain/theme-studio";
 import "./globals.css";
 
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  weight: ["500", "600"],
+  variable: "--font-fraunces",
+  display: "swap",
+  adjustFontFallback: true,
+});
+
 const inter = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-inter",
+  display: "swap",
+  adjustFontFallback: true,
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-jetbrains-mono",
   display: "swap",
   adjustFontFallback: true,
 });
@@ -79,13 +95,13 @@ export default async function RootLayout({
     settings.theme_studio
   );
 
-  const fontVarsClass = inter.variable;
+  const fontVarsClass = `${fraunces.variable} ${inter.variable} ${jetbrainsMono.variable}`;
 
   return (
     <html
       lang="en-IN"
       suppressHydrationWarning
-      className={`${fontVarsClass} bg-[#FFFFFF] dark:bg-[#0A0A0A]`}
+      className={`${fontVarsClass} bg-[#F6F3EC] dark:bg-[#101815]`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
@@ -105,7 +121,7 @@ export default async function RootLayout({
           dangerouslySetInnerHTML={{ __html: studioCss }}
         />
       </head>
-      <body className="bg-[#FFFFFF] text-[#111111] dark:bg-[#0A0A0A] dark:text-[#F5F5F7]">
+      <body className="bg-[#F6F3EC] text-[#1F2A2E] dark:bg-[#101815] dark:text-[#EDE8DC]">
         <ThemeProvider>
           <CompareTrayProvider>
             <ToastProvider>

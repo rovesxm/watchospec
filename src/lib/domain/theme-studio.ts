@@ -18,11 +18,11 @@ export interface HorologyFontOption {
 export const CURATED_HOROLOGY_FONTS: HorologyFontOption[] = [
   {
     id: "playfair_display",
-    label: "Playfair Display",
+    label: "Fraunces / Playfair Display",
     category: "Editorial Serif",
-    isCorePreloaded: false,
+    isCorePreloaded: true,
     googleFamilyParam: "Playfair+Display:wght@400;600;700",
-    cssFamily: "var(--font-inter), ui-sans-serif, system-ui, sans-serif",
+    cssFamily: 'var(--font-fraunces), "Playfair Display", Georgia, serif',
     sampleLine: "Swiss & Indian Mechanical Heritage",
   },
   {
@@ -92,9 +92,9 @@ export const CURATED_HOROLOGY_FONTS: HorologyFontOption[] = [
     id: "jetbrains_mono",
     label: "JetBrains Mono",
     category: "Technical Mono",
-    isCorePreloaded: false,
+    isCorePreloaded: true,
     googleFamilyParam: "JetBrains+Mono:wght@400;500;600",
-    cssFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
+    cssFamily: "var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace",
     sampleLine: "28,800 VPH · NH35A · +8s/DAY",
   },
 ];
@@ -327,6 +327,42 @@ export function mergeThemeStudioSettings(
     base.accent_primary = legacy.festival_accent_color;
   }
 
+  // Upgrade legacy pre-redesign default tokens cleanly unless a custom seasonal preset is active
+  if (
+    base.bg_primary === "#FFFFFF" ||
+    base.bg_primary === "#F7F4EE"
+  ) {
+    base.bg_primary = DEFAULT_THEME_STUDIO.bg_primary;
+    base.bg_surface = DEFAULT_THEME_STUDIO.bg_surface;
+    base.header_bg = DEFAULT_THEME_STUDIO.header_bg;
+    base.accent_primary = DEFAULT_THEME_STUDIO.accent_primary;
+    base.accent_secondary = DEFAULT_THEME_STUDIO.accent_secondary;
+    base.button_bg = DEFAULT_THEME_STUDIO.button_bg;
+    base.badge_bg = DEFAULT_THEME_STUDIO.badge_bg;
+    base.heading_text_color = DEFAULT_THEME_STUDIO.heading_text_color;
+    base.body_text_color = DEFAULT_THEME_STUDIO.body_text_color;
+    base.muted_text_color = DEFAULT_THEME_STUDIO.muted_text_color;
+    base.badge_text_color = DEFAULT_THEME_STUDIO.badge_text_color;
+    base.link_hover_color = DEFAULT_THEME_STUDIO.link_hover_color;
+    base.heading_font = DEFAULT_THEME_STUDIO.heading_font;
+    base.body_font = DEFAULT_THEME_STUDIO.body_font;
+  }
+  if (
+    base.dark_bg_primary === "#0A0A0A" ||
+    base.dark_bg_primary === "#0E1211"
+  ) {
+    base.dark_bg_primary = DEFAULT_THEME_STUDIO.dark_bg_primary;
+    base.dark_bg_surface = DEFAULT_THEME_STUDIO.dark_bg_surface;
+    base.dark_header_bg = DEFAULT_THEME_STUDIO.dark_header_bg;
+    base.dark_border_color = DEFAULT_THEME_STUDIO.dark_border_color;
+    base.dark_accent_primary = DEFAULT_THEME_STUDIO.dark_accent_primary;
+    base.dark_heading_text_color = DEFAULT_THEME_STUDIO.dark_heading_text_color;
+    base.dark_body_text_color = DEFAULT_THEME_STUDIO.dark_body_text_color;
+    base.dark_muted_text_color = DEFAULT_THEME_STUDIO.dark_muted_text_color;
+    base.dark_badge_bg = DEFAULT_THEME_STUDIO.dark_badge_bg;
+    base.dark_badge_text_color = DEFAULT_THEME_STUDIO.dark_badge_text_color;
+  }
+
   return base;
 }
 
@@ -450,13 +486,16 @@ html.dark body,
 [data-theme="light"] {
   --bg-primary: ${bgPrimary};
   --bg-surface: ${bgSurface};
+  --bg-subtle: #EFEAE0;
   --header-bg: ${headerBg};
+  --border-hairline: #E4DECF;
   --text-primary: ${bodyColor};
   --text-secondary: ${mutedColor};
   --heading-color: ${headingColor};
   --body-color: ${bodyColor};
   --muted-color: ${mutedColor};
   --accent-color: ${accentPrimary};
+  --accent-gold: ${accentPrimary};
   --accent-text: ${linkHoverColor};
   --accent-hover: ${linkHoverColor};
   --brand-deep: ${buttonBg};
@@ -465,30 +504,31 @@ html.dark body,
   --badge-bg: ${badgeBg};
   --badge-text-color: ${badgeTextColor};
   --link-hover-color: ${linkHoverColor};
-  --watch-stage-bg: #F5F5F7;
+  --watch-stage-bg: #EFEAE0;
 }
 html.dark,
 [data-theme="dark"] {
   --bg-primary: ${darkBgPrimary};
   --bg-surface: ${darkBgSurface};
-  --bg-subtle: #1A1A1A;
+  --bg-subtle: #1E2C27;
   --header-bg: ${darkHeaderBg};
-  --border-hairline: #262626;
+  --border-hairline: #26332E;
   --text-primary: ${darkBody};
   --text-secondary: ${darkMuted};
   --heading-color: ${darkHeading};
   --body-color: ${darkBody};
   --muted-color: ${darkMuted};
   --accent-color: ${darkAccent};
+  --accent-gold: ${darkAccent};
   --accent-text: ${darkBadgeText};
   --accent-hover: ${darkBadgeText};
-  --brand-deep: #FFFFFF;
-  --brand-deep-hover: #E5E7EB;
-  --brand-deep-foreground: #111111;
+  --brand-deep: #2E6B56;
+  --brand-deep-hover: #388067;
+  --brand-deep-foreground: #EDE8DC;
   --badge-bg: ${darkBadgeBg};
   --badge-text-color: ${darkBadgeText};
   --link-hover-color: ${darkBadgeText};
-  --watch-stage-bg: #1A1A1A;
+  --watch-stage-bg: #1E2C27;
 }
 ${safeWallpaperCss}`;
 }

@@ -234,7 +234,7 @@ export function DealsClient({
                     className="flex flex-col justify-between overflow-hidden"
                   >
                     <div>
-                      <div className="relative aspect-square border-b border-[var(--border-hairline)] bg-[#F5F5F7] dark:bg-[#18181B]">
+                      <div className="relative aspect-square border-b border-[var(--border-hairline)] bg-[#EFEAE0]/60 dark:bg-[#1E2C27]">
                         <Link
                           href={`/watches/${item.watch.slug}`}
                           className="block h-full w-full relative"
