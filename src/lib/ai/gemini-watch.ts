@@ -9,8 +9,8 @@ import {
 } from "@/lib/domain/catalogue";
 import { computeWatchSpecScore } from "@/lib/domain/specoscore";
 import {
-  getBrandFallbackWatchImage,
   getLocalWatchImageBySlug,
+  getVerifiedBrandModelWatchImage,
 } from "@/data/watchImages";
 import {
   isSafeWatchImageUrl,
@@ -195,7 +195,7 @@ export function extractedSpecsToWatchWithRelations(
   const resolvedImageUrl =
     specs.image_url ??
     getLocalWatchImageBySlug(slug) ??
-    getBrandFallbackWatchImage(specs.brand, specs.model_name);
+    getVerifiedBrandModelWatchImage(slug, specs.brand, specs.model_name);
 
   return {
     id: idOverride ?? `live:${slug}`,
@@ -263,20 +263,22 @@ export function extractedSpecsToWatchWithRelations(
       created_at: now,
       updated_at: now,
     },
-    images: [
-      {
-        id: `${idOverride ?? `live:${slug}`}-img`,
-        watch_id: idOverride ?? `live:${slug}`,
-        storage_path: resolvedImageUrl,
-        public_url: resolvedImageUrl,
-        alt_text: `${specs.brand} ${specs.model_name} wristwatch`,
-        image_source: "WatchoSpec Verified Catalogue",
-        license_note: "Verified horology product image",
-        sort_order: 0,
-        is_primary: true,
-        created_at: now,
-      },
-    ],
+    images: resolvedImageUrl
+      ? [
+          {
+            id: `${idOverride ?? `live:${slug}`}-img`,
+            watch_id: idOverride ?? `live:${slug}`,
+            storage_path: resolvedImageUrl,
+            public_url: resolvedImageUrl,
+            alt_text: `${specs.brand} ${specs.model_name} wristwatch`,
+            image_source: "WatchoSpec Verified Catalogue",
+            license_note: "Verified horology product image",
+            sort_order: 0,
+            is_primary: true,
+            created_at: now,
+          },
+        ]
+      : [],
     sources: [],
     specifications: [],
     specoscore: null,

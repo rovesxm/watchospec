@@ -1,4 +1,4 @@
-import { getBrandFallbackWatchImage } from "@/data/watchImages";
+import { getVerifiedBrandModelWatchImage } from "@/data/watchImages";
 
 const BLOCKED_IMAGE_HOSTS = [
   "shutterstock.com",
@@ -161,5 +161,5 @@ export async function lookupVerifiedWatchImageUrl(
     }
   }
 
-  return getBrandFallbackWatchImage(brand, modelName);
+  return getVerifiedBrandModelWatchImage(null, brand, modelName);
 }

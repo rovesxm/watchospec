@@ -2,8 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { findPreseededWatch } from "@/data/preseededWatches";
 import {
-  getBrandFallbackWatchImage,
   getLocalWatchImageBySlug,
+  getVerifiedBrandModelWatchImage,
 } from "@/data/watchImages";
 import {
   extractedSpecsToWatchWithRelations,
@@ -84,7 +84,7 @@ async function resolveWatchForLiveCompare(
       dbMatch.images.find((i) => i.is_primary)?.public_url ??
       dbMatch.images[0]?.public_url ??
       getLocalWatchImageBySlug(dbMatch.slug) ??
-      getBrandFallbackWatchImage(dbMatch.brand.name, dbMatch.name, dbMatch.category);
+      getVerifiedBrandModelWatchImage(dbMatch.slug, dbMatch.brand.name, dbMatch.name);
     return {
       watch: dbMatch,
       liveMeta: {
@@ -137,7 +137,8 @@ async function resolveWatchForLiveCompare(
           preseededMatch?.extracted.image_url ??
           getLocalWatchImageBySlug(querySlug) ??
           parsedCache.data.image_url ??
-          getBrandFallbackWatchImage(
+          getVerifiedBrandModelWatchImage(
+            querySlug,
             parsedCache.data.brand,
             parsedCache.data.model_name
           );
