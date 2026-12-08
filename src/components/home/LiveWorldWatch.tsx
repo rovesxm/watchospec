@@ -401,56 +401,35 @@ export function LiveWorldWatch() {
   return (
     <div
       aria-label="Live World-Time Watch"
-      className="mx-auto w-full max-w-[390px] rounded-[16px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 shadow-[0_6px_24px_rgba(31,42,46,0.06)] transition-[border-color,box-shadow] duration-200 hover:border-[var(--accent-gold)] dark:shadow-[0_8px_28px_rgba(16,24,21,0.45)]"
+      className="relative mx-auto w-full max-w-[400px] overflow-visible rounded-2xl border border-black/10 bg-[#FFFFFF] p-4 dark:border-white/10 dark:bg-[#1A2622] lg:p-6"
     >
-      {/* Top Header + Automatic/Quartz Segmented Toggle */}
-      <div className="flex items-center justify-between gap-2 pb-3">
+      {/* Top Header: Live Calibre serif title + Mono Digital Readout */}
+      <div className="flex items-center justify-between gap-3 pb-2 lg:pb-3">
         <div className="min-w-0">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--accent-gold)]">
+          <h2 className="font-editorial text-lg font-semibold leading-[1.1] tracking-[-0.01em] text-[var(--text-primary)] lg:text-xl">
             Live Calibre
-          </p>
-          <p className="font-mono truncate text-sm font-semibold text-[var(--text-primary)] tabular-nums">
-            <span ref={digitalTimeRef}>--:--:--</span>
+          </h2>
+          <p className="text-[11px] font-medium text-[var(--text-secondary)] truncate">
+            {movementMode === "automatic"
+              ? "Mechanical · 28,800 vph sweep"
+              : "Quartz · 1 Hz precision step"}
           </p>
         </div>
 
-        <div
-          role="group"
-          aria-label="Watch movement mode"
-          className="inline-flex rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-0.5"
-        >
-          <button
-            type="button"
-            aria-pressed={movementMode === "automatic"}
-            onClick={() => setMovementMode("automatic")}
-            className={`rounded-full px-3 py-1 text-[11px] font-medium transition-colors duration-150 ${
-              movementMode === "automatic"
-                ? "bg-[var(--brand-deep)] text-[var(--active-chip-gold,#E4C98B)] shadow-xs"
-                : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-            }`}
-          >
-            Automatic
-          </button>
-          <button
-            type="button"
-            aria-pressed={movementMode === "quartz"}
-            onClick={() => setMovementMode("quartz")}
-            className={`rounded-full px-3 py-1 text-[11px] font-medium transition-colors duration-150 ${
-              movementMode === "quartz"
-                ? "bg-[var(--brand-deep)] text-[var(--active-chip-gold,#E4C98B)] shadow-xs"
-                : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-            }`}
-          >
-            Quartz
-          </button>
-        </div>
+        <p className="font-mono shrink-0 rounded-xl border border-black/10 bg-[var(--bg-subtle)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)] tabular-nums dark:border-white/10 lg:text-sm">
+          <span ref={digitalTimeRef}>--:--:--</span>
+        </p>
       </div>
 
-      {/* Minimalist Swiss Dial SVG */}
-      <div className="mx-auto flex items-center justify-center py-2">
+      {/* Minimalist Swiss Dial SVG with Soft Gold Radial Glow */}
+      <div className="relative mx-auto flex items-center justify-center py-1 lg:py-2">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-3 rounded-full bg-[radial-gradient(circle,rgba(176,141,79,0.16)_0%,transparent_70%)] dark:bg-[radial-gradient(circle,rgba(212,178,122,0.14)_0%,transparent_70%)]"
+        />
         <svg
           viewBox="0 0 200 200"
-          className="h-52 w-52 sm:h-60 sm:w-60 select-none"
+          className="relative h-[176px] w-[176px] select-none sm:h-[224px] sm:w-[224px] lg:h-[244px] lg:w-[244px]"
           role="img"
           aria-label={`Analog Swiss watch displaying time in ${activeOption.displayLabel} in ${movementMode} mode`}
         >
@@ -477,7 +456,7 @@ export function LiveWorldWatch() {
             strokeWidth="0.8"
           />
 
-          {/* Matte dial face (Zero pure black or white) */}
+          {/* Matte dial face (Zero pure black or white in dark mode) */}
           <circle
             cx="100"
             cy="100"
@@ -569,7 +548,7 @@ export function LiveWorldWatch() {
             x="100"
             y="62"
             textAnchor="middle"
-            fontSize="7.6"
+            fontSize="7.8"
             fontWeight="700"
             letterSpacing="1.6"
             className="fill-[#14342B] dark:fill-[#D4B27A]"
@@ -580,7 +559,7 @@ export function LiveWorldWatch() {
             x="100"
             y="141"
             textAnchor="middle"
-            fontSize="6.8"
+            fontSize="7"
             fontWeight="600"
             letterSpacing="1.1"
             className="font-mono fill-[#4B555B] dark:fill-[#C9C3B4]"
@@ -604,18 +583,23 @@ export function LiveWorldWatch() {
             />
           </g>
 
-          {/* Seconds Hand */}
+          {/* Gold Seconds Hand */}
           <g ref={secondHandRef}>
             <line
               x1="100"
               y1="118"
               x2="100"
               y2="25"
-              stroke="#B08D4F"
-              strokeWidth="1.35"
+              className="stroke-[#B08D4F] dark:stroke-[#D4B27A]"
+              strokeWidth="1.4"
               strokeLinecap="round"
             />
-            <circle cx="100" cy="116" r="2.3" fill="#B08D4F" />
+            <circle
+              cx="100"
+              cy="116"
+              r="2.4"
+              className="fill-[#B08D4F] dark:fill-[#D4B27A]"
+            />
           </g>
 
           {/* Precision Center Pinion */}
@@ -629,97 +613,130 @@ export function LiveWorldWatch() {
         </svg>
       </div>
 
-      {/* All Countries & World Timezones Searchable Selector */}
-      <div ref={dropdownRef} className="relative mt-3">
-        <button
-          type="button"
-          onClick={() => setDropdownOpen((prev) => !prev)}
-          aria-haspopup="listbox"
-          aria-expanded={dropdownOpen}
-          aria-label="Select world country or timezone"
-          className="flex h-10 w-full items-center justify-between gap-2 rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-3 text-left text-xs text-[var(--text-primary)] transition-colors hover:border-[var(--accent-gold)]"
+      {/* Compact Row Directly Under Dial: Automatic/Quartz Toggle + World Timezone Selector */}
+      <div className="mt-2.5 grid grid-cols-[auto_1fr] items-center gap-2 lg:mt-3">
+        <div
+          role="group"
+          aria-label="Watch movement mode"
+          className="inline-flex h-11 items-center rounded-xl border border-black/10 bg-[var(--bg-subtle)] p-1 dark:border-white/10"
         >
-          <span className="flex min-w-0 items-center gap-2">
-            <Globe
-              className="h-3.5 w-3.5 shrink-0 text-[var(--accent-gold)]"
-              strokeWidth={1.5}
-            />
-            <span className="font-mono truncate font-medium tabular-nums">
-              {activeOption.displayLabel}
-            </span>
-          </span>
-          <ChevronDown
-            className={`h-3.5 w-3.5 shrink-0 text-[var(--text-secondary)] transition-transform duration-150 ${
-              dropdownOpen ? "rotate-180" : ""
+          <button
+            type="button"
+            aria-pressed={movementMode === "automatic"}
+            onClick={() => setMovementMode("automatic")}
+            className={`h-9 rounded-lg px-2.5 text-[11px] font-medium transition-colors duration-200 ${
+              movementMode === "automatic"
+                ? "bg-[var(--accent-gold)] font-semibold text-[#121A17]"
+                : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             }`}
-            strokeWidth={1.5}
-          />
-        </button>
+          >
+            Automatic
+          </button>
+          <button
+            type="button"
+            aria-pressed={movementMode === "quartz"}
+            onClick={() => setMovementMode("quartz")}
+            className={`h-9 rounded-lg px-2.5 text-[11px] font-medium transition-colors duration-200 ${
+              movementMode === "quartz"
+                ? "bg-[var(--accent-gold)] font-semibold text-[#121A17]"
+                : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            }`}
+          >
+            Quartz
+          </button>
+        </div>
 
-        {dropdownOpen && (
-          <div className="absolute bottom-full left-0 right-0 z-50 mb-1.5 overflow-hidden rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-xl">
-            <div className="flex items-center gap-2 border-b border-[var(--border-hairline)] px-2.5 py-2">
-              <Search
+        <div ref={dropdownRef} className="relative min-w-0">
+          <button
+            type="button"
+            onClick={() => setDropdownOpen((prev) => !prev)}
+            aria-haspopup="listbox"
+            aria-expanded={dropdownOpen}
+            aria-label="Select world country or timezone"
+            className="flex h-11 w-full items-center justify-between gap-1.5 rounded-xl border border-black/10 bg-[var(--bg-subtle)] px-2.5 text-left text-xs text-[var(--text-primary)] transition-colors hover:border-[var(--accent-gold)] dark:border-white/10"
+          >
+            <span className="flex min-w-0 items-center gap-1.5">
+              <Globe
                 className="h-3.5 w-3.5 shrink-0 text-[var(--accent-gold)]"
                 strokeWidth={1.5}
               />
-              <input
-                ref={searchInputRef}
-                type="text"
-                value={zoneQuery}
-                onChange={(e) => setZoneQuery(e.target.value)}
-                placeholder="Search country, city, or GMT..."
-                aria-label="Filter world timezones"
-                className="w-full bg-transparent text-xs text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none"
-              />
-            </div>
+              <span className="font-mono truncate text-[11px] font-medium tabular-nums">
+                {activeOption.displayLabel}
+              </span>
+            </span>
+            <ChevronDown
+              className={`h-3.5 w-3.5 shrink-0 text-[var(--text-secondary)] transition-transform duration-200 ${
+                dropdownOpen ? "rotate-180" : ""
+              }`}
+              strokeWidth={1.5}
+            />
+          </button>
 
-            <ul
-              role="listbox"
-              aria-label="World timezones"
-              className="max-h-56 overflow-y-auto divide-y divide-[var(--border-hairline)]/60 p-1"
-            >
-              {filteredZones.length === 0 ? (
-                <li className="px-2.5 py-3 text-center text-[11px] text-[var(--text-secondary)]">
-                  No matching countries or cities.
-                </li>
-              ) : (
-                filteredZones.slice(0, 80).map((opt) => {
-                  const isSelected = opt.zone === selectedZone;
-                  return (
-                    <li key={opt.zone}>
-                      <button
-                        type="button"
-                        role="option"
-                        aria-selected={isSelected}
-                        onClick={() => {
-                          setSelectedZone(opt.zone);
-                          setDropdownOpen(false);
-                          setZoneQuery("");
-                        }}
-                        className={`flex w-full items-center justify-between gap-2 rounded-[6px] px-2.5 py-1.5 text-left text-xs transition-colors ${
-                          isSelected
-                            ? "bg-[var(--bg-subtle)] font-semibold text-[var(--text-primary)]"
-                            : "text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
-                        }`}
-                      >
-                        <span className="font-mono truncate tabular-nums">
-                          {opt.displayLabel}
-                        </span>
-                        {isSelected && (
-                          <Check
-                            className="h-3.5 w-3.5 shrink-0 text-[var(--accent-gold)]"
-                            strokeWidth={1.5}
-                          />
-                        )}
-                      </button>
-                    </li>
-                  );
-                })
-              )}
-            </ul>
-          </div>
-        )}
+          {dropdownOpen && (
+            <div className="absolute bottom-full right-0 z-50 mb-1.5 w-72 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-black/10 bg-[var(--bg-surface)] shadow-xl dark:border-white/10">
+              <div className="flex items-center gap-2 border-b border-black/10 px-3 py-2.5 dark:border-white/10">
+                <Search
+                  className="h-3.5 w-3.5 shrink-0 text-[var(--accent-gold)]"
+                  strokeWidth={1.5}
+                />
+                <input
+                  ref={searchInputRef}
+                  type="text"
+                  value={zoneQuery}
+                  onChange={(e) => setZoneQuery(e.target.value)}
+                  placeholder="Search country, city, or GMT..."
+                  aria-label="Filter world timezones"
+                  className="w-full bg-transparent text-xs text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none"
+                />
+              </div>
+
+              <ul
+                role="listbox"
+                aria-label="World timezones"
+                className="max-h-56 overflow-y-auto divide-y divide-black/5 p-1 dark:divide-white/5"
+              >
+                {filteredZones.length === 0 ? (
+                  <li className="px-2.5 py-3 text-center text-[11px] text-[var(--text-secondary)]">
+                    No matching countries or cities.
+                  </li>
+                ) : (
+                  filteredZones.slice(0, 80).map((opt) => {
+                    const isSelected = opt.zone === selectedZone;
+                    return (
+                      <li key={opt.zone}>
+                        <button
+                          type="button"
+                          role="option"
+                          aria-selected={isSelected}
+                          onClick={() => {
+                            setSelectedZone(opt.zone);
+                            setDropdownOpen(false);
+                            setZoneQuery("");
+                          }}
+                          className={`flex min-h-[40px] w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors ${
+                            isSelected
+                              ? "bg-[var(--bg-subtle)] font-semibold text-[var(--text-primary)]"
+                              : "text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+                          }`}
+                        >
+                          <span className="font-mono truncate tabular-nums">
+                            {opt.displayLabel}
+                          </span>
+                          {isSelected && (
+                            <Check
+                              className="h-3.5 w-3.5 shrink-0 text-[var(--accent-gold)]"
+                              strokeWidth={1.5}
+                            />
+                          )}
+                        </button>
+                      </li>
+                    );
+                  })
+                )}
+              </ul>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

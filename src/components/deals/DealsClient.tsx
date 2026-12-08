@@ -234,7 +234,7 @@ export function DealsClient({
                     className="flex flex-col justify-between overflow-hidden"
                   >
                     <div>
-                      <div className="relative aspect-square border-b border-[var(--border-hairline)] bg-[#EFEAE0]/60 dark:bg-[#1E2C27]">
+                      <div className="relative aspect-[4/3] border-b border-black/10 bg-[#FFFFFF] dark:border-white/10 dark:bg-[#1A2622]">
                         <Link
                           href={`/watches/${item.watch.slug}`}
                           className="block h-full w-full relative"
@@ -253,7 +253,7 @@ export function DealsClient({
                             strapMaterial={item.watch.strap_material}
                             caseMaterial={item.watch.case_material}
                             bezel={item.watch.bezel}
-                            aspectClass="aspect-square"
+                            aspectClass="aspect-[4/3]"
                           />
                         </Link>
                         <div className="absolute left-2.5 top-2.5 flex flex-wrap gap-1">

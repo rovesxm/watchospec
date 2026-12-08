@@ -70,10 +70,10 @@ html.dark,
 [data-theme="dark"] {
   color-scheme: dark;
   --bg-primary: #101815;
-  --bg-surface: #17221E;
+  --bg-surface: #1A2622;
   --bg-subtle: #1E2C27;
   --header-bg: #101815;
-  --watch-stage-bg: #1E2C27;
+  --watch-stage-bg: #1A2622;
   --text-primary: #EDE8DC;
   --text-secondary: #9BA7A2;
   --heading-color: #EDE8DC;
@@ -122,6 +122,8 @@ html.dark,
     background-color: var(--bg-primary);
     color: var(--body-color, var(--text-primary));
     font-family: var(--font-body), var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.5;
     min-height: 100vh;
     overflow-x: hidden;
   }
@@ -129,14 +131,15 @@ html.dark,
   h1, h2, .font-editorial {
     font-family: var(--font-heading, var(--font-serif));
     color: var(--heading-color, var(--text-primary));
-    letter-spacing: -0.02em;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
     font-weight: 600;
   }
 
   h3, h4 {
     font-family: var(--font-sans);
     color: var(--heading-color, var(--text-primary));
-    letter-spacing: -0.015em;
+    letter-spacing: -0.01em;
   }
 
   .font-banner {
@@ -156,6 +159,15 @@ html.dark,
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 .prose-measure {

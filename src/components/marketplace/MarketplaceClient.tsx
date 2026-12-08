@@ -587,7 +587,7 @@ export function MarketplaceClient({
                   <button
                     type="button"
                     onClick={() => setSelectedListing(item)}
-                    className="relative block w-full text-left border-b border-[var(--border-hairline)] bg-[#EFEAE0]/60 dark:bg-[#1E2C27]"
+                    className="relative block w-full text-left border-b border-black/10 bg-[#FFFFFF] dark:border-white/10 dark:bg-[#1A2622]"
                   >
                     <WatchVisualCard
                       imageUrl={item.image_url}
@@ -595,7 +595,7 @@ export function MarketplaceClient({
                       model={item.model_name}
                       movementType={item.movement_type}
                       caseDiameterMm={item.case_diameter_mm}
-                      aspectClass="aspect-square"
+                      aspectClass="aspect-[4/3]"
                     />
                     <div className="absolute left-2.5 top-2.5 flex flex-wrap gap-1.5">
                       {item.is_boosted && (
@@ -751,14 +751,14 @@ export function MarketplaceClient({
             </div>
 
             <div className="flex-1 space-y-5 overflow-y-auto p-5 text-xs">
-              <div className="overflow-hidden rounded-[8px] border border-[var(--border-hairline)] bg-[#EFEAE0]/60 dark:bg-[#1E2C27]">
+              <div className="overflow-hidden rounded-2xl border border-black/10 bg-[#FFFFFF] dark:border-white/10 dark:bg-[#1A2622]">
                 <WatchVisualCard
                   imageUrl={selectedListing.image_url}
                   brand={selectedListing.brand}
                   model={selectedListing.model_name}
                   movementType={selectedListing.movement_type}
                   caseDiameterMm={selectedListing.case_diameter_mm}
-                  aspectClass="aspect-square"
+                  aspectClass="aspect-[4/3]"
                 />
               </div>
 

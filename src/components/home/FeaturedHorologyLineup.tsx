@@ -172,12 +172,12 @@ export function FeaturedHorologyLineup({
   return (
     <section
       id="featured-lineup"
-      className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8"
+      className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-16"
     >
-      <div className="flex flex-col gap-3 border-b border-[var(--border-hairline)] pb-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-3 border-b border-black/10 dark:border-white/10 pb-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="editorial-kicker">01 · Featured Horology</p>
-          <h2 className="mt-1 font-editorial text-2xl font-semibold text-[var(--text-primary)] sm:text-3xl">
+          <h2 className="mt-1 font-editorial text-[clamp(1.5rem,3vw,2.25rem)] leading-[1.1] font-semibold tracking-[-0.01em] text-[var(--text-primary)]">
             Curated Timepieces
           </h2>
         </div>
@@ -198,7 +198,7 @@ export function FeaturedHorologyLineup({
       </div>
 
       {/* Interactive Filter Controls */}
-      <div className="mt-6 space-y-4 rounded-[14px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 sm:p-5 shadow-[0_2px_10px_rgba(31,42,46,0.04)]">
+      <div className="mt-6 space-y-4 rounded-2xl border border-black/10 dark:border-white/10 bg-[var(--bg-surface)] p-4 sm:p-5">
         {/* Category / Movement Filter Chips with Uniform 1.5px Icons & Live Counts */}
         <div
           role="tablist"
@@ -216,10 +216,10 @@ export function FeaturedHorologyLineup({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setActiveTab(tab.value)}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-[background-color,border-color,color,box-shadow] duration-150 ease-out ${
+                className={`inline-flex min-h-[44px] sm:min-h-[38px] items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-[background-color,border-color,color] duration-200 ease-out ${
                   active
-                    ? "border-[var(--accent-gold)] bg-[var(--brand-deep)] font-semibold text-[var(--active-chip-gold,#E4C98B)] shadow-xs"
-                    : "border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-primary)] hover:border-[var(--accent-gold)]"
+                    ? "border-[var(--accent-gold)] bg-[var(--brand-deep)] font-semibold text-[var(--active-chip-gold,#E4C98B)]"
+                    : "border-black/10 dark:border-white/10 bg-[var(--bg-subtle)] text-[var(--text-primary)] hover:border-[var(--accent-gold)]"
                 }`}
               >
                 <Icon

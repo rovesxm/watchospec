@@ -528,7 +528,7 @@ html.dark,
   --badge-bg: ${darkBadgeBg};
   --badge-text-color: ${darkBadgeText};
   --link-hover-color: ${darkBadgeText};
-  --watch-stage-bg: #1E2C27;
+  --watch-stage-bg: #1A2622;
 }
 ${safeWallpaperCss}`;
 }

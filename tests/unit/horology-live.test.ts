@@ -505,9 +505,9 @@ describe("Expanded Catalogue, Brand Stories, Image Safety & Marketplace", () => 
     expect(css).toContain(":root:not(.dark)");
     expect(css).toContain("html.dark");
     expect(css).toContain("--bg-primary: #101815");
-    expect(css).toContain("--bg-surface: #17221E");
+    expect(css).toContain("--bg-surface: #1A2622");
     expect(css).toContain("--header-bg: #101815");
-    expect(css).toContain("--watch-stage-bg: #1E2C27");
+    expect(css).toContain("--watch-stage-bg: #1A2622");
     expect(css).toContain("--heading-color: #2B1114");
     expect(css).toContain("--body-color: #231915");
     expect(css).toContain("--muted-color: #6B574C");

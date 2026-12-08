@@ -184,7 +184,7 @@ export const DEFAULT_THEME_STUDIO: ThemeStudioSettings = {
   active_preset: "Classic Horology",
 
   dark_bg_primary: "#101815",
-  dark_bg_surface: "#17221E",
+  dark_bg_surface: "#1A2622",
   dark_header_bg: "#101815",
   dark_border_color: "#26332E",
   dark_accent_primary: "#D4B27A",

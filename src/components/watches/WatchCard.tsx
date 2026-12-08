@@ -13,6 +13,7 @@ function WatchCardComponent({
   watch,
   initialFavorited = false,
   isSignedIn = false,
+  priority = false,
 }: {
   watch: WatchWithRelations;
   initialFavorited?: boolean;
@@ -90,11 +91,11 @@ function WatchCardComponent({
     : "Watch";
 
   return (
-    <article className="card-cv-auto group flex flex-col justify-between overflow-hidden rounded-[14px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-[0_2px_10px_rgba(31,42,46,0.04)] transition-[transform,box-shadow,border-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-[var(--accent-gold)] hover:shadow-md dark:shadow-[0_4px_16px_rgba(16,24,21,0.35)]">
+    <article className="card-cv-auto group flex flex-col justify-between overflow-hidden rounded-2xl border border-black/10 bg-[#FFFFFF] transition-[transform,border-color,box-shadow] duration-200 ease-out dark:border-white/10 dark:bg-[#1A2622] lg:hover:-translate-y-0.5 hover:border-[var(--accent-gold)]">
       <div>
-        {/* Square studio image stage with subtle favorite icon only */}
-        <div className="relative overflow-hidden border-b border-[var(--border-hairline)] bg-[#EFEAE0]/60 dark:bg-[#1E2C27]">
-          <Link href={`/watches/${watch.slug}`} prefetch={true} className="block">
+        {/* 4:3 High-Contrast Studio Image Stage with Top-Right Frosted 36px Heart */}
+        <div className="relative aspect-[4/3] overflow-hidden border-b border-black/10 bg-[#FFFFFF] dark:border-white/10 dark:bg-[#1A2622]">
+          <Link href={`/watches/${watch.slug}`} prefetch={true} className="block h-full w-full">
             <WatchVisualCard
               imageUrl={primaryImage?.public_url ?? null}
               slug={watch.slug}
@@ -103,7 +104,8 @@ function WatchCardComponent({
               referenceNumber={watch.reference_number ?? watch.model_number}
               category={watch.category}
               movementType={watch.movement_type}
-              aspectClass="aspect-square"
+              aspectClass="aspect-[4/3]"
+              priority={priority}
             />
           </Link>
 
@@ -111,15 +113,16 @@ function WatchCardComponent({
             type="button"
             disabled={favPending}
             onClick={handleToggleFavorite}
+            aria-pressed={favorited}
             aria-label={
               favorited
                 ? `Remove ${watch.brand.name} ${watch.name} from favorites`
                 : `Save ${watch.brand.name} ${watch.name} to favorites`
             }
-            className={`absolute right-2.5 top-2.5 inline-flex h-8 w-8 items-center justify-center rounded-full border bg-[var(--bg-surface)]/90 transition-colors duration-150 ${
+            className={`absolute right-2.5 top-2.5 inline-flex h-9 w-9 items-center justify-center rounded-full border backdrop-blur-sm transition-colors duration-200 ${
               favorited
-                ? "border-[var(--status-danger)] text-[var(--status-danger)]"
-                : "border-[var(--border-hairline)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                ? "border-[var(--accent-gold)] bg-white/90 text-[var(--accent-gold)] dark:bg-black/50"
+                : "border-black/10 bg-white/80 text-[var(--text-secondary)] hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)] dark:border-white/15 dark:bg-black/40"
             }`}
           >
             <Heart
@@ -129,13 +132,13 @@ function WatchCardComponent({
           </button>
         </div>
 
-        {/* Minimal Structured Body */}
-        <div className="space-y-1.5 p-4">
-          <p className="truncate text-[11px] font-medium uppercase tracking-wider text-[var(--text-secondary)]">
+        {/* Clean Structured Body */}
+        <div className="flex flex-col gap-2 p-4">
+          <p className="truncate text-[11px] font-medium uppercase tracking-wide text-[var(--text-secondary)]">
             {watch.brand.name}
           </p>
 
-          <h3 className="truncate text-[15px] font-semibold leading-snug text-[var(--text-primary)]">
+          <h3 className="truncate font-sans text-[15px] font-semibold leading-snug text-[var(--text-primary)]">
             <Link
               href={`/watches/${watch.slug}`}
               prefetch={true}
@@ -153,14 +156,14 @@ function WatchCardComponent({
             {movementLabel}
           </p>
 
-          <div className="flex items-center justify-between gap-2 pt-1.5">
-            <p className="font-mono text-[15px] font-bold text-[var(--text-primary)] tabular-nums">
+          <div className="flex items-center justify-between gap-2 pt-1">
+            <p className="font-sans text-base font-bold text-[var(--text-primary)] tabular-nums">
               {watch.price_inr !== null
                 ? formatINR(watch.price_inr)
                 : "Price N/A"}
             </p>
             {scoreValue !== null && (
-              <span className="font-mono inline-flex items-center rounded-[6px] border border-[var(--accent-gold)]/40 bg-[var(--bg-subtle)] px-2 py-0.5 text-[11px] font-semibold text-[var(--text-primary)] tabular-nums">
+              <span className="font-mono inline-flex items-center rounded-full border border-[var(--accent-gold)]/35 bg-[var(--accent-gold)]/12 px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent-gold)] tabular-nums">
                 SpecoScore {Math.round(scoreValue)}
               </span>
             )}
@@ -168,15 +171,15 @@ function WatchCardComponent({
         </div>
       </div>
 
-      {/* 2 Clean Footer Actions: Compare (outline) + View Specs (solid primary green) */}
-      <div className="grid grid-cols-2 gap-2 border-t border-[var(--border-hairline)] p-3">
+      {/* Stacked on Mobile, Side-by-Side from sm+ Footer Actions */}
+      <div className="grid grid-cols-1 gap-2 border-t border-black/10 p-3 dark:border-white/10 sm:grid-cols-2">
         <button
           type="button"
           onClick={handleToggleCompare}
-          className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-[8px] border px-2.5 text-xs font-medium transition-colors duration-150 ${
+          className={`inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-medium transition-colors duration-200 ${
             inCompare
               ? "border-[var(--accent-gold)] bg-[var(--bg-subtle)] font-semibold text-[var(--text-primary)]"
-              : "border-[var(--border-hairline)] bg-transparent text-[var(--text-primary)] hover:border-[var(--accent-gold)] hover:bg-[var(--bg-subtle)]"
+              : "border-black/15 bg-transparent text-[var(--text-primary)] hover:border-[var(--accent-gold)] hover:bg-[var(--bg-subtle)] dark:border-white/15"
           }`}
         >
           {inCompare ? (
@@ -193,7 +196,7 @@ function WatchCardComponent({
         <Link
           href={`/watches/${watch.slug}`}
           prefetch={true}
-          className="inline-flex h-9 items-center justify-center rounded-[8px] bg-[var(--brand-deep)] px-2.5 text-xs font-semibold text-[var(--brand-deep-foreground)] transition-colors duration-150 hover:bg-[var(--brand-deep-hover)]"
+          className="inline-flex h-10 w-full items-center justify-center rounded-xl bg-[var(--accent-gold)] px-3 text-xs font-semibold text-[#121A17] transition-opacity duration-200 hover:opacity-90"
         >
           View Specs
         </Link>

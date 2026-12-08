@@ -816,7 +816,7 @@ export function CompareClient({
                   className="flex items-center justify-between gap-3 rounded-[5px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/40 p-3"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-[6px] border border-[var(--border-hairline)] bg-[#EFEAE0]/60 dark:bg-[#1E2C27]">
+                    <div className="relative h-12 w-16 shrink-0 overflow-hidden rounded-xl border border-black/10 bg-[#FFFFFF] dark:border-white/10 dark:bg-[#1A2622]">
                       <WatchVisualCard
                         imageUrl={w.images[0]?.public_url ?? null}
                         slug={w.slug}
@@ -825,8 +825,9 @@ export function CompareClient({
                         referenceNumber={w.reference_number ?? w.model_number}
                         category={w.category}
                         movementType={w.movement_type}
-                        aspectClass="aspect-square"
-                        paddingClass="p-1.5"
+                        aspectClass="aspect-[4/3]"
+                        paddingClass="p-1"
+                        sizes="64px"
                       />
                     </div>
                     <div className="min-w-0">
@@ -984,7 +985,7 @@ export function CompareClient({
                         </div>
 
                         {isLiveSpec ? (
-                          <div className="mx-auto mb-2 w-24 sm:w-28 aspect-square overflow-hidden rounded-[6px] border border-[var(--border-hairline)] bg-[#EFEAE0]/60 dark:bg-[#1E2C27]">
+                          <div className="mx-auto mb-2 w-24 sm:w-28 aspect-[4/3] overflow-hidden rounded-xl border border-black/10 bg-[#FFFFFF] dark:border-white/10 dark:bg-[#1A2622]">
                             <WatchVisualCard
                               imageUrl={
                                 img?.public_url ??
@@ -1004,7 +1005,8 @@ export function CompareClient({
                               strapMaterial={w.strap_material}
                               caseMaterial={w.case_material}
                               bezel={w.bezel}
-                              aspectClass="aspect-square"
+                              aspectClass="aspect-[4/3]"
+                              sizes="120px"
                               priority
                               label="Live"
                             />
@@ -1012,7 +1014,7 @@ export function CompareClient({
                         ) : (
                           <Link
                             href={`/watches/${w.slug}`}
-                            className="block mx-auto mb-2 w-24 sm:w-28 aspect-square overflow-hidden rounded-[6px] border border-[var(--border-hairline)] bg-[#EFEAE0]/60 dark:bg-[#1E2C27]"
+                            className="block mx-auto mb-2 w-24 sm:w-28 aspect-[4/3] overflow-hidden rounded-xl border border-black/10 bg-[#FFFFFF] dark:border-white/10 dark:bg-[#1A2622]"
                           >
                             <WatchVisualCard
                               imageUrl={img?.public_url ?? null}
@@ -1028,7 +1030,8 @@ export function CompareClient({
                               strapMaterial={w.strap_material}
                               caseMaterial={w.case_material}
                               bezel={w.bezel}
-                              aspectClass="aspect-square"
+                              aspectClass="aspect-[4/3]"
+                              sizes="120px"
                               priority
                             />
                           </Link>

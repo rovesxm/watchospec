@@ -105,6 +105,35 @@ export const LOCAL_WATCH_IMAGES = {
   "zodiac-super-sea-wolf-53": "/watches/zodiac-sea-wolf.jpg",
 } as const satisfies Record<string, string>;
 
+export const FULL_BLEED_WATCH_IMAGES = new Set<string>([
+  "/watches/audemars-piguet-royal-oak.jpg",
+  "/watches/blancpain-fifty-fathoms.jpg",
+  "/watches/breitling-navitimer.jpg",
+  "/watches/cartier-santos.jpg",
+  "/watches/cartier-tank.jpg",
+  "/watches/hamilton-khaki-field.jpg",
+  "/watches/iwc-mark-xx.jpg",
+  "/watches/jlc-reverso.jpg",
+  "/watches/longines-hydroconquest.jpg",
+  "/watches/omega-seamaster-300m.jpg",
+  "/watches/omega-speedmaster.jpg",
+  "/watches/oris-watch.jpg",
+  "/watches/panerai-luminor.jpg",
+  "/watches/patek-philippe-calatrava.jpg",
+  "/watches/rolex-datejust-36.jpg",
+  "/watches/rolex-daytona.png",
+  "/watches/rolex-gmt-master-ii.jpg",
+  "/watches/tag-heuer-carrera.jpg",
+  "/watches/tag-heuer-monaco.jpg",
+  "/watches/zenith-el-primero.jpg",
+  "/watches/zodiac-sea-wolf.jpg",
+]);
+
+export function isFullBleedWatchPhoto(url: string | null | undefined): boolean {
+  if (!url) return false;
+  return FULL_BLEED_WATCH_IMAGES.has(url.trim().toLowerCase());
+}
+
 export function getLocalWatchImageBySlug(
   slug: string | null | undefined
 ): string | null {

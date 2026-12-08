@@ -4,12 +4,12 @@ export type CardVariant = "surface" | "subtle" | "editorial" | "stat";
 
 const cardVariants: Record<CardVariant, string> = {
   surface:
-    "bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[14px] shadow-[0_2px_10px_rgba(31,42,46,0.04)] dark:shadow-[0_4px_16px_rgba(16,24,21,0.35)]",
+    "bg-[var(--bg-surface)] border border-black/10 dark:border-white/10 rounded-2xl",
   subtle:
-    "bg-[var(--bg-subtle)] border border-[var(--border-hairline)] rounded-[14px]",
+    "bg-[var(--bg-subtle)] border border-black/10 dark:border-white/10 rounded-2xl",
   editorial:
-    "bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[14px] shadow-[0_2px_10px_rgba(31,42,46,0.04)] dark:shadow-[0_4px_16px_rgba(16,24,21,0.35)] transition-[transform,box-shadow,border-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-[var(--accent-gold)] hover:shadow-md",
-  stat: "bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[14px] p-4 shadow-[0_2px_10px_rgba(31,42,46,0.04)]",
+    "bg-[var(--bg-surface)] border border-black/10 dark:border-white/10 rounded-2xl transition-[transform,border-color] duration-200 ease-out lg:hover:-translate-y-0.5 hover:border-[var(--accent-gold)]/70",
+  stat: "bg-[var(--bg-surface)] border border-black/10 dark:border-white/10 rounded-2xl p-4",
 };
 
 export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {

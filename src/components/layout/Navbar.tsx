@@ -167,8 +167,8 @@ export function Navbar({
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-[var(--border-hairline)] bg-[var(--bg-primary)]/85 backdrop-blur-md [contain:layout_style]">
-        {/* Subtle top editorial bar (no duplicate Pro Fit Guide link) */}
-        <div className="border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)]/70">
+        {/* Subtle top announcement strip (hidden on mobile) */}
+        <div className="hidden md:block border-b border-black/10 dark:border-white/10 bg-[var(--bg-subtle)]/70">
           <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-1.5 text-[11px] text-[var(--text-secondary)] sm:px-6 lg:px-8">
             <span className="truncate">
               India&apos;s Watch Specification &amp; Comparison Journal · INR (₹)
@@ -209,7 +209,7 @@ export function Navbar({
                 />
               ) : (
                 <>
-                  <span className="font-editorial text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+                  <span className="font-sans text-xl sm:text-2xl font-semibold tracking-[-0.01em] text-[var(--text-primary)]">
                     WatchoSpec
                   </span>
                   <span className="hidden text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--accent-gold)] sm:inline">

@@ -1,10 +1,12 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import { Watch } from "lucide-react";
 import {
   getCategoryStudioFallbackImage,
   getVerifiedBrandModelWatchImage,
+  isFullBleedWatchPhoto,
   isMismatchedLocalBrandPhoto,
 } from "@/data/watchImages";
 
@@ -25,6 +27,7 @@ export interface WatchVisualCardProps {
   bezel?: string | null;
   aspectClass?: string;
   paddingClass?: string;
+  sizes?: string;
   className?: string;
   label?: string;
   priority?: boolean;
@@ -50,7 +53,7 @@ function TypographicStudioFrame({
 
   return (
     <div
-      className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[#EFEAE0]/60 px-4 text-center dark:bg-[#1E2C27]"
+      className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[#FFFFFF] px-4 text-center dark:bg-[#1A2622]"
       aria-label={`${brand} ${model} studio placeholder`}
     >
       <Watch
@@ -77,17 +80,20 @@ export function WatchVisualCard({
   referenceNumber,
   category,
   movementType,
-  aspectClass = "aspect-square",
-  paddingClass = "p-5",
+  aspectClass = "aspect-[4/3]",
+  paddingClass = "p-3",
+  sizes = "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw",
   className = "",
   priority = false,
 }: WatchVisualCardProps) {
   const [stage, setStage] = React.useState<"primary" | "studio" | "fallback">(
     "primary"
   );
+  const [loaded, setLoaded] = React.useState(false);
 
   React.useEffect(() => {
     setStage("primary");
+    setLoaded(false);
   }, [imageUrl, slug, category, movementType]);
 
   const trimmedUrl = imageUrl?.trim() ?? "";
@@ -111,8 +117,16 @@ export function WatchVisualCard({
       ? studioCategoryUrl
       : null;
 
+  const isFullBleed = isFullBleedWatchPhoto(displayUrl);
+  const fitClass = isFullBleed ? "object-cover" : `object-contain ${paddingClass}`;
+
   const handleImageError = () => {
-    if (stage === "primary" && resolvedPrimary && resolvedPrimary !== studioCategoryUrl) {
+    setLoaded(false);
+    if (
+      stage === "primary" &&
+      resolvedPrimary &&
+      resolvedPrimary !== studioCategoryUrl
+    ) {
       setStage("studio");
     } else if (stage !== "fallback") {
       setStage("fallback");
@@ -121,22 +135,29 @@ export function WatchVisualCard({
 
   return (
     <div
-      className={`relative overflow-hidden bg-[#EFEAE0]/60 dark:bg-[#1E2C27] ${aspectClass} ${className}`}
+      className={`relative overflow-hidden bg-[#FFFFFF] dark:bg-[#1A2622] ${aspectClass} ${className}`}
     >
       {displayUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={displayUrl}
-          alt={`${brand} ${model} wristwatch`}
-          width={400}
-          height={400}
-          referrerPolicy="no-referrer"
-          loading={priority ? "eager" : "lazy"}
-          fetchPriority={priority ? "high" : "auto"}
-          decoding="async"
-          onError={handleImageError}
-          className={`h-full w-full object-contain ${paddingClass} transition-transform duration-150 ease-out group-hover:[transform:scale3d(1.03,1.03,1)]`}
-        />
+        <>
+          {!loaded && (
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 animate-pulse bg-[#EFEAE0]/50 dark:bg-[#1E2C27]"
+            />
+          )}
+          <Image
+            src={displayUrl}
+            alt={`${brand} ${model} wristwatch`}
+            fill
+            sizes={sizes}
+            priority={priority}
+            loading={priority ? "eager" : "lazy"}
+            decoding="async"
+            onLoad={() => setLoaded(true)}
+            onError={handleImageError}
+            className={`${fitClass} transition-transform duration-300 ease-out group-hover:scale-105`}
+          />
+        </>
       ) : (
         <TypographicStudioFrame
           brand={brand}

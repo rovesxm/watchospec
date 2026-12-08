@@ -71,12 +71,12 @@ export function HomepageSections({
       />
 
       {/* 2. Year-End Awards Flashcards */}
-      <section className="border-y border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-primary)]">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-3 border-b border-[var(--border-hairline)] pb-4 sm:flex-row sm:items-end sm:justify-between">
+      <section className="border-y border-black/10 bg-[var(--bg-subtle)] text-[var(--text-primary)] dark:border-white/10">
+        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-16">
+          <div className="flex flex-col gap-3 border-b border-black/10 pb-4 dark:border-white/10 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="editorial-kicker">02 · Annual Honours</p>
-              <h2 className="mt-1 font-editorial text-2xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+              <h2 className="mt-1 font-editorial text-[clamp(1.5rem,3vw,2.25rem)] font-semibold leading-[1.1] tracking-[-0.01em] text-[var(--text-primary)]">
                 Year-End Awards
               </h2>
             </div>
@@ -123,11 +123,11 @@ export function HomepageSections({
       </section>
 
       {/* 3. Trending Comparisons */}
-      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-16">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-5 space-y-3">
             <p className="editorial-kicker">03 · Comparison Engine</p>
-            <h2 className="font-editorial text-2xl text-[var(--text-primary)] sm:text-3xl">
+            <h2 className="font-editorial text-[clamp(1.5rem,3vw,2.25rem)] leading-[1.1] text-[var(--text-primary)]">
               Side-by-Side SpecoScore Matchups
             </h2>
             <div className="flex flex-wrap items-center gap-2.5 pt-1">
@@ -191,8 +191,8 @@ export function HomepageSections({
       </section>
 
       {/* 4. Daily Vote & Pro Guide Asymmetric Split */}
-      <section className="border-y border-[var(--border-hairline)] bg-[var(--bg-subtle)]/55">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:px-8">
+      <section className="border-y border-black/10 bg-[var(--bg-subtle)]/55 dark:border-white/10">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-16">
           <DailyVoteBox initialPoll={dailyPoll} />
 
           <Card
@@ -228,8 +228,8 @@ export function HomepageSections({
       <BrandHeritageShowcase dbBrands={brands} />
 
       {/* 6. Marketplace Highlights & Latest Reviews */}
-      <section className="border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)]/40">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:px-8">
+      <section className="border-t border-black/10 bg-[var(--bg-subtle)]/40 dark:border-white/10">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-16">
           <div className="lg:col-span-6 space-y-4">
             <div className="flex items-end justify-between border-b border-[var(--border-hairline)] pb-3">
               <div>
