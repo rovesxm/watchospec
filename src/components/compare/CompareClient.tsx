@@ -989,6 +989,7 @@ export function CompareClient({
                                 liveMeta?.extracted?.image_url ??
                                 null
                               }
+                              slug={w.slug}
                               brand={w.brand.name}
                               model={w.name}
                               category={w.category}
@@ -996,6 +997,9 @@ export function CompareClient({
                               caseDiameterMm={w.case_diameter_mm}
                               waterResistance={w.water_resistance_display}
                               dialColor={w.dial_color}
+                              strapMaterial={w.strap_material}
+                              caseMaterial={w.case_material}
+                              bezel={w.bezel}
                               aspectClass="aspect-square"
                               priority
                               label="Live"
@@ -1008,6 +1012,7 @@ export function CompareClient({
                           >
                             <WatchVisualCard
                               imageUrl={img?.public_url ?? null}
+                              slug={w.slug}
                               brand={w.brand.name}
                               model={w.name}
                               category={w.category}
@@ -1015,6 +1020,9 @@ export function CompareClient({
                               caseDiameterMm={w.case_diameter_mm}
                               waterResistance={w.water_resistance_display}
                               dialColor={w.dial_color}
+                              strapMaterial={w.strap_material}
+                              caseMaterial={w.case_material}
+                              bezel={w.bezel}
                               aspectClass="aspect-square"
                               priority
                             />
@@ -1119,7 +1127,7 @@ export function CompareClient({
                     crystal_material: "Crystal",
                     strap_material: "Strap",
                     price_value: "Price (INR)",
-                    specoscore: "Value Score",
+                    specoscore: "SpecoScore",
                   };
 
                   return comparison.groups.map((group) => {
@@ -1280,6 +1288,16 @@ export function CompareClient({
                           >
                             Buy on Flipkart <ExternalLink className="h-2.5 w-2.5" />
                           </a>
+                          {storeLinks.official && (
+                            <a
+                              href={storeLinks.official.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 py-1 text-[10px] sm:text-[11px] font-medium text-[var(--text-secondary)] hover:border-[var(--accent-color)] hover:text-[var(--text-primary)]"
+                            >
+                              Official Site <ExternalLink className="h-2.5 w-2.5" />
+                            </a>
+                          )}
                         </div>
                       </td>
                     );

@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     locale: "en_IN",
     title: "Watch Catalogue — WatchoSpec India",
     description:
-      "Filter 28+ traditional wristwatches by brand, INR price, movement, strap, style, and water resistance.",
+      "Filter 10,000+ traditional wristwatches across 480+ A–Z brands by INR price, movement, strap, style, and water resistance.",
     url: "/watches",
     images: [
       {

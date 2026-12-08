@@ -93,6 +93,7 @@ export function WatchCard({
           <Link href={`/watches/${watch.slug}`} prefetch={true} className="block">
             <WatchVisualCard
               imageUrl={primaryImage?.public_url ?? null}
+              slug={watch.slug}
               brand={watch.brand.name}
               model={watch.name}
               category={watch.category}
@@ -100,6 +101,9 @@ export function WatchCard({
               caseDiameterMm={watch.case_diameter_mm}
               waterResistance={watch.water_resistance_display}
               dialColor={watch.dial_color}
+              strapMaterial={watch.strap_material}
+              caseMaterial={watch.case_material}
+              bezel={watch.bezel}
               aspectClass="aspect-[4/3]"
               priority={priority}
             />
@@ -174,7 +178,11 @@ export function WatchCard({
       </div>
 
       <div className="space-y-2 border-t border-[var(--border-hairline)] px-4 py-2.5">
-        <div className="grid grid-cols-2 gap-2">
+        <div
+          className={`grid gap-1.5 ${
+            storeLinks.official ? "grid-cols-3" : "grid-cols-2"
+          }`}
+        >
           <a
             href={storeLinks.amazon.href}
             target="_blank"
@@ -191,6 +199,16 @@ export function WatchCard({
           >
             Flipkart <ExternalLink className="h-2.5 w-2.5" />
           </a>
+          {storeLinks.official && (
+            <a
+              href={storeLinks.official.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-1 rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 py-1 text-[11px] font-medium text-[var(--text-secondary)] transition-opacity duration-150 ease-out hover:border-[var(--accent-color)] hover:text-[var(--text-primary)]"
+            >
+              Official <ExternalLink className="h-2.5 w-2.5" />
+            </a>
+          )}
         </div>
 
         <div className="flex items-center justify-between gap-2">

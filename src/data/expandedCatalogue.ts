@@ -1,7 +1,7 @@
 import { BRAND_STORIES } from "@/data/brandStories";
 import {
-  getBrandFallbackWatchImage,
   getLocalWatchImageBySlug,
+  getVerifiedBrandModelWatchImage,
 } from "@/data/watchImages";
 import {
   inferCaseMaterialTier,
@@ -129,7 +129,7 @@ function buildExpandedWatch(
     computed_score: scoreVal,
     is_incomplete: false,
     owner_override_score: scoreVal,
-    explanation: "WatchoSpec objective hardware & INR value score",
+    explanation: "WatchoSpec objective SpecoScore across horological hardware & INR value",
     methodology_version: "v2",
     created_at: ISO_DATE,
     updated_at: ISO_DATE,
@@ -138,22 +138,24 @@ function buildExpandedWatch(
   const resolvedImageUrl =
     getLocalWatchImageBySlug(input.slug) ??
     input.imageUrl ??
-    getBrandFallbackWatchImage(brand.name, input.name, input.category);
+    getVerifiedBrandModelWatchImage(input.slug, brand.name, input.name);
 
-  const images: WatchImage[] = [
-    {
-      id: `${id}-img`,
-      watch_id: id,
-      storage_path: resolvedImageUrl,
-      public_url: resolvedImageUrl,
-      alt_text: `${brand.name} ${input.name}`,
-      image_source: "Official Brand / WatchoSpec Verified Catalogue",
-      license_note: "Verified horology catalogue photograph",
-      sort_order: 0,
-      is_primary: true,
-      created_at: ISO_DATE,
-    },
-  ];
+  const images: WatchImage[] = resolvedImageUrl
+    ? [
+        {
+          id: `${id}-img`,
+          watch_id: id,
+          storage_path: resolvedImageUrl,
+          public_url: resolvedImageUrl,
+          alt_text: `${brand.name} ${input.name}`,
+          image_source: "Official Brand / WatchoSpec Verified Catalogue",
+          license_note: "Verified horology catalogue photograph",
+          sort_order: 0,
+          is_primary: true,
+          created_at: ISO_DATE,
+        },
+      ]
+    : [];
 
   const sources: WatchSource[] = [
     {

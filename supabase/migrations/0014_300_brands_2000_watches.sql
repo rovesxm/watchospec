@@ -19,6 +19,7 @@ ALTER TABLE public.watches
 
 CREATE INDEX IF NOT EXISTS watches_brand_id_idx ON public.watches (brand_id);
 CREATE INDEX IF NOT EXISTS watches_status_popularity_idx ON public.watches (status, popularity_score DESC);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_watch_images_watch_sort_unique ON public.watch_images (watch_id, sort_order);
 
 -- 3. Grant service_role & public read access so scripts and SSR never hit 42501
 GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;

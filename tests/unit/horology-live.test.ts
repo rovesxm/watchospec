@@ -17,6 +17,8 @@ import { WATCH_DIRECTORY } from "@/data/watchDirectory";
 import {
   getBrandFallbackWatchImage,
   getLocalWatchImageBySlug,
+  getVerifiedBrandModelWatchImage,
+  isMismatchedLocalBrandPhoto,
   LOCAL_WATCH_IMAGES,
 } from "@/data/watchImages";
 import { isSafeWatchImageUrl } from "@/lib/ai/watch-image";
@@ -408,13 +410,15 @@ describe("Expanded Catalogue, Brand Stories, Image Safety & Marketplace", () => 
     );
   });
 
-  it("provides local raster watch photographs and Indian affiliate buy links for every watch", () => {
+  it("provides brand-accurate watch photography (no cross-brand mismatches) and store buy links for every watch", () => {
     expect(Object.keys(LOCAL_WATCH_IMAGES).length).toBeGreaterThanOrEqual(35);
 
     for (const w of EXPANDED_WATCHES) {
       const url = w.images[0]?.public_url ?? "";
-      expect(url.startsWith("/watches/"), `Expected local photo for ${w.slug}`).toBe(true);
-      expect(url.endsWith(".svg")).toBe(false);
+      if (url) {
+        expect(isMismatchedLocalBrandPhoto(url, w.brand.name), `Cross-brand photo mismatch on ${w.slug}: ${url}`).toBe(false);
+        expect(url.endsWith(".svg")).toBe(false);
+      }
 
       const offers = buildIndianAffiliateOffersForWatch(w);
       expect(offers.length).toBeGreaterThanOrEqual(3);
@@ -424,6 +428,13 @@ describe("Expanded Catalogue, Brand Stories, Image Safety & Marketplace", () => 
       const primaryBuy = getPrimaryBuyLinkForWatch(w);
       expect(primaryBuy.href.startsWith("https://")).toBe(true);
     }
+
+    expect(isMismatchedLocalBrandPhoto("/watches/casio-duro-mdv-106.webp", "Rolex")).toBe(true);
+    expect(isMismatchedLocalBrandPhoto("/watches/casio-duro-mdv-106.webp", "Casio")).toBe(false);
+    expect(getVerifiedBrandModelWatchImage("rolex-submariner-124060", "Rolex", "Submariner 124060")).toBeNull();
+    expect(getVerifiedBrandModelWatchImage("tissot-prx-powermatic-80", "Tissot", "PRX Powermatic 80")).toBe(
+      "/watches/tissot-prx-powermatic-80.webp"
+    );
 
     for (const p of PRESEEDED_WATCHES) {
       const url = p.extracted.image_url ?? "";

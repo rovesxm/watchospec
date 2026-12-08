@@ -116,15 +116,28 @@ export function Pagination({
 }) {
   if (totalPages <= 1) return null;
 
+  const pages: Array<number | "ellipsis"> = [];
+  if (totalPages <= 7) {
+    for (let i = 1; i <= totalPages; i++) pages.push(i);
+  } else {
+    pages.push(1);
+    const start = Math.max(2, currentPage - 1);
+    const end = Math.min(totalPages - 1, currentPage + 1);
+    if (start > 2) pages.push("ellipsis");
+    for (let i = start; i <= end; i++) pages.push(i);
+    if (end < totalPages - 1) pages.push("ellipsis");
+    pages.push(totalPages);
+  }
+
   return (
     <nav
       aria-label="Pagination"
-      className="flex items-center justify-between border-t border-[var(--border-hairline)] pt-4"
+      className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-hairline)] pt-4"
     >
       <span className="text-xs text-[var(--text-secondary)] tabular-nums">
         Page {currentPage} of {totalPages}
       </span>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-1.5">
         <Button
           variant="secondary"
           size="sm"
@@ -133,6 +146,32 @@ export function Pagination({
         >
           Previous
         </Button>
+
+        {pages.map((p, idx) =>
+          p === "ellipsis" ? (
+            <span
+              key={`ellipsis-${idx}`}
+              className="px-1.5 text-xs text-[var(--text-secondary)]"
+            >
+              …
+            </span>
+          ) : (
+            <button
+              key={p}
+              type="button"
+              onClick={() => onPageChange(p)}
+              aria-current={p === currentPage ? "page" : undefined}
+              className={`inline-flex h-8 min-w-[32px] items-center justify-center rounded-[4px] border px-2 text-xs font-medium tabular-nums transition-colors ${
+                p === currentPage
+                  ? "border-[var(--brand-deep)] bg-[var(--brand-deep)] text-[var(--brand-deep-foreground)]"
+                  : "border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--accent-color)]"
+              }`}
+            >
+              {p}
+            </button>
+          )
+        )}
+
         <Button
           variant="secondary"
           size="sm"

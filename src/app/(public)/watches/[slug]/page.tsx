@@ -356,6 +356,7 @@ export default async function WatchDetailPage({
           <div className="relative overflow-hidden rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] aspect-[4/5]">
             <WatchVisualCard
               imageUrl={primaryImage?.public_url ?? null}
+              slug={watch.slug}
               brand={watch.brand.name}
               model={watch.name}
               category={watch.category}
@@ -363,6 +364,9 @@ export default async function WatchDetailPage({
               caseDiameterMm={watch.case_diameter_mm}
               waterResistance={watch.water_resistance_display}
               dialColor={watch.dial_color}
+              strapMaterial={watch.strap_material}
+              caseMaterial={watch.case_material}
+              bezel={watch.bezel}
               aspectClass="h-full w-full"
             />
           </div>

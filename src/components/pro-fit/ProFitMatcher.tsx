@@ -425,10 +425,17 @@ export function ProFitMatcher({
                     <div className="h-14 w-14 shrink-0 overflow-hidden rounded-[4px] border border-[var(--border-hairline)]">
                       <WatchVisualCard
                         imageUrl={imgUrl}
+                        slug={alt.slug}
                         brand={alt.brand.name}
                         model={alt.name}
                         category={alt.category}
+                        movementType={alt.movement_type}
+                        caseDiameterMm={alt.case_diameter_mm}
+                        waterResistance={alt.water_resistance_display}
                         dialColor={alt.dial_color}
+                        strapMaterial={alt.strap_material}
+                        caseMaterial={alt.case_material}
+                        bezel={alt.bezel}
                         aspectClass="h-full w-full"
                       />
                     </div>

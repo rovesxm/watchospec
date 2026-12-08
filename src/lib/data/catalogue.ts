@@ -1,9 +1,10 @@
+import fs from "node:fs";
+import path from "node:path";
 import { EXPANDED_BRANDS, EXPANDED_WATCHES } from "@/data/expandedCatalogue";
 import worldBrandsRaw from "@/data/worldBrands.json";
-import worldWatchesRaw from "@/data/worldWatches.json";
 import {
-  getBrandFallbackWatchImage,
-  getLocalWatchImageBySlug,
+  getVerifiedBrandModelWatchImage,
+  isMismatchedLocalBrandPhoto,
 } from "@/data/watchImages";
 import { isSupabaseConfigured } from "@/lib/env";
 import {
@@ -172,25 +173,28 @@ function resolveWatchImagesFallback(
   slug: string,
   brandName: string,
   watchName: string,
-  category: string,
+  _category: string,
   existing: WatchImage[] | null | undefined
 ): WatchImage[] {
-  const sorted = [...(existing ?? [])].sort((a, b) => a.sort_order - b.sort_order);
-  const localImg =
-    getLocalWatchImageBySlug(slug) ??
-    getBrandFallbackWatchImage(brandName, watchName, category);
+  const sorted = [...(existing ?? [])]
+    .filter((img) => !isMismatchedLocalBrandPhoto(img.public_url, brandName))
+    .sort((a, b) => a.sort_order - b.sort_order);
 
-  // If DB rows exist, keep valid non-external-broken paths or append local fallback if none
   if (sorted.length > 0) {
     return sorted;
+  }
+
+  const verifiedLocal = getVerifiedBrandModelWatchImage(slug, brandName, watchName);
+  if (!verifiedLocal) {
+    return [];
   }
 
   return [
     {
       id: `${watchId}-local-img`,
       watch_id: watchId,
-      storage_path: localImg,
-      public_url: localImg,
+      storage_path: verifiedLocal,
+      public_url: verifiedLocal,
       alt_text: `${brandName} ${watchName}`,
       image_source: "Official Brand / WatchoSpec Verified Catalogue",
       license_note: "Verified horology product photograph",
@@ -623,6 +627,16 @@ export function getExpandedWorldBrands(): Brand[] {
   return cachedWorldBrands;
 }
 
+function loadWorldWatchesJson(): WorldWatchJson[] {
+  try {
+    const filePath = path.resolve(process.cwd(), "src/data/worldWatches.json");
+    if (!fs.existsSync(filePath)) return [];
+    return JSON.parse(fs.readFileSync(filePath, "utf8")) as WorldWatchJson[];
+  } catch {
+    return [];
+  }
+}
+
 export function getExpandedWorldWatches(): WatchWithRelations[] {
   if (cachedWorldWatches) return cachedWorldWatches;
 
@@ -636,7 +650,7 @@ export function getExpandedWorldWatches(): WatchWithRelations[] {
   );
 
   let idx = EXPANDED_WATCHES.length + 1;
-  for (const raw of worldWatchesRaw as unknown as WorldWatchJson[]) {
+  for (const raw of loadWorldWatchesJson()) {
     const slugKey = raw.slug.toLowerCase();
     const brand = brandBySlugMap.get(raw.brand_slug.toLowerCase());
     if (!brand) continue;
@@ -648,9 +662,11 @@ export function getExpandedWorldWatches(): WatchWithRelations[] {
 
     const id = `00000000-0000-4000-8000-00000003${String(idx++).padStart(4, "0")}`;
     const movementType = (raw.movement_type ?? "automatic") as MovementType;
-    const localImg =
-      getLocalWatchImageBySlug(raw.slug) ??
-      getBrandFallbackWatchImage(brand.name, raw.name, raw.category);
+    const verifiedImg = getVerifiedBrandModelWatchImage(
+      raw.slug,
+      brand.name,
+      raw.name
+    );
 
     const baseWatch: WatchWithRelations = {
       id,
@@ -703,20 +719,22 @@ export function getExpandedWorldWatches(): WatchWithRelations[] {
       created_at: ISO_DATE,
       updated_at: ISO_DATE,
       brand,
-      images: [
-        {
-          id: `${id}-img`,
-          watch_id: id,
-          storage_path: localImg,
-          public_url: localImg,
-          alt_text: `${brand.name} ${raw.name}`,
-          image_source: "WatchoSpec Horology Reference",
-          license_note: "Verified horology product reference",
-          sort_order: 0,
-          is_primary: true,
-          created_at: ISO_DATE,
-        },
-      ],
+      images: verifiedImg
+        ? [
+            {
+              id: `${id}-img`,
+              watch_id: id,
+              storage_path: verifiedImg,
+              public_url: verifiedImg,
+              alt_text: `${brand.name} ${raw.name}`,
+              image_source: "WatchoSpec Horology Reference",
+              license_note: "Verified horology product reference",
+              sort_order: 0,
+              is_primary: true,
+              created_at: ISO_DATE,
+            },
+          ]
+        : [],
       sources: [],
       specifications: [],
     };
@@ -737,7 +755,7 @@ export function getExpandedWorldWatches(): WatchWithRelations[] {
       computed_score: score,
       is_incomplete: false,
       owner_override_score: score,
-      explanation: "WatchoSpec objective hardware & INR value score",
+      explanation: "WatchoSpec objective SpecoScore across horological hardware & INR value",
       methodology_version: "v2",
       created_at: ISO_DATE,
       updated_at: ISO_DATE,
@@ -825,6 +843,13 @@ async function fetchPublishedBrandsFromSource(): Promise<{
 
   if (error || !data || data.length === 0) {
     return { brands: getExpandedWorldBrands(), source: "fallback" };
+  }
+
+  if (data.length >= 300) {
+    return {
+      brands: [...data].sort((a, b) => a.name.localeCompare(b.name)),
+      source: "supabase",
+    };
   }
 
   return {
@@ -990,7 +1015,7 @@ async function fetchAllPublishedWatchesFromSource(): Promise<{
               is_incomplete: false,
               owner_override_score: computedScore,
               explanation:
-                "WatchoSpec objective hardware & INR value score",
+                "WatchoSpec objective SpecoScore across horological hardware & INR value",
               methodology_version: "v2",
               created_at: w.created_at,
               updated_at: w.updated_at,
@@ -998,6 +1023,13 @@ async function fetchAllPublishedWatchesFromSource(): Promise<{
           : null),
     };
   });
+
+  if (hydrated.length >= 9000) {
+    return {
+      watches: hydrated,
+      source: "supabase",
+    };
+  }
 
   return {
     watches: mergeWithExpandedWatches(hydrated),

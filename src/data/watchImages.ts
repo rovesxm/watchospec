@@ -87,6 +87,161 @@ export function getLocalWatchImageBySlug(
   return (LOCAL_WATCH_IMAGES as Record<string, string>)[normalized] ?? null;
 }
 
+const LOCAL_PHOTO_BRAND_OWNERS: Array<{ prefix: string; owners: string[] }> = [
+  { prefix: "/watches/hmt-", owners: ["hmt"] },
+  { prefix: "/watches/dwc-", owners: ["dwc", "delhi watch"] },
+  { prefix: "/watches/argos-", owners: ["argos"] },
+  { prefix: "/watches/bangalore-watch-company-", owners: ["bangalore"] },
+  { prefix: "/watches/titan-", owners: ["titan"] },
+  { prefix: "/watches/casio-", owners: ["casio", "g-shock", "gshock"] },
+  { prefix: "/watches/g-shock-", owners: ["g-shock", "gshock", "casio"] },
+  { prefix: "/watches/timex-", owners: ["timex"] },
+  { prefix: "/watches/seiko-", owners: ["seiko"] },
+  { prefix: "/watches/citizen-", owners: ["citizen"] },
+  { prefix: "/watches/orient-", owners: ["orient"] },
+  { prefix: "/watches/tissot-", owners: ["tissot"] },
+  { prefix: "/watches/alba-", owners: ["alba"] },
+];
+
+/**
+ * Prevents cross-brand photo mismatches (e.g., showing a Casio photo on a Rolex
+ * or a Tissot photo on an Omega).
+ */
+export function isMismatchedLocalBrandPhoto(
+  url: string | null | undefined,
+  brand: string | null | undefined
+): boolean {
+  if (!url) return false;
+  const cleanUrl = url.trim().toLowerCase();
+  if (!cleanUrl.startsWith("/watches/")) return false;
+  const cleanBrand = (brand ?? "").trim().toLowerCase();
+  if (!cleanBrand) return true;
+
+  for (const rule of LOCAL_PHOTO_BRAND_OWNERS) {
+    if (cleanUrl.startsWith(rule.prefix)) {
+      const matches = rule.owners.some((owner) => cleanBrand.includes(owner));
+      if (cleanBrand.includes("grand seiko") && rule.prefix === "/watches/seiko-") {
+        return true;
+      }
+      return !matches;
+    }
+  }
+  return false;
+}
+
+/**
+ * Returns a local photograph ONLY when it matches that exact brand and model line.
+ * Never returns another brand's photograph or an unrelated category fallback.
+ */
+export function getVerifiedBrandModelWatchImage(
+  slug?: string | null,
+  brand?: string | null,
+  model?: string | null
+): string | null {
+  const exactBySlug = getLocalWatchImageBySlug(slug);
+  if (exactBySlug && !isMismatchedLocalBrandPhoto(exactBySlug, brand)) {
+    return exactBySlug;
+  }
+
+  const hay = `${brand ?? ""} ${model ?? ""}`.toLowerCase();
+  const b = (brand ?? "").toLowerCase();
+
+  if (b.includes("tissot")) {
+    if (hay.includes("prx")) return LOCAL_WATCH_IMAGES["tissot-prx-powermatic-80"];
+    if (hay.includes("gentleman")) return LOCAL_WATCH_IMAGES["tissot-gentleman-powermatic-80"];
+    return null;
+  }
+
+  if (b.includes("seiko") && !b.includes("grand seiko")) {
+    if (hay.includes("ssk003") || (hay.includes("5 sports") && hay.includes("gmt")))
+      return LOCAL_WATCH_IMAGES["seiko-5-gmt-ssk003"];
+    if (hay.includes("srpb41") || hay.includes("cocktail"))
+      return LOCAL_WATCH_IMAGES["seiko-presage-cocktail-srpb41"];
+    if (hay.includes("srpe93") || hay.includes("turtle"))
+      return LOCAL_WATCH_IMAGES["seiko-prospex-turtle-srpe93"];
+    if (hay.includes("srpj45")) return LOCAL_WATCH_IMAGES["seiko-5-sports-srpj45k1"];
+    if (hay.includes("srpd55") || hay.includes("srpd"))
+      return LOCAL_WATCH_IMAGES["seiko-5-sports-srpd"];
+    return null;
+  }
+
+  if (b.includes("citizen")) {
+    if (hay.includes("tsuyosa") || hay.includes("nj0150"))
+      return LOCAL_WATCH_IMAGES["citizen-tsuyosa-nj0150"];
+    if (hay.includes("ny0040")) return LOCAL_WATCH_IMAGES["citizen-promaster-ny0040"];
+    if (hay.includes("bn0150")) return LOCAL_WATCH_IMAGES["citizen-promaster-eco-drive"];
+    return null;
+  }
+
+  if (b.includes("g-shock") || b.includes("gshock")) {
+    if (hay.includes("dw-5600")) return LOCAL_WATCH_IMAGES["g-shock-dw-5600"];
+    if (hay.includes("ga-2100") || hay.includes("casioak"))
+      return LOCAL_WATCH_IMAGES["g-shock-ga-2100-casioak"];
+    return null;
+  }
+
+  if (b.includes("casio")) {
+    if (hay.includes("f-91w") || hay.includes("f91w")) return LOCAL_WATCH_IMAGES["casio-f-91w"];
+    if (hay.includes("a158")) return LOCAL_WATCH_IMAGES["casio-a158wa-vintage"];
+    if (hay.includes("royale") || hay.includes("ae-1200"))
+      return LOCAL_WATCH_IMAGES["casio-royale-world-time"];
+    if (hay.includes("mdv-107") || hay.includes("mdv107"))
+      return LOCAL_WATCH_IMAGES["casio-duro-pepsi-200m-mdv-107-1a3v"];
+    if (hay.includes("mdv-106") || hay.includes("mdv106"))
+      return LOCAL_WATCH_IMAGES["casio-duro-mdv-106"];
+    if (hay.includes("mtp-1302"))
+      return LOCAL_WATCH_IMAGES["casio-tiffany-enticer-analog-mtp-1302pd-2a2v"];
+    return null;
+  }
+
+  if (b.includes("hmt")) {
+    if (hay.includes("janata")) return LOCAL_WATCH_IMAGES["hmt-janata-mechanical"];
+    if (hay.includes("kohinoor")) return LOCAL_WATCH_IMAGES["hmt-kohinoor-mechanical"];
+    if (hay.includes("pilot")) return LOCAL_WATCH_IMAGES["hmt-pilot-mechanical"];
+    if (hay.includes("tareeq")) return LOCAL_WATCH_IMAGES["hmt-tareeq-quartz"];
+    if (hay.includes("sona")) return LOCAL_WATCH_IMAGES["hmt-sona"];
+    return null;
+  }
+
+  if (b.includes("dwc") || b.includes("delhi watch")) {
+    if (hay.includes("everest")) return LOCAL_WATCH_IMAGES["dwc-everest"];
+    if (hay.includes("vayu")) return LOCAL_WATCH_IMAGES["dwc-vayu"];
+    if (hay.includes("havelock")) return LOCAL_WATCH_IMAGES["dwc-havelock"];
+    return null;
+  }
+
+  if (b.includes("argos") && hay.includes("apollo")) {
+    return LOCAL_WATCH_IMAGES["argos-apollo-3"];
+  }
+  if (b.includes("bangalore") && hay.includes("mach 1")) {
+    return LOCAL_WATCH_IMAGES["bangalore-watch-company-mach-1"];
+  }
+  if (b.includes("titan")) {
+    if (hay.includes("edge")) return LOCAL_WATCH_IMAGES["titan-edge-slim-dress"];
+    if (hay.includes("octane")) return LOCAL_WATCH_IMAGES["titan-octane-chronograph"];
+    if (hay.includes("skeleton")) return LOCAL_WATCH_IMAGES["titan-mechanical-skeleton"];
+    return null;
+  }
+  if (b.includes("timex")) {
+    if (hay.includes("marlin") && hay.includes("34"))
+      return LOCAL_WATCH_IMAGES["timex-marlin-mechanical"];
+    if (hay.includes("marlin")) return LOCAL_WATCH_IMAGES["timex-marlin-automatic"];
+    if (hay.includes("q timex") || hay.includes("reissue"))
+      return LOCAL_WATCH_IMAGES["timex-q-reissue"];
+    if (hay.includes("expedition scout"))
+      return LOCAL_WATCH_IMAGES["timex-expedition-scout"];
+    return null;
+  }
+  if (b.includes("orient") && hay.includes("bambino")) {
+    return LOCAL_WATCH_IMAGES["orient-bambino-v2"];
+  }
+  if (b.includes("alba") && hay.includes("al4321")) {
+    return LOCAL_WATCH_IMAGES["alba-mechanical-al4321x1"];
+  }
+
+  return null;
+}
+
 /**
  * Returns a verified real photograph from `/watches/` matching the watch's exact
  * model or brand so even custom web lookups never render a broken image or SVG.

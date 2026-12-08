@@ -1,7 +1,4 @@
-import {
-  getBrandFallbackWatchImage,
-  getLocalWatchImageBySlug,
-} from "@/data/watchImages";
+import { getVerifiedBrandModelWatchImage } from "@/data/watchImages";
 import { isSupabaseConfigured } from "@/lib/env";
 import {
   cachedPublicQuery,
@@ -205,13 +202,11 @@ const fetchAffiliateProductsCached = cachedPublicQuery(
         const sorted = (item.watch.images ?? []).sort(
           (a, b) => a.sort_order - b.sort_order
         );
-        const localUrl =
-          getLocalWatchImageBySlug(item.watch.slug) ??
-          getBrandFallbackWatchImage(
-            item.watch.brand?.name,
-            item.watch.name,
-            item.watch.category
-          );
+        const localUrl = getVerifiedBrandModelWatchImage(
+          item.watch.slug,
+          item.watch.brand?.name,
+          item.watch.name
+        );
         return {
           ...item,
           watch: {
@@ -219,20 +214,22 @@ const fetchAffiliateProductsCached = cachedPublicQuery(
             images:
               sorted.length > 0
                 ? sorted
-                : [
-                    {
-                      id: `${item.watch.id}-local-img`,
-                      watch_id: item.watch.id,
-                      storage_path: localUrl,
-                      public_url: localUrl,
-                      alt_text: `${item.watch.brand?.name ?? ""} ${item.watch.name}`,
-                      image_source: "Official Brand / WatchoSpec Verified",
-                      license_note: "Verified horology product photograph",
-                      sort_order: 0,
-                      is_primary: true,
-                      created_at: item.created_at,
-                    },
-                  ],
+                : localUrl
+                  ? [
+                      {
+                        id: `${item.watch.id}-local-img`,
+                        watch_id: item.watch.id,
+                        storage_path: localUrl,
+                        public_url: localUrl,
+                        alt_text: `${item.watch.brand?.name ?? ""} ${item.watch.name}`,
+                        image_source: "Official Brand / WatchoSpec Verified",
+                        license_note: "Verified horology product photograph",
+                        sort_order: 0,
+                        is_primary: true,
+                        created_at: item.created_at,
+                      },
+                    ]
+                  : [],
             sources: item.watch.sources ?? [],
             specifications: item.watch.specifications ?? [],
           },
