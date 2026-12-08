@@ -359,6 +359,7 @@ export default async function WatchDetailPage({
               slug={watch.slug}
               brand={watch.brand.name}
               model={watch.name}
+              referenceNumber={watch.reference_number ?? watch.model_number}
               category={watch.category}
               movementType={watch.movement_type}
               caseDiameterMm={watch.case_diameter_mm}

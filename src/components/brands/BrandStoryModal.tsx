@@ -48,15 +48,15 @@ export function BrandStoryModal({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-[var(--border-hairline)] bg-[#16302B] px-6 py-5 text-[#F7F4EE]">
+        <div className="flex items-start justify-between gap-4 border-b border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-6 py-5 text-[var(--text-primary)]">
           <div className="space-y-1">
-            <div className="flex flex-wrap items-center gap-2 text-[11px] uppercase tracking-[0.16em] text-[#C4A05E]">
+            <div className="flex flex-wrap items-center gap-2 text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--text-secondary)]">
               <span className="inline-flex items-center gap-1">
-                <MapPin className="h-3 w-3" /> {story.country}
+                <MapPin className="h-3 w-3" strokeWidth={1.5} /> {story.country}
               </span>
               <span>·</span>
-              <span className="inline-flex items-center gap-1">
-                <Calendar className="h-3 w-3" /> Est. {story.foundingYear}
+              <span className="inline-flex items-center gap-1 tabular-nums">
+                <Calendar className="h-3 w-3" strokeWidth={1.5} /> Est. {story.foundingYear}
               </span>
               {story.founder && (
                 <>
@@ -67,11 +67,11 @@ export function BrandStoryModal({
             </div>
             <h2
               id="brand-story-modal-title"
-              className="font-editorial text-2xl sm:text-3xl text-[#F7F4EE]"
+              className="text-2xl font-semibold tracking-tight sm:text-3xl text-[var(--text-primary)]"
             >
               {story.name} Heritage Story
             </h2>
-            <p className="text-xs text-[#D8D3C8]">
+            <p className="text-xs text-[var(--text-secondary)]">
               {story.specialty ?? story.tagline}
             </p>
           </div>
@@ -79,9 +79,9 @@ export function BrandStoryModal({
             type="button"
             onClick={onClose}
             aria-label="Close brand story"
-            className="rounded-[4px] border border-white/20 p-1.5 text-[#F7F4EE] transition-colors hover:bg-white/10"
+            className="rounded-[5px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-1.5 text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-primary)]"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" strokeWidth={1.5} />
           </button>
         </div>
 

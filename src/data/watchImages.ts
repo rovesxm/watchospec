@@ -77,6 +77,32 @@ export const LOCAL_WATCH_IMAGES = {
   "tissot-gentleman-powermatic-80":
     "/watches/tissot-gentleman-powermatic-80.webp",
   "alba-mechanical-al4321x1": "/watches/alba-mechanical-al4321x1.webp",
+
+  // Swiss, German & International Icons (Verified Product Photographs)
+  "rolex-submariner-124060": "/watches/rolex-submariner-124060.jpg",
+  "rolex-datejust-36-126234": "/watches/rolex-datejust-36.jpg",
+  "rolex-cosmograph-daytona-126500ln": "/watches/rolex-daytona.jpg",
+  "rolex-gmt-master-ii-126710blnr": "/watches/rolex-gmt-master-ii.jpg",
+  "omega-speedmaster-professional": "/watches/omega-speedmaster.jpg",
+  "omega-seamaster-diver-300m": "/watches/omega-seamaster-300m.jpg",
+  "audemars-piguet-royal-oak-15510st": "/watches/audemars-piguet-royal-oak.jpg",
+  "patek-philippe-calatrava": "/watches/patek-philippe-calatrava.jpg",
+  "cartier-santos-medium": "/watches/cartier-santos.jpg",
+  "cartier-tank-must-large": "/watches/cartier-tank.jpg",
+  "breitling-navitimer-b01-41": "/watches/breitling-navitimer.jpg",
+  "tag-heuer-carrera-chronograph": "/watches/tag-heuer-carrera.jpg",
+  "tag-heuer-monaco": "/watches/tag-heuer-monaco.jpg",
+  "iwc-pilots-watch-mark-xx": "/watches/iwc-mark-xx.jpg",
+  "jaeger-lecoultre-reverso-classic": "/watches/jlc-reverso.jpg",
+  "hamilton-khaki-field-mechanical": "/watches/hamilton-khaki-field.jpg",
+  "longines-spirit-zulu-time-39": "/watches/longines-hydroconquest.jpg",
+  "panerai-luminor-marina": "/watches/panerai-luminor.jpg",
+  "zenith-chronomaster-sport-41": "/watches/zenith-el-primero.jpg",
+  "blancpain-fifty-fathoms-bathyscaphe": "/watches/blancpain-fifty-fathoms.jpg",
+  "junghans-max-bill-automatic": "/watches/junghans-max-bill.jpg",
+  "nomos-glashutte-tangente-38": "/watches/nomos-tangente.jpg",
+  "oris-big-crown-pointer-date": "/watches/oris-watch.jpg",
+  "zodiac-super-sea-wolf-53": "/watches/zodiac-sea-wolf.jpg",
 } as const satisfies Record<string, string>;
 
 export function getLocalWatchImageBySlug(
@@ -101,6 +127,24 @@ const LOCAL_PHOTO_BRAND_OWNERS: Array<{ prefix: string; owners: string[] }> = [
   { prefix: "/watches/orient-", owners: ["orient"] },
   { prefix: "/watches/tissot-", owners: ["tissot"] },
   { prefix: "/watches/alba-", owners: ["alba"] },
+  { prefix: "/watches/rolex-", owners: ["rolex"] },
+  { prefix: "/watches/omega-", owners: ["omega"] },
+  { prefix: "/watches/audemars-piguet-", owners: ["audemars piguet"] },
+  { prefix: "/watches/patek-philippe-", owners: ["patek philippe"] },
+  { prefix: "/watches/cartier-", owners: ["cartier"] },
+  { prefix: "/watches/breitling-", owners: ["breitling"] },
+  { prefix: "/watches/tag-heuer-", owners: ["tag heuer"] },
+  { prefix: "/watches/iwc-", owners: ["iwc"] },
+  { prefix: "/watches/jlc-", owners: ["jaeger-lecoultre", "jaeger lecoultre"] },
+  { prefix: "/watches/hamilton-", owners: ["hamilton"] },
+  { prefix: "/watches/longines-", owners: ["longines"] },
+  { prefix: "/watches/panerai-", owners: ["panerai"] },
+  { prefix: "/watches/zenith-", owners: ["zenith"] },
+  { prefix: "/watches/blancpain-", owners: ["blancpain"] },
+  { prefix: "/watches/junghans-", owners: ["junghans"] },
+  { prefix: "/watches/nomos-", owners: ["nomos"] },
+  { prefix: "/watches/oris-", owners: ["oris"] },
+  { prefix: "/watches/zodiac-", owners: ["zodiac"] },
 ];
 
 /**
@@ -237,6 +281,68 @@ export function getVerifiedBrandModelWatchImage(
   }
   if (b.includes("alba") && hay.includes("al4321")) {
     return LOCAL_WATCH_IMAGES["alba-mechanical-al4321x1"];
+  }
+  if (b.includes("rolex")) {
+    if (hay.includes("submariner")) return LOCAL_WATCH_IMAGES["rolex-submariner-124060"];
+    if (hay.includes("datejust")) return LOCAL_WATCH_IMAGES["rolex-datejust-36-126234"];
+    if (hay.includes("daytona")) return LOCAL_WATCH_IMAGES["rolex-cosmograph-daytona-126500ln"];
+    if (hay.includes("gmt-master") || hay.includes("gmt master"))
+      return LOCAL_WATCH_IMAGES["rolex-gmt-master-ii-126710blnr"];
+    return null;
+  }
+  if (b.includes("omega")) {
+    if (hay.includes("speedmaster")) return LOCAL_WATCH_IMAGES["omega-speedmaster-professional"];
+    if (hay.includes("seamaster")) return LOCAL_WATCH_IMAGES["omega-seamaster-diver-300m"];
+    return null;
+  }
+  if (b.includes("audemars") && hay.includes("royal oak")) {
+    return LOCAL_WATCH_IMAGES["audemars-piguet-royal-oak-15510st"];
+  }
+  if (b.includes("patek") && hay.includes("calatrava")) {
+    return LOCAL_WATCH_IMAGES["patek-philippe-calatrava"];
+  }
+  if (b.includes("cartier")) {
+    if (hay.includes("santos")) return LOCAL_WATCH_IMAGES["cartier-santos-medium"];
+    if (hay.includes("tank")) return LOCAL_WATCH_IMAGES["cartier-tank-must-large"];
+    return null;
+  }
+  if (b.includes("breitling") && hay.includes("navitimer")) {
+    return LOCAL_WATCH_IMAGES["breitling-navitimer-b01-41"];
+  }
+  if (b.includes("tag heuer")) {
+    if (hay.includes("carrera")) return LOCAL_WATCH_IMAGES["tag-heuer-carrera-chronograph"];
+    if (hay.includes("monaco")) return LOCAL_WATCH_IMAGES["tag-heuer-monaco"];
+    return null;
+  }
+  if (b.includes("iwc") && (hay.includes("mark") || hay.includes("pilot"))) {
+    return LOCAL_WATCH_IMAGES["iwc-pilots-watch-mark-xx"];
+  }
+  if (b.includes("jaeger") && hay.includes("reverso")) {
+    return LOCAL_WATCH_IMAGES["jaeger-lecoultre-reverso-classic"];
+  }
+  if (b.includes("hamilton") && hay.includes("khaki")) {
+    return LOCAL_WATCH_IMAGES["hamilton-khaki-field-mechanical"];
+  }
+  if (b.includes("longines") && hay.includes("hydroconquest")) {
+    return LOCAL_WATCH_IMAGES["longines-spirit-zulu-time-39"];
+  }
+  if (b.includes("panerai") && hay.includes("luminor")) {
+    return LOCAL_WATCH_IMAGES["panerai-luminor-marina"];
+  }
+  if (b.includes("zenith") && (hay.includes("el primero") || hay.includes("chronomaster"))) {
+    return LOCAL_WATCH_IMAGES["zenith-chronomaster-sport-41"];
+  }
+  if (b.includes("blancpain") && hay.includes("fifty fathoms")) {
+    return LOCAL_WATCH_IMAGES["blancpain-fifty-fathoms-bathyscaphe"];
+  }
+  if (b.includes("junghans") && hay.includes("max bill")) {
+    return LOCAL_WATCH_IMAGES["junghans-max-bill-automatic"];
+  }
+  if (b.includes("nomos") && hay.includes("tangente")) {
+    return LOCAL_WATCH_IMAGES["nomos-glashutte-tangente-38"];
+  }
+  if (b.includes("zodiac") && hay.includes("sea wolf")) {
+    return LOCAL_WATCH_IMAGES["zodiac-super-sea-wolf-53"];
   }
 
   return null;

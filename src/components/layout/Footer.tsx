@@ -5,29 +5,29 @@ export function Footer({ settings }: { settings: SiteSettings }) {
   const socials = settings.social_links ?? {};
 
   return (
-    <footer className="border-t border-[var(--border-hairline)] bg-[#16302B] text-[#F7F4EE]">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+    <footer className="border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-primary)]">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
-          {/* Editorial brand summary */}
-          <div className="md:col-span-5 space-y-4">
+          {/* Brand summary */}
+          <div className="md:col-span-5 space-y-3">
             <div className="flex items-baseline gap-2">
-              <span className="font-editorial text-2xl font-semibold tracking-tight text-[#F7F4EE]">
+              <span className="text-xl font-bold tracking-tight text-[var(--text-primary)]">
                 WatchoSpec
               </span>
-              <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#C4A05E]">
+              <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--text-secondary)]">
                 India
               </span>
             </div>
-            <p className="max-w-sm text-sm leading-relaxed text-[#D8D3C8]">
+            <p className="max-w-sm text-sm leading-relaxed text-[var(--text-secondary)]">
               {settings.footer_tagline}
             </p>
-            <div className="pt-2 text-xs text-[#C8C2B5]">
-              <p className="uppercase tracking-wider text-[10px] text-[#C4A05E]">
+            <div className="pt-1 text-xs text-[var(--text-secondary)]">
+              <p className="uppercase tracking-wider text-[10px] font-semibold text-[var(--text-secondary)]">
                 Editorial &amp; Business Inquiries
               </p>
               <a
                 href={`mailto:${settings.contact_gmail}`}
-                className="mt-1 inline-block font-medium text-[#F7F4EE] underline decoration-[#C4A05E]/60 underline-offset-4 hover:decoration-[#C4A05E]"
+                className="mt-1 inline-block font-medium text-[var(--text-primary)] underline decoration-[var(--border-hairline)] underline-offset-4 hover:decoration-[var(--text-primary)]"
               >
                 {settings.contact_gmail}
               </a>
@@ -36,37 +36,37 @@ export function Footer({ settings }: { settings: SiteSettings }) {
 
           {/* Discovery */}
           <div className="md:col-span-2 space-y-3">
-            <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#C4A05E]">
+            <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--text-primary)]">
               Explore
             </h3>
-            <ul className="space-y-2 text-sm text-[#D8D3C8]">
+            <ul className="space-y-2 text-sm text-[var(--text-secondary)]">
               <li>
-                <Link href="/watches" prefetch={true} className="hover:text-white">
+                <Link href="/watches" prefetch={true} className="hover:text-[var(--text-primary)]">
                   Watch Catalogue
                 </Link>
               </li>
               <li>
-                <Link href="/compare" prefetch={true} className="hover:text-white">
+                <Link href="/compare" prefetch={true} className="hover:text-[var(--text-primary)]">
                   Compare Watches
                 </Link>
               </li>
               <li>
-                <Link href="/reviews" prefetch={true} className="hover:text-white">
+                <Link href="/reviews" prefetch={true} className="hover:text-[var(--text-primary)]">
                   Reviews
                 </Link>
               </li>
               <li>
-                <Link href="/deals" prefetch={true} className="hover:text-white">
+                <Link href="/deals" prefetch={true} className="hover:text-[var(--text-primary)]">
                   Deals
                 </Link>
               </li>
               <li>
-                <Link href="/marketplace" prefetch={true} className="hover:text-white">
+                <Link href="/marketplace" prefetch={true} className="hover:text-[var(--text-primary)]">
                   Marketplace
                 </Link>
               </li>
               <li>
-                <Link href="/brands" prefetch={true} className="hover:text-white">
+                <Link href="/brands" prefetch={true} className="hover:text-[var(--text-primary)]">
                   Brands
                 </Link>
               </li>
@@ -75,27 +75,27 @@ export function Footer({ settings }: { settings: SiteSettings }) {
 
           {/* Company & Guides */}
           <div className="md:col-span-2 space-y-3">
-            <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#C4A05E]">
+            <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--text-primary)]">
               WatchoSpec
             </h3>
-            <ul className="space-y-2 text-sm text-[#D8D3C8]">
+            <ul className="space-y-2 text-sm text-[var(--text-secondary)]">
               <li>
-                <Link href="/about" prefetch={true} className="hover:text-white">
+                <Link href="/about" prefetch={true} className="hover:text-[var(--text-primary)]">
                   About
                 </Link>
               </li>
               <li>
-                <Link href="/contact" prefetch={true} className="hover:text-white">
+                <Link href="/contact" prefetch={true} className="hover:text-[var(--text-primary)]">
                   Contact
                 </Link>
               </li>
               <li>
-                <Link href="/pro-fit" prefetch={true} className="hover:text-white">
+                <Link href="/pro-fit" prefetch={true} className="hover:text-[var(--text-primary)]">
                   Pro Fit Guide
                 </Link>
               </li>
               <li>
-                <Link href="/awards" prefetch={true} className="hover:text-white">
+                <Link href="/awards" prefetch={true} className="hover:text-[var(--text-primary)]">
                   Year-End Awards
                 </Link>
               </li>
@@ -104,22 +104,22 @@ export function Footer({ settings }: { settings: SiteSettings }) {
 
           {/* Legal (Drafts) */}
           <div className="md:col-span-3 space-y-3">
-            <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#C4A05E]">
+            <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--text-primary)]">
               Policies
             </h3>
-            <ul className="space-y-2 text-sm text-[#D8D3C8]">
+            <ul className="space-y-2 text-sm text-[var(--text-secondary)]">
               <li>
-                <Link href="/legal/privacy" prefetch={true} className="hover:text-white">
+                <Link href="/legal/privacy" prefetch={true} className="hover:text-[var(--text-primary)]">
                   Privacy Policy (Draft)
                 </Link>
               </li>
               <li>
-                <Link href="/legal/terms" prefetch={true} className="hover:text-white">
+                <Link href="/legal/terms" prefetch={true} className="hover:text-[var(--text-primary)]">
                   Terms of Service (Draft)
                 </Link>
               </li>
               <li>
-                <Link href="/legal/cookies" prefetch={true} className="hover:text-white">
+                <Link href="/legal/cookies" prefetch={true} className="hover:text-[var(--text-primary)]">
                   Cookie Policy (Draft)
                 </Link>
               </li>
@@ -127,7 +127,7 @@ export function Footer({ settings }: { settings: SiteSettings }) {
                 <Link
                   href="/legal/marketplace-rules"
                   prefetch={true}
-                  className="hover:text-white"
+                  className="hover:text-[var(--text-primary)]"
                 >
                   Marketplace Rules (Draft)
                 </Link>
@@ -135,13 +135,13 @@ export function Footer({ settings }: { settings: SiteSettings }) {
             </ul>
 
             {(socials.instagram || socials.youtube || socials.x) && (
-              <div className="flex flex-wrap gap-3 pt-2 text-xs text-[#C8C2B5]">
+              <div className="flex flex-wrap gap-3 pt-2 text-xs text-[var(--text-secondary)]">
                 {socials.instagram && (
                   <a
                     href={socials.instagram}
                     target="_blank"
                     rel="noreferrer"
-                    className="hover:text-white"
+                    className="hover:text-[var(--text-primary)]"
                   >
                     Instagram
                   </a>
@@ -151,7 +151,7 @@ export function Footer({ settings }: { settings: SiteSettings }) {
                     href={socials.youtube}
                     target="_blank"
                     rel="noreferrer"
-                    className="hover:text-white"
+                    className="hover:text-[var(--text-primary)]"
                   >
                     YouTube
                   </a>
@@ -161,7 +161,7 @@ export function Footer({ settings }: { settings: SiteSettings }) {
                     href={socials.x}
                     target="_blank"
                     rel="noreferrer"
-                    className="hover:text-white"
+                    className="hover:text-[var(--text-primary)]"
                   >
                     X
                   </a>
@@ -171,10 +171,9 @@ export function Footer({ settings }: { settings: SiteSettings }) {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col gap-2 border-t border-white/15 pt-6 text-xs text-[#C8C2B5] sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-10 flex flex-col gap-2 border-t border-[var(--border-hairline)] pt-6 text-xs text-[var(--text-secondary)] sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © {new Date().getFullYear()} WatchoSpec India. All specifications cite
-            verified sources when published.
+            © {new Date().getFullYear()} WatchoSpec India. Verified specifications across authentic timepieces.
           </p>
           <p>
             Legal documents are published as drafts pending formal legal review.

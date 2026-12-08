@@ -25,9 +25,9 @@ const variantClasses: Record<ButtonVariant, string> = {
   danger:
     "bg-[var(--status-danger)] text-white hover:opacity-90 border border-transparent",
   inverse:
-    "bg-[#F7F4EE] text-[#15181D] hover:bg-[#EFEBE3] border border-transparent",
+    "bg-[#FFFFFF] text-[#111111] hover:bg-[#F5F5F7] border border-transparent",
   inverseOutline:
-    "bg-transparent text-[#F7F4EE] border border-[#C4A05E]/70 hover:bg-white/10 hover:border-[#C4A05E]",
+    "bg-transparent text-[#FFFFFF] border border-white/30 hover:bg-white/10 hover:border-white",
 };
 
 const sizeClasses: Record<ButtonSize, string> = {

@@ -2,9 +2,9 @@
 @custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
 
 @theme inline {
-  --font-sans: var(--font-body), var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-heading), var(--font-playfair), ui-serif, Georgia, serif;
-  --font-mono: var(--font-mono), var(--font-jetbrains-mono), ui-monospace, monospace;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   --color-bg-primary: var(--bg-primary);
   --color-bg-surface: var(--bg-surface);
@@ -29,74 +29,74 @@
 :root,
 [data-theme="light"] {
   color-scheme: light;
-  --bg-primary: #FAF8F5;
+  --bg-primary: #FFFFFF;
   --bg-surface: #FFFFFF;
-  --bg-subtle: #F2EFE9;
-  --text-primary: #111315;
-  --text-secondary: #585D66;
-  --border-hairline: rgba(17, 19, 21, 0.08);
+  --bg-subtle: #F5F5F7;
+  --text-primary: #111111;
+  --text-secondary: #6B7280;
+  --border-hairline: #E5E7EB;
 
-  --accent-color: #B8860B;
-  --accent-hover: #996E07;
-  --accent-text: #8A6406;
+  --accent-color: #111111;
+  --accent-hover: #262626;
+  --accent-text: #111111;
 
-  --brand-deep: #0F3D2E;
-  --brand-deep-hover: #144F3C;
-  --brand-deep-foreground: #FAF8F5;
-  --header-bg: #FAF8F5;
-  --watch-stage-bg: #F5F2EC;
+  --brand-deep: #111111;
+  --brand-deep-hover: #262626;
+  --brand-deep-foreground: #FFFFFF;
+  --header-bg: #FFFFFF;
+  --watch-stage-bg: #F5F5F7;
 
-  --status-success: #0F3D2E;
-  --status-success-bg: #E6F0EC;
-  --status-warning: #946514;
-  --status-warning-bg: #F9F1DF;
-  --status-danger: #A63D33;
-  --status-danger-bg: #F9E9E7;
-  --status-info: #3C5A78;
-  --status-info-bg: #E8EFF5;
+  --status-success: #15803D;
+  --status-success-bg: #ECFDF5;
+  --status-warning: #B45309;
+  --status-warning-bg: #FFFBEB;
+  --status-danger: #B91C1C;
+  --status-danger-bg: #FEF2F2;
+  --status-info: #1D4ED8;
+  --status-info-bg: #EFF6FF;
 
-  --winner-fill: #0F3D2E;
-  --winner-tint: #E4EFEA;
-  --winner-text: #0F3D2E;
+  --winner-fill: #15803D;
+  --winner-tint: #ECFDF5;
+  --winner-text: #166534;
 }
 
 html.dark,
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg-primary: #0B0D10;
-  --bg-surface: #14181F;
-  --bg-subtle: #1B2029;
-  --header-bg: #0E1116;
-  --watch-stage-bg: #181D26;
-  --text-primary: #F5F3EF;
-  --text-secondary: #A1A6AE;
-  --heading-color: #F5F3EF;
-  --body-color: #F5F3EF;
-  --muted-color: #A1A6AE;
-  --border-hairline: rgba(255, 255, 255, 0.08);
+  --bg-primary: #0A0A0A;
+  --bg-surface: #141414;
+  --bg-subtle: #1A1A1A;
+  --header-bg: #0A0A0A;
+  --watch-stage-bg: #1A1A1A;
+  --text-primary: #F5F5F7;
+  --text-secondary: #9CA3AF;
+  --heading-color: #F5F5F7;
+  --body-color: #F5F5F7;
+  --muted-color: #9CA3AF;
+  --border-hairline: #262626;
 
-  --accent-color: #D4AF37;
-  --accent-hover: #E0C15A;
-  --accent-text: #D4AF37;
-  --badge-bg: #1C212A;
-  --badge-text-color: #D4AF37;
+  --accent-color: #FFFFFF;
+  --accent-hover: #E5E7EB;
+  --accent-text: #F5F5F7;
+  --badge-bg: #1F1F1F;
+  --badge-text-color: #F5F5F7;
 
-  --brand-deep: #0F3D2E;
-  --brand-deep-hover: #16523E;
-  --brand-deep-foreground: #F5F3EF;
+  --brand-deep: #FFFFFF;
+  --brand-deep-hover: #E5E7EB;
+  --brand-deep-foreground: #111111;
 
-  --status-success: #469B71;
-  --status-success-bg: #14271F;
-  --status-warning: #D4AF37;
-  --status-warning-bg: #2B2312;
-  --status-danger: #D96459;
-  --status-danger-bg: #2E1816;
-  --status-info: #6B93BA;
-  --status-info-bg: #17222D;
+  --status-success: #4ADE80;
+  --status-success-bg: #102A1D;
+  --status-warning: #FBBF24;
+  --status-warning-bg: #29200C;
+  --status-danger: #F87171;
+  --status-danger-bg: #2B1313;
+  --status-info: #60A5FA;
+  --status-info-bg: #122036;
 
-  --winner-fill: #3EA86D;
-  --winner-tint: #142B22;
-  --winner-text: #7BE0A5;
+  --winner-fill: #22C55E;
+  --winner-tint: #102A1D;
+  --winner-text: #86EFAC;
 }
 
 @layer base {
@@ -119,13 +119,14 @@ html.dark,
   }
 
   h1, h2, h3, h4, .font-editorial {
-    font-family: var(--font-heading), var(--font-serif);
+    font-family: var(--font-sans);
     color: var(--heading-color, var(--text-primary));
-    letter-spacing: -0.015em;
+    letter-spacing: -0.02em;
+    font-weight: 600;
   }
 
   .font-banner {
-    font-family: var(--font-banner), var(--font-heading), var(--font-serif);
+    font-family: var(--font-sans);
   }
 
   :focus-visible {

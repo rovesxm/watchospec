@@ -67,23 +67,21 @@ export function HomepageSections({
       />
 
       {/* 2. Year-End Awards Flashcards */}
-      <section className="border-y border-[var(--border-hairline)] bg-[#0F3D2E] text-[#FAF8F5]">
+      <section className="border-y border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-primary)]">
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-3 border-b border-white/15 pb-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex flex-col gap-3 border-b border-[var(--border-hairline)] pb-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#D4AF37]">
-                02 · Annual Honours
-              </p>
-              <h2 className="mt-1 font-editorial text-2xl text-[#FAF8F5] sm:text-3xl">
+              <p className="editorial-kicker">02 · Annual Honours</p>
+              <h2 className="mt-1 text-2xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-3xl">
                 Year-End Awards
               </h2>
             </div>
             <Link
               href="/awards"
               prefetch={true}
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#D4AF37] underline underline-offset-4 hover:text-white"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-primary)] underline underline-offset-4 hover:opacity-80"
             >
-              Awards archive <ArrowRight className="h-4 w-4" />
+              Awards archive <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
             </Link>
           </div>
 
@@ -91,26 +89,26 @@ export function HomepageSections({
             {YEAR_END_AWARD_CATEGORIES.map((item, idx) => (
               <div
                 key={item.id}
-                className="flex flex-col justify-between rounded-[6px] border border-white/15 bg-[#0B2C21] p-4 text-[#FAF8F5] transition-transform duration-150 ease-out hover:[transform:translate3d(0,-2px,0)]"
+                className="flex flex-col justify-between rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 text-[var(--text-primary)] transition-transform duration-150 ease-out hover:[transform:translate3d(0,-2px,0)]"
               >
                 <div>
-                  <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.14em] text-[#D4AF37]">
+                  <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--text-secondary)] tabular-nums">
                     <span>0{idx + 1}</span>
                     <span>{item.edition}</span>
                   </div>
                   <div className="mt-3 flex items-center gap-2">
-                    <Award className="h-4 w-4 shrink-0 text-[#D4AF37]" />
-                    <h3 className="font-editorial text-lg text-[#FAF8F5]">
+                    <Award className="h-4 w-4 shrink-0 text-[var(--text-primary)]" strokeWidth={1.5} />
+                    <h3 className="text-base font-semibold tracking-tight text-[var(--text-primary)]">
                       {item.category}
                     </h3>
                   </div>
                 </div>
 
-                <div className="mt-4 border-t border-white/15 pt-2.5">
-                  <p className="text-[10px] uppercase tracking-[0.14em] text-[#C8C2B5]">
+                <div className="mt-4 border-t border-[var(--border-hairline)] pt-2.5">
+                  <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-[var(--text-secondary)] tabular-nums">
                     {item.edition} Pick
                   </p>
-                  <p className="mt-0.5 text-sm font-semibold text-[#FAF8F5]">
+                  <p className="mt-0.5 text-sm font-semibold text-[var(--text-primary)]">
                     {item.winner}
                   </p>
                 </div>

@@ -1,9 +1,5 @@
 import type { Metadata } from "next";
-import {
-  JetBrains_Mono,
-  Playfair_Display,
-  Plus_Jakarta_Sans,
-} from "next/font/google";
+import { Inter } from "next/font/google";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import { CompareTrayProvider } from "@/components/layout/CompareTrayContext";
 import { PersistentChrome } from "@/components/layout/PersistentChrome";
@@ -15,26 +11,10 @@ import {
 } from "@/lib/domain/theme-studio";
 import "./globals.css";
 
-const playfairDisplay = Playfair_Display({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-playfair",
-  display: "swap",
-  adjustFontFallback: true,
-});
-
-const plusJakartaSans = Plus_Jakarta_Sans({
+const inter = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
-  variable: "--font-jakarta",
-  display: "swap",
-  adjustFontFallback: true,
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-jetbrains-mono",
+  variable: "--font-inter",
   display: "swap",
   adjustFontFallback: true,
 });
@@ -99,17 +79,13 @@ export default async function RootLayout({
     settings.theme_studio
   );
 
-  const fontVarsClass = [
-    playfairDisplay.variable,
-    plusJakartaSans.variable,
-    jetbrainsMono.variable,
-  ].join(" ");
+  const fontVarsClass = inter.variable;
 
   return (
     <html
       lang="en-IN"
       suppressHydrationWarning
-      className={`${fontVarsClass} bg-[#FAF8F5] dark:bg-[#0B0D10]`}
+      className={`${fontVarsClass} bg-[#FFFFFF] dark:bg-[#0A0A0A]`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
@@ -129,7 +105,7 @@ export default async function RootLayout({
           dangerouslySetInnerHTML={{ __html: studioCss }}
         />
       </head>
-      <body className="bg-[#FAF8F5] text-[#111315] dark:bg-[#0B0D10] dark:text-[#F5F3EF]">
+      <body className="bg-[#FFFFFF] text-[#111111] dark:bg-[#0A0A0A] dark:text-[#F5F5F7]">
         <ThemeProvider>
           <CompareTrayProvider>
             <ToastProvider>

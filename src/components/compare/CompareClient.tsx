@@ -992,6 +992,7 @@ export function CompareClient({
                               slug={w.slug}
                               brand={w.brand.name}
                               model={w.name}
+                              referenceNumber={w.reference_number ?? w.model_number}
                               category={w.category}
                               movementType={w.movement_type}
                               caseDiameterMm={w.case_diameter_mm}
@@ -1015,6 +1016,7 @@ export function CompareClient({
                               slug={w.slug}
                               brand={w.brand.name}
                               model={w.name}
+                              referenceNumber={w.reference_number ?? w.model_number}
                               category={w.category}
                               movementType={w.movement_type}
                               caseDiameterMm={w.case_diameter_mm}

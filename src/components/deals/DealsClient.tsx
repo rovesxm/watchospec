@@ -244,6 +244,7 @@ export function DealsClient({
                             slug={item.watch.slug}
                             brand={item.watch.brand.name}
                             model={item.watch.name}
+                            referenceNumber={item.watch.reference_number ?? item.watch.model_number}
                             category={item.watch.category}
                             movementType={item.watch.movement_type}
                             caseDiameterMm={item.watch.case_diameter_mm}

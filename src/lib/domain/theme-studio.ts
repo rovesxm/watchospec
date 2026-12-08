@@ -20,18 +20,18 @@ export const CURATED_HOROLOGY_FONTS: HorologyFontOption[] = [
     id: "playfair_display",
     label: "Playfair Display",
     category: "Editorial Serif",
-    isCorePreloaded: true,
+    isCorePreloaded: false,
     googleFamilyParam: "Playfair+Display:wght@400;600;700",
-    cssFamily: "var(--font-playfair), Georgia, serif",
+    cssFamily: "var(--font-inter), ui-sans-serif, system-ui, sans-serif",
     sampleLine: "Swiss & Indian Mechanical Heritage",
   },
   {
     id: "cormorant_garamond",
     label: "Cormorant Garamond",
     category: "Editorial Serif",
-    isCorePreloaded: true,
+    isCorePreloaded: false,
     googleFamilyParam: "Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500",
-    cssFamily: "var(--font-cormorant), Georgia, serif",
+    cssFamily: "var(--font-inter), ui-sans-serif, system-ui, sans-serif",
     sampleLine: "Haute Horlogerie Exhibition",
   },
   {
@@ -65,9 +65,9 @@ export const CURATED_HOROLOGY_FONTS: HorologyFontOption[] = [
     id: "plus_jakarta_sans",
     label: "Plus Jakarta Sans",
     category: "Clean Sans",
-    isCorePreloaded: true,
+    isCorePreloaded: false,
     googleFamilyParam: "Plus+Jakarta+Sans:wght@400;500;600;700",
-    cssFamily: "var(--font-jakarta), ui-sans-serif, system-ui, sans-serif",
+    cssFamily: "'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif",
     sampleLine: "Modern Wristwatch Specification Sheet",
   },
   {
@@ -92,9 +92,9 @@ export const CURATED_HOROLOGY_FONTS: HorologyFontOption[] = [
     id: "jetbrains_mono",
     label: "JetBrains Mono",
     category: "Technical Mono",
-    isCorePreloaded: true,
+    isCorePreloaded: false,
     googleFamilyParam: "JetBrains+Mono:wght@400;500;600",
-    cssFamily: "var(--font-jetbrains-mono), ui-monospace, monospace",
+    cssFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
     sampleLine: "28,800 VPH · NH35A · +8s/DAY",
   },
 ];
@@ -465,15 +465,15 @@ html.dark body,
   --badge-bg: ${badgeBg};
   --badge-text-color: ${badgeTextColor};
   --link-hover-color: ${linkHoverColor};
-  --watch-stage-bg: #F5F2EC;
+  --watch-stage-bg: #F5F5F7;
 }
 html.dark,
 [data-theme="dark"] {
   --bg-primary: ${darkBgPrimary};
   --bg-surface: ${darkBgSurface};
-  --bg-subtle: #1B2029;
+  --bg-subtle: #1A1A1A;
   --header-bg: ${darkHeaderBg};
-  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-hairline: #262626;
   --text-primary: ${darkBody};
   --text-secondary: ${darkMuted};
   --heading-color: ${darkHeading};
@@ -482,13 +482,13 @@ html.dark,
   --accent-color: ${darkAccent};
   --accent-text: ${darkBadgeText};
   --accent-hover: ${darkBadgeText};
-  --brand-deep: #0F3D2E;
-  --brand-deep-hover: #16523E;
-  --brand-deep-foreground: #F5F3EF;
+  --brand-deep: #FFFFFF;
+  --brand-deep-hover: #E5E7EB;
+  --brand-deep-foreground: #111111;
   --badge-bg: ${darkBadgeBg};
   --badge-text-color: ${darkBadgeText};
   --link-hover-color: ${darkBadgeText};
-  --watch-stage-bg: #181D26;
+  --watch-stage-bg: #1A1A1A;
 }
 ${safeWallpaperCss}`;
 }

@@ -431,7 +431,10 @@ describe("Expanded Catalogue, Brand Stories, Image Safety & Marketplace", () => 
 
     expect(isMismatchedLocalBrandPhoto("/watches/casio-duro-mdv-106.webp", "Rolex")).toBe(true);
     expect(isMismatchedLocalBrandPhoto("/watches/casio-duro-mdv-106.webp", "Casio")).toBe(false);
-    expect(getVerifiedBrandModelWatchImage("rolex-submariner-124060", "Rolex", "Submariner 124060")).toBeNull();
+    expect(getVerifiedBrandModelWatchImage("rolex-submariner-124060", "Rolex", "Submariner 124060")).toBe(
+      "/watches/rolex-submariner-124060.jpg"
+    );
+    expect(getVerifiedBrandModelWatchImage("rolex-sky-dweller", "Rolex", "Sky-Dweller")).toBeNull();
     expect(getVerifiedBrandModelWatchImage("tissot-prx-powermatic-80", "Tissot", "PRX Powermatic 80")).toBe(
       "/watches/tissot-prx-powermatic-80.webp"
     );
@@ -480,10 +483,10 @@ describe("Expanded Catalogue, Brand Stories, Image Safety & Marketplace", () => 
     expect(css).toContain("--font-mono:");
     expect(css).toContain(":root:not(.dark)");
     expect(css).toContain("html.dark");
-    expect(css).toContain("--bg-primary: #0B0D10");
-    expect(css).toContain("--bg-surface: #14181F");
-    expect(css).toContain("--header-bg: #0E1116");
-    expect(css).toContain("--watch-stage-bg: #181D26");
+    expect(css).toContain("--bg-primary: #0A0A0A");
+    expect(css).toContain("--bg-surface: #141414");
+    expect(css).toContain("--header-bg: #0A0A0A");
+    expect(css).toContain("--watch-stage-bg: #1A1A1A");
     expect(css).toContain("--heading-color: #2B1114");
     expect(css).toContain("--body-color: #231915");
     expect(css).toContain("--muted-color: #6B574C");

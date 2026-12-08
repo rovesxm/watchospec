@@ -198,10 +198,10 @@ export function FeaturedHorologyLineup({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setActiveTab(tab.value)}
-                className={`rounded-[4px] border px-3 py-1.5 text-xs font-medium transition-transform transition-opacity duration-150 ease-out active:scale-[0.98] ${
+                className={`rounded-[4px] border px-3 py-1.5 text-xs font-medium transition-opacity duration-150 ease-out ${
                   active
                     ? "border-[var(--brand-deep)] bg-[var(--brand-deep)] text-[var(--brand-deep-foreground)]"
-                    : "border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-primary)] hover:border-[#A8864A] hover:opacity-90"
+                    : "border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-primary)] hover:border-[var(--accent-color)]"
                 }`}
               >
                 {tab.label}
@@ -223,10 +223,10 @@ export function FeaturedHorologyLineup({
                   key={pill.value}
                   type="button"
                   onClick={() => setActiveStrap(pill.value)}
-                  className={`rounded-[4px] border px-2.5 py-1 text-xs transition-transform transition-opacity duration-150 ease-out active:scale-[0.98] ${
+                  className={`rounded-[4px] border px-2.5 py-1 text-xs transition-opacity duration-150 ease-out ${
                     active
-                      ? "border-[#A8864A] bg-[#A8864A]/15 font-semibold text-[var(--text-primary)]"
-                      : "border-[var(--border-hairline)] bg-[var(--bg-primary)] text-[var(--text-secondary)] hover:border-[#A8864A] hover:text-[var(--text-primary)]"
+                      ? "border-[var(--brand-deep)] bg-[var(--brand-deep)] font-semibold text-[var(--brand-deep-foreground)]"
+                      : "border-[var(--border-hairline)] bg-[var(--bg-primary)] text-[var(--text-secondary)] hover:border-[var(--accent-color)] hover:text-[var(--text-primary)]"
                   }`}
                 >
                   {pill.label}
@@ -247,7 +247,7 @@ export function FeaturedHorologyLineup({
               aria-label="Minimum INR budget"
               value={minBudget}
               onChange={(e) => setMinBudget(e.target.value)}
-              className="w-24 rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-primary)] px-2.5 py-1 text-xs text-[var(--text-primary)] tabular-nums focus:border-[#A8864A] focus:outline-none"
+              className="w-24 rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-primary)] px-2.5 py-1 text-xs text-[var(--text-primary)] tabular-nums focus:border-[var(--accent-color)] focus:outline-none"
             />
             <span className="text-xs text-[var(--text-secondary)]">to</span>
             <input
@@ -258,7 +258,7 @@ export function FeaturedHorologyLineup({
               aria-label="Maximum INR budget"
               value={maxBudget}
               onChange={(e) => setMaxBudget(e.target.value)}
-              className="w-24 rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-primary)] px-2.5 py-1 text-xs text-[var(--text-primary)] tabular-nums focus:border-[#A8864A] focus:outline-none"
+              className="w-24 rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-primary)] px-2.5 py-1 text-xs text-[var(--text-primary)] tabular-nums focus:border-[var(--accent-color)] focus:outline-none"
             />
             {hasFilters && (
               <button
