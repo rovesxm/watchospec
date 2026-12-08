@@ -92,8 +92,8 @@ export function FeaturedHorologyLineup({
   const [activeStrap, setActiveStrap] = React.useState<StrapFilter>("all");
   const [minBudget, setMinBudget] = React.useState("");
   const [maxBudget, setMaxBudget] = React.useState("");
-  const debouncedMin = useDebouncedValue(minBudget, 150);
-  const debouncedMax = useDebouncedValue(maxBudget, 150);
+  const debouncedMin = useDebouncedValue(minBudget, 250);
+  const debouncedMax = useDebouncedValue(maxBudget, 250);
   const [expandedAll, setExpandedAll] = React.useState(false);
 
   const [liveFavoriteIds, setLiveFavoriteIds] =
@@ -308,13 +308,12 @@ export function FeaturedHorologyLineup({
         </div>
       ) : (
         <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {visibleWatches.map((watch, idx) => (
+          {visibleWatches.map((watch) => (
             <WatchCard
               key={watch.id}
               watch={watch}
               initialFavorited={favSet.has(watch.id)}
               isSignedIn={liveSignedIn}
-              priority={idx < 4}
             />
           ))}
         </div>

@@ -113,7 +113,7 @@ const VERIFIED_LOCAL_SLUGS = {
   "alba-mechanical-al4321x1": "/watches/alba-mechanical-al4321x1.webp",
   "rolex-submariner-124060": "/watches/rolex-submariner-124060.jpg",
   "rolex-datejust-36-126234": "/watches/rolex-datejust-36.jpg",
-  "rolex-cosmograph-daytona-126500ln": "/watches/rolex-daytona.jpg",
+  "rolex-cosmograph-daytona-126500ln": "/watches/rolex-daytona.png",
   "rolex-gmt-master-ii-126710blnr": "/watches/rolex-gmt-master-ii.jpg",
   "omega-speedmaster-professional": "/watches/omega-speedmaster.jpg",
   "omega-seamaster-diver-300m": "/watches/omega-seamaster-300m.jpg",

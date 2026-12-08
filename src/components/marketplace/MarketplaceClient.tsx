@@ -77,10 +77,10 @@ export function MarketplaceClient({
   const [maxBudget, setMaxBudget] = React.useState("");
   const [searchQuery, setSearchQuery] = React.useState("");
 
-  const debouncedSearch = useDebouncedValue(searchQuery, 150);
-  const debouncedCity = useDebouncedValue(cityFilterText, 150);
-  const debouncedMinBudget = useDebouncedValue(minBudget, 150);
-  const debouncedMaxBudget = useDebouncedValue(maxBudget, 150);
+  const debouncedSearch = useDebouncedValue(searchQuery, 250);
+  const debouncedCity = useDebouncedValue(cityFilterText, 250);
+  const debouncedMinBudget = useDebouncedValue(minBudget, 250);
+  const debouncedMaxBudget = useDebouncedValue(maxBudget, 250);
 
   // Drawer & Submit Modal
   const [selectedListing, setSelectedListing] =
@@ -573,7 +573,7 @@ export function MarketplaceClient({
         </Card>
       ) : (
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredListings.map((item, idx) => {
+          {filteredListings.map((item) => {
             const provenance = formatProvenanceSummary(item);
             const isWatchOnly = provenance === "Watch Only";
 
@@ -581,13 +581,13 @@ export function MarketplaceClient({
               <Card
                 key={item.id}
                 variant="surface"
-                className="card-cv-auto group flex flex-col justify-between overflow-hidden p-0 transition-transform transition-opacity duration-150 ease-out hover:[transform:translate3d(0,-2px,0)] hover:will-change-transform hover:border-[#A8864A]"
+                className="card-cv-auto group flex flex-col justify-between overflow-hidden rounded-[8px] p-0 transition-[transform,box-shadow,border-color] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-md hover:border-[var(--text-primary)]/25"
               >
                 <div>
                   <button
                     type="button"
                     onClick={() => setSelectedListing(item)}
-                    className="relative block w-full text-left border-b border-[var(--border-hairline)]"
+                    className="relative block w-full text-left border-b border-[var(--border-hairline)] bg-[#F5F5F7] dark:bg-[#18181B]"
                   >
                     <WatchVisualCard
                       imageUrl={item.image_url}
@@ -595,8 +595,7 @@ export function MarketplaceClient({
                       model={item.model_name}
                       movementType={item.movement_type}
                       caseDiameterMm={item.case_diameter_mm}
-                      aspectClass="aspect-[4/3]"
-                      priority={idx < 3}
+                      aspectClass="aspect-square"
                     />
                     <div className="absolute left-2.5 top-2.5 flex flex-wrap gap-1.5">
                       {item.is_boosted && (
@@ -752,14 +751,14 @@ export function MarketplaceClient({
             </div>
 
             <div className="flex-1 space-y-5 overflow-y-auto p-5 text-xs">
-              <div className="overflow-hidden rounded-[6px] border border-[var(--border-hairline)]">
+              <div className="overflow-hidden rounded-[8px] border border-[var(--border-hairline)] bg-[#F5F5F7] dark:bg-[#18181B]">
                 <WatchVisualCard
                   imageUrl={selectedListing.image_url}
                   brand={selectedListing.brand}
                   model={selectedListing.model_name}
                   movementType={selectedListing.movement_type}
                   caseDiameterMm={selectedListing.case_diameter_mm}
-                  aspectClass="aspect-[16/10]"
+                  aspectClass="aspect-square"
                 />
               </div>
 

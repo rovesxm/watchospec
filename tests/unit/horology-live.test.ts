@@ -16,6 +16,7 @@ import { findPreseededWatch, PRESEEDED_WATCHES } from "@/data/preseededWatches";
 import { WATCH_DIRECTORY } from "@/data/watchDirectory";
 import {
   getBrandFallbackWatchImage,
+  getCategoryStudioFallbackImage,
   getLocalWatchImageBySlug,
   getVerifiedBrandModelWatchImage,
   isMismatchedLocalBrandPhoto,
@@ -35,7 +36,10 @@ import {
   buildIndianAffiliateOffersForWatch,
   getPrimaryBuyLinkForWatch,
 } from "@/lib/domain/affiliates";
-import { filterAndSortWatches } from "@/lib/domain/catalogue";
+import {
+  filterAndSortWatches,
+  hasVerifiedWatchPhoto,
+} from "@/lib/domain/catalogue";
 import { evaluateComparison } from "@/lib/domain/comparison";
 import {
   buildThemeStudioCssRules,
@@ -458,6 +462,23 @@ describe("Expanded Catalogue, Brand Stories, Image Safety & Marketplace", () => 
     expect(getBrandFallbackWatchImage("Seiko", "Alpinist SPB121").startsWith("/watches/")).toBe(
       true
     );
+    expect(getCategoryStudioFallbackImage("diver", "automatic")).toBe(
+      "/watches/studio/diver.webp"
+    );
+    expect(getCategoryStudioFallbackImage("chronograph", "automatic")).toBe(
+      "/watches/studio/chronograph.jpg"
+    );
+    expect(getCategoryStudioFallbackImage("everyday", "digital")).toBe(
+      "/watches/studio/digital.webp"
+    );
+    expect(getCategoryStudioFallbackImage("dress", "manual")).toBe(
+      "/watches/studio/dress.webp"
+    );
+
+    const sortedDefault = filterAndSortWatches(EXPANDED_WATCHES, {
+      sort: "popularity",
+    });
+    expect(hasVerifiedWatchPhoto(sortedDefault[0]!)).toBe(true);
   });
 
   it("supports 9 curated Google Fonts, 5 presets, Theme Studio schema, and global CSS var injection", () => {

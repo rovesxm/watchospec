@@ -6,7 +6,7 @@ import * as React from "react";
  * Debounces rapid input changes (e.g. search queries, budget inputs) so filtering
  * stays responsive at 60fps without blocking UI frames.
  */
-export function useDebouncedValue<T>(value: T, delayMs = 150): T {
+export function useDebouncedValue<T>(value: T, delayMs = 250): T {
   const [debounced, setDebounced] = React.useState(value);
 
   React.useEffect(() => {

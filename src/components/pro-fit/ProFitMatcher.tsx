@@ -422,12 +422,13 @@ export function ProFitMatcher({
                     href={`/watches/${alt.slug}`}
                     className="group flex items-center gap-3 rounded-[5px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/40 p-2.5 transition-colors hover:border-[var(--accent-color)]"
                   >
-                    <div className="h-14 w-14 shrink-0 overflow-hidden rounded-[4px] border border-[var(--border-hairline)]">
+                    <div className="h-14 w-14 shrink-0 overflow-hidden rounded-[6px] border border-[var(--border-hairline)] bg-[#F5F5F7] dark:bg-[#18181B]">
                       <WatchVisualCard
                         imageUrl={imgUrl}
                         slug={alt.slug}
                         brand={alt.brand.name}
                         model={alt.name}
+                        referenceNumber={alt.reference_number ?? alt.model_number}
                         category={alt.category}
                         movementType={alt.movement_type}
                         caseDiameterMm={alt.case_diameter_mm}
@@ -436,7 +437,8 @@ export function ProFitMatcher({
                         strapMaterial={alt.strap_material}
                         caseMaterial={alt.case_material}
                         bezel={alt.bezel}
-                        aspectClass="h-full w-full"
+                        aspectClass="aspect-square"
+                        paddingClass="p-1.5"
                       />
                     </div>
                     <div className="min-w-0 flex-1 space-y-0.5">

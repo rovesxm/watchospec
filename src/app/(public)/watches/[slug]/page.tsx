@@ -353,7 +353,7 @@ export default async function WatchDetailPage({
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
         {/* Left Gallery */}
         <div className="lg:col-span-5 space-y-3">
-          <div className="relative overflow-hidden rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] aspect-[4/5]">
+          <div className="relative overflow-hidden rounded-[8px] border border-[var(--border-hairline)] bg-[#F5F5F7] dark:bg-[#18181B] aspect-square">
             <WatchVisualCard
               imageUrl={primaryImage?.public_url ?? null}
               slug={watch.slug}
@@ -368,7 +368,8 @@ export default async function WatchDetailPage({
               strapMaterial={watch.strap_material}
               caseMaterial={watch.case_material}
               bezel={watch.bezel}
-              aspectClass="h-full w-full"
+              aspectClass="aspect-square"
+              priority
             />
           </div>
 
@@ -388,14 +389,15 @@ export default async function WatchDetailPage({
               {watch.images.map((img) => (
                 <div
                   key={img.id}
-                  className="relative aspect-[4/5] overflow-hidden rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]"
+                  className="relative aspect-square overflow-hidden rounded-[6px] border border-[var(--border-hairline)] bg-[#F5F5F7] dark:bg-[#18181B]"
                 >
                   <Image
                     src={img.public_url}
                     alt={img.alt_text}
                     fill
                     sizes="120px"
-                    className="object-cover"
+                    loading="lazy"
+                    className="object-contain p-2"
                   />
                 </div>
               ))}

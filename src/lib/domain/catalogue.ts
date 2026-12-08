@@ -1,3 +1,7 @@
+import {
+  getVerifiedBrandModelWatchImage,
+  isMismatchedLocalBrandPhoto,
+} from "@/data/watchImages";
 import type {
   CaseMaterialTier,
   CrystalTier,
@@ -356,6 +360,21 @@ export interface CatalogueFilterParams {
   sort?: CatalogueSort;
 }
 
+export function hasVerifiedWatchPhoto(watch: WatchWithRelations): boolean {
+  const explicit = watch.images?.[0]?.public_url?.trim() ?? "";
+  if (
+    explicit.length > 0 &&
+    !explicit.startsWith("/watches/studio/") &&
+    !isMismatchedLocalBrandPhoto(explicit, watch.brand?.name)
+  ) {
+    return true;
+  }
+  return (
+    getVerifiedBrandModelWatchImage(watch.slug, watch.brand?.name, watch.name) !==
+    null
+  );
+}
+
 export function filterAndSortWatches(
   watches: WatchWithRelations[],
   filters: CatalogueFilterParams
@@ -482,6 +501,14 @@ export function filterAndSortWatches(
     if (sort === "newest") {
       return (b.launch_year ?? 0) - (a.launch_year ?? 0);
     }
-    return b.popularity_score - a.popularity_score;
+    const aHasPhoto = hasVerifiedWatchPhoto(a);
+    const bHasPhoto = hasVerifiedWatchPhoto(b);
+    if (aHasPhoto !== bHasPhoto) {
+      return aHasPhoto ? -1 : 1;
+    }
+    if (b.popularity_score !== a.popularity_score) {
+      return b.popularity_score - a.popularity_score;
+    }
+    return a.id.localeCompare(b.id);
   });
 }

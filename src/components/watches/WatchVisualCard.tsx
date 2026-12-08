@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Watch } from "lucide-react";
 import {
+  getCategoryStudioFallbackImage,
   getVerifiedBrandModelWatchImage,
   isMismatchedLocalBrandPhoto,
 } from "@/data/watchImages";
@@ -23,14 +24,15 @@ export interface WatchVisualCardProps {
   caseMaterial?: string | null;
   bezel?: string | null;
   aspectClass?: string;
+  paddingClass?: string;
   className?: string;
   label?: string;
   priority?: boolean;
 }
 
 /**
- * Clean, official typographic studio placeholder when no verified product photo
- * is attached (or if an external image fails to load). Zero cartoon drawings.
+ * Fallback typographic frame used only if even the local category studio image
+ * fails to load in a disconnected environment.
  */
 function TypographicStudioFrame({
   brand,
@@ -48,18 +50,18 @@ function TypographicStudioFrame({
 
   return (
     <div
-      className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[#F5F5F7] px-4 text-center dark:bg-[#1A1A1A]"
+      className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[#F5F5F7] px-4 text-center dark:bg-[#18181B]"
       aria-label={`${brand} ${model} studio placeholder`}
     >
       <Watch
-        className="h-6 w-6 text-[#9CA3AF] dark:text-[#6B7280]"
+        className="h-6 w-6 text-[#9CA3AF] dark:text-[#71717A]"
         strokeWidth={1.5}
       />
       <div className="w-full max-w-[180px] space-y-0.5">
-        <p className="truncate text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6B7280] dark:text-[#9CA3AF]">
+        <p className="truncate text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6B7280] dark:text-[#A1A1AA]">
           {brand}
         </p>
-        <p className="truncate text-[10px] font-medium text-[#9CA3AF] tabular-nums dark:text-[#6B7280]">
+        <p className="truncate text-[10px] font-medium text-[#9CA3AF] tabular-nums dark:text-[#71717A]">
           {refText}
         </p>
       </div>
@@ -73,37 +75,53 @@ export function WatchVisualCard({
   brand,
   model,
   referenceNumber,
+  category,
+  movementType,
   aspectClass = "aspect-square",
+  paddingClass = "p-5",
   className = "",
   priority = false,
 }: WatchVisualCardProps) {
-  const [failed, setFailed] = React.useState(false);
+  const [stage, setStage] = React.useState<"primary" | "studio" | "fallback">(
+    "primary"
+  );
 
   React.useEffect(() => {
-    setFailed(false);
-  }, [imageUrl, slug]);
+    setStage("primary");
+  }, [imageUrl, slug, category, movementType]);
 
   const trimmedUrl = imageUrl?.trim() ?? "";
   const verifiedLocalUrl = getVerifiedBrandModelWatchImage(slug, brand, model);
+  const studioCategoryUrl = getCategoryStudioFallbackImage(
+    category,
+    movementType
+  );
 
-  // Strict 2-tier visual resolver:
-  // 1) Verified loadable model-accurate photograph (zero cross-brand fallback)
-  // 2) Official typographic studio frame on neutral #F5F5F7 / #1A1A1A
   const primaryUsable =
-    !failed &&
     trimmedUrl.length > 0 &&
     (trimmedUrl.startsWith("https://") || trimmedUrl.startsWith("/")) &&
     !isMismatchedLocalBrandPhoto(trimmedUrl, brand);
 
-  const displayUrl = primaryUsable
-    ? trimmedUrl
-    : !failed && verifiedLocalUrl
-    ? verifiedLocalUrl
-    : null;
+  const resolvedPrimary = primaryUsable ? trimmedUrl : verifiedLocalUrl;
+
+  const displayUrl =
+    stage === "primary"
+      ? resolvedPrimary ?? studioCategoryUrl
+      : stage === "studio"
+      ? studioCategoryUrl
+      : null;
+
+  const handleImageError = () => {
+    if (stage === "primary" && resolvedPrimary && resolvedPrimary !== studioCategoryUrl) {
+      setStage("studio");
+    } else if (stage !== "fallback") {
+      setStage("fallback");
+    }
+  };
 
   return (
     <div
-      className={`relative overflow-hidden bg-[#F5F5F7] dark:bg-[#1A1A1A] ${aspectClass} ${className}`}
+      className={`relative overflow-hidden bg-[#F5F5F7] dark:bg-[#18181B] ${aspectClass} ${className}`}
     >
       {displayUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
@@ -116,12 +134,8 @@ export function WatchVisualCard({
           loading={priority ? "eager" : "lazy"}
           fetchPriority={priority ? "high" : "auto"}
           decoding="async"
-          onError={() => {
-            if (!failed) {
-              setFailed(true);
-            }
-          }}
-          className="h-full w-full object-contain p-4 transition-transform duration-150 ease-out group-hover:[transform:scale3d(1.03,1.03,1)]"
+          onError={handleImageError}
+          className={`h-full w-full object-contain ${paddingClass} transition-transform duration-150 ease-out group-hover:[transform:scale3d(1.03,1.03,1)]`}
         />
       ) : (
         <TypographicStudioFrame

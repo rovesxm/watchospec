@@ -49,7 +49,7 @@ export function Navbar({
   const [searchOpen, setSearchOpen] = React.useState(false);
   const [trayOpen, setTrayOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
-  const debouncedQuery = useDebouncedValue(query, 150);
+  const debouncedQuery = useDebouncedValue(query, 250);
   const [searchResults, setSearchResults] = React.useState<{
     watches: Array<{
       slug: string;

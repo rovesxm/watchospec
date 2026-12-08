@@ -89,7 +89,7 @@ export function HomepageSections({
             {YEAR_END_AWARD_CATEGORIES.map((item, idx) => (
               <div
                 key={item.id}
-                className="flex flex-col justify-between rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 text-[var(--text-primary)] transition-transform duration-150 ease-out hover:[transform:translate3d(0,-2px,0)]"
+                className="flex flex-col justify-between rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 text-[var(--text-primary)] transition-[transform,box-shadow,border-color] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-md hover:border-[var(--text-primary)]/25"
               >
                 <div>
                   <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--text-secondary)] tabular-nums">
@@ -156,7 +156,7 @@ export function HomepageSections({
                       key={cmp.id}
                       href={`/compare?watches=${cmp.shareSlug}`}
                       prefetch={true}
-                      className="group flex items-center justify-between gap-3 rounded-[5px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/45 p-3.5 transition-colors hover:border-[var(--accent-color)]"
+                      className="group flex items-center justify-between gap-3 rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/45 p-3.5 transition-[transform,box-shadow,border-color] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-md hover:border-[var(--text-primary)]/30"
                     >
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-xs font-semibold text-[var(--text-primary)]">

@@ -81,7 +81,7 @@ export const LOCAL_WATCH_IMAGES = {
   // Swiss, German & International Icons (Verified Product Photographs)
   "rolex-submariner-124060": "/watches/rolex-submariner-124060.jpg",
   "rolex-datejust-36-126234": "/watches/rolex-datejust-36.jpg",
-  "rolex-cosmograph-daytona-126500ln": "/watches/rolex-daytona.jpg",
+  "rolex-cosmograph-daytona-126500ln": "/watches/rolex-daytona.png",
   "rolex-gmt-master-ii-126710blnr": "/watches/rolex-gmt-master-ii.jpg",
   "omega-speedmaster-professional": "/watches/omega-speedmaster.jpg",
   "omega-seamaster-diver-300m": "/watches/omega-seamaster-300m.jpg",
@@ -346,6 +346,53 @@ export function getVerifiedBrandModelWatchImage(
   }
 
   return null;
+}
+
+export const STUDIO_CATEGORY_IMAGES = {
+  diver: "/watches/studio/diver.webp",
+  chronograph: "/watches/studio/chronograph.jpg",
+  dress: "/watches/studio/dress.webp",
+  digital: "/watches/studio/digital.webp",
+  field: "/watches/studio/field.webp",
+  pilot: "/watches/studio/field.webp",
+  gmt: "/watches/studio/gmt.webp",
+  skeleton: "/watches/studio/skeleton.webp",
+  everyday: "/watches/studio/everyday.webp",
+} as const;
+
+/**
+ * Returns a verified, high-resolution category-matched studio watch photograph
+ * so watches without an individual model photo never render an empty grey box.
+ */
+export function getCategoryStudioFallbackImage(
+  category?: string | null,
+  movementType?: string | null
+): string {
+  const cat = (category ?? "").trim().toLowerCase();
+  const mov = (movementType ?? "").trim().toLowerCase();
+
+  if (mov === "digital" || cat === "digital" || cat === "retro") {
+    return STUDIO_CATEGORY_IMAGES.digital;
+  }
+  if (cat === "diver" || cat === "dive") {
+    return STUDIO_CATEGORY_IMAGES.diver;
+  }
+  if (cat === "chronograph") {
+    return STUDIO_CATEGORY_IMAGES.chronograph;
+  }
+  if (cat === "gmt" || cat === "world_time") {
+    return STUDIO_CATEGORY_IMAGES.gmt;
+  }
+  if (cat === "dress" || cat === "luxury") {
+    return STUDIO_CATEGORY_IMAGES.dress;
+  }
+  if (cat === "field" || cat === "pilot" || cat === "aviation") {
+    return STUDIO_CATEGORY_IMAGES.field;
+  }
+  if (cat === "skeleton" || cat === "open_heart") {
+    return STUDIO_CATEGORY_IMAGES.skeleton;
+  }
+  return STUDIO_CATEGORY_IMAGES.everyday;
 }
 
 /**

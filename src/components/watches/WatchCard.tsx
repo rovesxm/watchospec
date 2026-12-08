@@ -9,11 +9,10 @@ import { useToast } from "@/components/ui/Toast";
 import { formatINR } from "@/lib/domain/format";
 import type { WatchWithRelations } from "@/types/database";
 
-export function WatchCard({
+function WatchCardComponent({
   watch,
   initialFavorited = false,
   isSignedIn = false,
-  priority = false,
 }: {
   watch: WatchWithRelations;
   initialFavorited?: boolean;
@@ -91,10 +90,10 @@ export function WatchCard({
     : "Watch";
 
   return (
-    <article className="card-cv-auto group flex flex-col justify-between overflow-hidden rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] transition-colors duration-150 hover:border-[var(--text-primary)]/30">
+    <article className="card-cv-auto group flex flex-col justify-between overflow-hidden rounded-[8px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] transition-[transform,box-shadow,border-color] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-md hover:border-[var(--text-primary)]/25">
       <div>
         {/* Square #F5F5F7 studio image stage with subtle favorite icon only */}
-        <div className="relative overflow-hidden border-b border-[var(--border-hairline)] bg-[#F5F5F7] dark:bg-[#1A1A1A]">
+        <div className="relative overflow-hidden border-b border-[var(--border-hairline)] bg-[#F5F5F7] dark:bg-[#18181B]">
           <Link href={`/watches/${watch.slug}`} prefetch={true} className="block">
             <WatchVisualCard
               imageUrl={primaryImage?.public_url ?? null}
@@ -102,8 +101,9 @@ export function WatchCard({
               brand={watch.brand.name}
               model={watch.name}
               referenceNumber={watch.reference_number ?? watch.model_number}
+              category={watch.category}
+              movementType={watch.movement_type}
               aspectClass="aspect-square"
-              priority={priority}
             />
           </Link>
 
@@ -201,3 +201,5 @@ export function WatchCard({
     </article>
   );
 }
+
+export const WatchCard = React.memo(WatchCardComponent);

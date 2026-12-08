@@ -148,7 +148,7 @@ export function WatchAutocompleteCombobox({
   const [highlightIdx, setHighlightIdx] = React.useState(0);
   const [remoteWatches, setRemoteWatches] = React.useState<WatchWithRelations[]>([]);
   const wrapperRef = React.useRef<HTMLDivElement>(null);
-  const debouncedValue = useDebouncedValue(value, 150);
+  const debouncedValue = useDebouncedValue(value, 250);
 
   React.useEffect(() => {
     const q = debouncedValue.trim();

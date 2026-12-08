@@ -146,11 +146,11 @@ export function CatalogueClient({
     };
   }, []);
 
-  const debouncedQ = useDebouncedValue(q, 150);
-  const debouncedMinPrice = useDebouncedValue(minPrice, 150);
-  const debouncedMaxPrice = useDebouncedValue(maxPrice, 150);
-  const debouncedMinDiameter = useDebouncedValue(minDiameter, 150);
-  const debouncedMaxDiameter = useDebouncedValue(maxDiameter, 150);
+  const debouncedQ = useDebouncedValue(q, 250);
+  const debouncedMinPrice = useDebouncedValue(minPrice, 250);
+  const debouncedMaxPrice = useDebouncedValue(maxPrice, 250);
+  const debouncedMinDiameter = useDebouncedValue(minDiameter, 250);
+  const debouncedMaxDiameter = useDebouncedValue(maxDiameter, 250);
 
   const favSet = React.useMemo(
     () => new Set(favoriteWatchIds),
@@ -527,13 +527,12 @@ export function CatalogueClient({
             />
           ) : (
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
-              {paginated.map((watch, idx) => (
+              {paginated.map((watch) => (
                 <WatchCard
                   key={watch.id}
                   watch={watch}
                   initialFavorited={favSet.has(watch.id)}
                   isSignedIn={isSignedIn}
-                  priority={idx < 4}
                 />
               ))}
             </div>
