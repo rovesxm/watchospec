@@ -4,10 +4,8 @@ import * as React from "react";
 import Image from "next/image";
 import { Watch } from "lucide-react";
 import {
-  getCategoryStudioFallbackImage,
   getVerifiedBrandModelWatchImage,
-  isFullBleedWatchPhoto,
-  isMismatchedLocalBrandPhoto,
+  isVerifiedWatchImageUrl,
 } from "@/data/watchImages";
 
 export interface WatchVisualCardProps {
@@ -34,8 +32,9 @@ export interface WatchVisualCardProps {
 }
 
 /**
- * Fallback typographic frame used only if even the local category studio image
- * fails to load in a disconnected environment.
+ * Official typographic studio frame shown when a watch does not yet have a
+ * verified front-facing product photograph (or if an image fails to load).
+ * Uses a light neutral studio canvas (#F7F6F2) in both light and dark modes.
  */
 function TypographicStudioFrame({
   brand,
@@ -53,18 +52,15 @@ function TypographicStudioFrame({
 
   return (
     <div
-      className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[#FFFFFF] px-4 text-center dark:bg-[#1A2622]"
+      className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[#F7F6F2] px-4 text-center"
       aria-label={`${brand} ${model} studio placeholder`}
     >
-      <Watch
-        className="h-6 w-6 text-[#6B7378] dark:text-[#9BA7A2]"
-        strokeWidth={1.5}
-      />
+      <Watch className="h-6 w-6 text-[#6B7378]" strokeWidth={1.5} />
       <div className="w-full max-w-[180px] space-y-0.5">
-        <p className="truncate text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6B7378] dark:text-[#9BA7A2]">
+        <p className="truncate text-[11px] font-semibold uppercase tracking-[0.14em] text-[#1F2A2E]">
           {brand}
         </p>
-        <p className="font-mono truncate text-[10px] font-medium text-[#6B7378] tabular-nums dark:text-[#9BA7A2]">
+        <p className="font-mono truncate text-[10px] font-medium text-[#6B7378] tabular-nums">
           {refText}
         </p>
       </div>
@@ -78,71 +74,43 @@ export function WatchVisualCard({
   brand,
   model,
   referenceNumber,
-  category,
-  movementType,
   aspectClass = "aspect-[4/3]",
-  paddingClass = "p-3",
+  paddingClass = "p-4",
   sizes = "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw",
   className = "",
   priority = false,
 }: WatchVisualCardProps) {
-  const [stage, setStage] = React.useState<"primary" | "studio" | "fallback">(
-    "primary"
-  );
+  const [failed, setFailed] = React.useState(false);
   const [loaded, setLoaded] = React.useState(false);
 
   React.useEffect(() => {
-    setStage("primary");
+    setFailed(false);
     setLoaded(false);
-  }, [imageUrl, slug, category, movementType]);
+  }, [imageUrl, slug, brand, model]);
 
   const trimmedUrl = imageUrl?.trim() ?? "";
   const verifiedLocalUrl = getVerifiedBrandModelWatchImage(slug, brand, model);
-  const studioCategoryUrl = getCategoryStudioFallbackImage(
-    category,
-    movementType
-  );
 
+  // Only allow verified product images or verified HTTPS/Storage URLs passed in.
   const primaryUsable =
     trimmedUrl.length > 0 &&
-    (trimmedUrl.startsWith("https://") || trimmedUrl.startsWith("/")) &&
-    !isMismatchedLocalBrandPhoto(trimmedUrl, brand);
+    (isVerifiedWatchImageUrl(trimmedUrl, brand) ||
+      trimmedUrl.startsWith("https://"));
 
-  const resolvedPrimary = primaryUsable ? trimmedUrl : verifiedLocalUrl;
-
-  const displayUrl =
-    stage === "primary"
-      ? resolvedPrimary ?? studioCategoryUrl
-      : stage === "studio"
-      ? studioCategoryUrl
-      : null;
-
-  const isFullBleed = isFullBleedWatchPhoto(displayUrl);
-  const fitClass = isFullBleed ? "object-cover" : `object-contain ${paddingClass}`;
-
-  const handleImageError = () => {
-    setLoaded(false);
-    if (
-      stage === "primary" &&
-      resolvedPrimary &&
-      resolvedPrimary !== studioCategoryUrl
-    ) {
-      setStage("studio");
-    } else if (stage !== "fallback") {
-      setStage("fallback");
-    }
-  };
+  const displayUrl = !failed
+    ? (primaryUsable ? trimmedUrl : verifiedLocalUrl)
+    : null;
 
   return (
     <div
-      className={`relative overflow-hidden bg-[#FFFFFF] dark:bg-[#1A2622] ${aspectClass} ${className}`}
+      className={`relative overflow-hidden bg-[#F7F6F2] ${aspectClass} ${className}`}
     >
       {displayUrl ? (
         <>
           {!loaded && (
             <div
               aria-hidden="true"
-              className="absolute inset-0 animate-pulse bg-[#EFEAE0]/50 dark:bg-[#1E2C27]"
+              className="absolute inset-0 animate-pulse bg-[#EFEAE0]/60"
             />
           )}
           <Image
@@ -154,8 +122,11 @@ export function WatchVisualCard({
             loading={priority ? "eager" : "lazy"}
             decoding="async"
             onLoad={() => setLoaded(true)}
-            onError={handleImageError}
-            className={`${fitClass} transition-transform duration-300 ease-out group-hover:scale-105`}
+            onError={() => {
+              setLoaded(false);
+              setFailed(true);
+            }}
+            className={`object-contain ${paddingClass} mix-blend-multiply transition-transform duration-300 ease-out group-hover:scale-105`}
           />
         </>
       ) : (

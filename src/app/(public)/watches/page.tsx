@@ -63,7 +63,7 @@ export default async function WatchesPage() {
               {Array.from({ length: 6 }).map((_, idx) => (
                 <div
                   key={idx}
-                  className="aspect-[4/3] rounded-2xl border border-black/10 bg-[#FFFFFF] dark:border-white/10 dark:bg-[#1A2622]"
+                  className="aspect-[4/3] rounded-2xl border border-black/10 bg-[#F7F6F2] dark:border-white/10"
                 />
               ))}
             </div>

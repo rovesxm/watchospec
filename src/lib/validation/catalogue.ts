@@ -289,6 +289,26 @@ export const watchImageMetaSchema = z.object({
   is_primary: z.boolean().default(false),
 });
 
+export const watchImageUrlSchema = z.object({
+  watch_id: z.string().uuid("Valid watch_id required."),
+  public_url: z
+    .string()
+    .trim()
+    .min(2, "Image URL is required.")
+    .max(600, "Image URL is too long.")
+    .refine(
+      (v) =>
+        /^https:\/\/.+/.test(v) ||
+        (/^\/watches\/[a-z0-9/_-]+\.(webp|jpg|jpeg|png)$/i.test(v) &&
+          !v.includes("..")),
+      "Provide a valid https:// URL or /watches/... path."
+    ),
+  alt_text: z.string().trim().min(2).max(160).optional(),
+  image_source: z.string().trim().min(2).max(120).optional(),
+  license_note: z.string().trim().min(2).max(200).optional(),
+  is_primary: z.boolean().default(true),
+});
+
 export const favoriteSchema = z.object({
   watch_id: z.string().uuid("Valid watch_id required."),
 });

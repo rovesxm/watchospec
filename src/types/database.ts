@@ -387,6 +387,7 @@ export interface WatchImage {
   license_note: string;
   sort_order: number;
   is_primary: boolean;
+  is_verified?: boolean;
   created_at: string;
 }
 

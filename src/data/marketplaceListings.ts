@@ -321,7 +321,7 @@ export const DEMO_MARKETPLACE_LISTINGS: MarketplaceListing[] = [
     masked_serial: "HM****031",
     description:
       "Authentic Chinar/Bengaluru caseback stamped HMT 0231 movement serviced in Nov 2026 (+8s/day). Honest warm dial patina on an 18mm tan calf leather strap.",
-    image_url: "/watches/hmt-janata-mechanical.jpg",
+    image_url: null,
     movement_type: "Manual",
     case_diameter_mm: 35,
     availability_status: "available",
@@ -552,7 +552,7 @@ export const DEMO_MARKETPLACE_LISTINGS: MarketplaceListing[] = [
     masked_serial: "AR****304",
     description:
       "Slim 10.5mm ivory sunburst dress automatic for Chandigarh / Tricity formal events with original box and suede strap.",
-    image_url: "/watches/argos-apollo-3.webp",
+    image_url: null,
     movement_type: "Automatic",
     case_diameter_mm: 39,
     availability_status: "available",

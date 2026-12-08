@@ -6,6 +6,7 @@ import { Award, ExternalLink, ShieldCheck } from "lucide-react";
 import { Alert, Badge, Breadcrumb, Card } from "@/components/ui";
 import { BrandStoryTriggerButton } from "@/components/brands/BrandStoryModal";
 import { WatchVisualCard } from "@/components/watches/WatchVisualCard";
+import { OwnerPhotoManagerButton } from "@/components/watches/OwnerPhotoManagerButton";
 import { WatchCard } from "@/components/watches/WatchCard";
 import { WatchDetailActions } from "@/components/watches/WatchDetailActions";
 import { WatchReviewsSection } from "@/components/watches/WatchReviewsSection";
@@ -353,7 +354,7 @@ export default async function WatchDetailPage({
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
         {/* Left Gallery */}
         <div className="lg:col-span-5 space-y-3">
-          <div className="relative overflow-hidden rounded-2xl border border-black/10 bg-[#FFFFFF] dark:border-white/10 dark:bg-[#1A2622] aspect-[4/3]">
+          <div className="relative overflow-hidden rounded-2xl border border-black/10 bg-[#F7F6F2] dark:border-white/10 aspect-[4/3]">
             <WatchVisualCard
               imageUrl={primaryImage?.public_url ?? null}
               slug={watch.slug}
@@ -374,23 +375,40 @@ export default async function WatchDetailPage({
             />
           </div>
 
-          {primaryImage ? (
-            <p className="text-[11px] text-[var(--text-secondary)]">
-              Image source: {primaryImage.image_source} ·{" "}
-              {primaryImage.license_note}
-            </p>
-          ) : (
-            <p className="text-[11px] text-[var(--text-secondary)]">
-              Verified brand or owner studio photography pending.
-            </p>
-          )}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            {primaryImage ? (
+              <p className="text-[11px] text-[var(--text-secondary)]">
+                Image source: {primaryImage.image_source} ·{" "}
+                {primaryImage.license_note}
+              </p>
+            ) : (
+              <p className="text-[11px] text-[var(--text-secondary)]">
+                Verified brand or owner studio photography pending.
+              </p>
+            )}
+            {authUser?.profile?.role === "owner" &&
+              !authUser.profile.is_suspended && (
+              <OwnerPhotoManagerButton
+                watchId={watch.id}
+                watchSlug={watch.slug}
+                watchName={watch.name}
+                brandName={watch.brand.name}
+                referenceNumber={watch.reference_number ?? watch.model_number}
+                currentImage={
+                  primaryImage
+                    ? { id: primaryImage.id, public_url: primaryImage.public_url }
+                    : null
+                }
+              />
+            )}
+          </div>
 
           {watch.images.length > 1 && (
             <div className="grid grid-cols-4 gap-2">
               {watch.images.map((img) => (
                 <div
                   key={img.id}
-                  className="relative aspect-[4/3] overflow-hidden rounded-xl border border-black/10 bg-[#FFFFFF] dark:border-white/10 dark:bg-[#1A2622]"
+                  className="relative aspect-[4/3] overflow-hidden rounded-xl border border-black/10 bg-[#F7F6F2] dark:border-white/10"
                 >
                   <Image
                     src={img.public_url}
@@ -398,7 +416,7 @@ export default async function WatchDetailPage({
                     fill
                     sizes="120px"
                     loading="lazy"
-                    className="object-contain p-2"
+                    className="object-contain p-2 mix-blend-multiply"
                   />
                 </div>
               ))}

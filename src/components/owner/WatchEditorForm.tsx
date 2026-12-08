@@ -135,6 +135,8 @@ export function WatchEditorForm({
   const [imgSource, setImgSource] = React.useState("Owner Studio Upload");
   const [imgLicense, setImgLicense] = React.useState("Authorized brand / studio photo");
   const [uploadingImg, setUploadingImg] = React.useState(false);
+  const [photoUrlInput, setPhotoUrlInput] = React.useState("");
+  const [savingPhotoUrl, setSavingPhotoUrl] = React.useState(false);
 
   React.useEffect(() => {
     return () => {
@@ -247,6 +249,36 @@ export function WatchEditorForm({
     if (res.ok) {
       pushToast("Image removed.", "info");
       router.refresh();
+    }
+  };
+
+  const handleSavePhotoUrl = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!existing || !photoUrlInput.trim()) return;
+    setSavingPhotoUrl(true);
+    try {
+      const res = await fetch("/api/owner/watches/images", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          watch_id: existing.id,
+          public_url: photoUrlInput.trim(),
+          alt_text: imgAlt || `${existing.brand.name} ${existing.name}`,
+          image_source: imgSource || "Owner Verified Studio URL",
+          license_note: imgLicense || "Verified front-facing studio product photo",
+          is_primary: true,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        pushToast(data.error ?? "Failed to save image URL.", "danger");
+        return;
+      }
+      pushToast("Verified watch photo URL saved.", "success");
+      setPhotoUrlInput("");
+      router.refresh();
+    } finally {
+      setSavingPhotoUrl(false);
     }
   };
 
@@ -506,13 +538,13 @@ export function WatchEditorForm({
                   key={img.id}
                   className="rounded-[5px] border border-[var(--border-hairline)] p-2 space-y-2"
                 >
-                  <div className="relative aspect-[4/5] overflow-hidden rounded-[4px]">
+                  <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-black/10 bg-[#F7F6F2]">
                     <Image
                       src={img.public_url}
                       alt={img.alt_text}
                       fill
                       sizes="180px"
-                      className="object-cover"
+                      className="object-contain p-2 mix-blend-multiply"
                     />
                   </div>
                   <p className="truncate text-[11px] text-[var(--text-secondary)]">
@@ -603,6 +635,28 @@ export function WatchEditorForm({
                 <Upload className="h-4 w-4" /> Upload Image
               </Button>
             </div>
+          </form>
+
+          <form
+            onSubmit={handleSavePhotoUrl}
+            className="flex flex-col gap-3 border-t border-[var(--border-hairline)] pt-4 sm:flex-row sm:items-end"
+          >
+            <div className="flex-1">
+              <Input
+                label="Or Paste Verified Photo URL (https://... or /watches/...)"
+                value={photoUrlInput}
+                onChange={(e) => setPhotoUrlInput(e.target.value)}
+                placeholder="https://example.com/watch-front-cutout.png"
+              />
+            </div>
+            <Button
+              type="submit"
+              variant="primary"
+              loading={savingPhotoUrl}
+              disabled={!photoUrlInput.trim()}
+            >
+              Save &amp; Verify URL
+            </Button>
           </form>
         </Card>
       )}

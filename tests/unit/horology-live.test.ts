@@ -20,6 +20,7 @@ import {
   getLocalWatchImageBySlug,
   getVerifiedBrandModelWatchImage,
   isMismatchedLocalBrandPhoto,
+  isVerifiedWatchImageUrl,
   LOCAL_WATCH_IMAGES,
 } from "@/data/watchImages";
 import { isSafeWatchImageUrl } from "@/lib/ai/watch-image";
@@ -435,50 +436,73 @@ describe("Expanded Catalogue, Brand Stories, Image Safety & Marketplace", () => 
 
     expect(isMismatchedLocalBrandPhoto("/watches/casio-duro-mdv-106.webp", "Rolex")).toBe(true);
     expect(isMismatchedLocalBrandPhoto("/watches/casio-duro-mdv-106.webp", "Casio")).toBe(false);
-    expect(getVerifiedBrandModelWatchImage("rolex-submariner-124060", "Rolex", "Submariner 124060")).toBe(
-      "/watches/rolex-submariner-124060.jpg"
-    );
+    // Unverified/mismatched luxury photos must be purged so studio placeholder renders
+    expect(getVerifiedBrandModelWatchImage("rolex-submariner-124060", "Rolex", "Submariner 124060")).toBeNull();
+    expect(getVerifiedBrandModelWatchImage("rolex-cosmograph-daytona-126500ln", "Rolex", "Daytona 126500LN")).toBeNull();
+    expect(getVerifiedBrandModelWatchImage("zenith-chronomaster-sport-41", "Zenith", "Chronomaster Sport")).toBeNull();
+    expect(getVerifiedBrandModelWatchImage("patek-philippe-calatrava", "Patek Philippe", "Calatrava 6119R")).toBeNull();
+    expect(getVerifiedBrandModelWatchImage("longines-spirit-zulu-time-39", "Longines", "Spirit Zulu Time 39")).toBeNull();
     expect(getVerifiedBrandModelWatchImage("rolex-sky-dweller", "Rolex", "Sky-Dweller")).toBeNull();
     expect(getVerifiedBrandModelWatchImage("tissot-prx-powermatic-80", "Tissot", "PRX Powermatic 80")).toBe(
       "/watches/tissot-prx-powermatic-80.webp"
     );
 
+    // Unverified external or studio category URLs are blocked unless marked is_verified=true
+    expect(isVerifiedWatchImageUrl("https://thumb.wikimedia.org/random.jpg", "Seiko", undefined)).toBe(false);
+    expect(isVerifiedWatchImageUrl("/watches/studio/diver.webp", "Seiko", true)).toBe(false);
+    expect(isVerifiedWatchImageUrl("/watches/rolex-submariner-124060.jpg", "Rolex", true)).toBe(false);
+    expect(isVerifiedWatchImageUrl("/watches/tissot-prx-powermatic-80.webp", "Tissot", undefined)).toBe(true);
+    expect(isVerifiedWatchImageUrl("https://cdn.example.com/owner-verified.png", "Rolex", true)).toBe(true);
+
     for (const p of PRESEEDED_WATCHES) {
-      const url = p.extracted.image_url ?? "";
-      expect(url.startsWith("/watches/"), `Expected local photo for ${p.querySlug}`).toBe(true);
+      if (p.extracted.image_url) {
+        expect(
+          isVerifiedWatchImageUrl(p.extracted.image_url, p.extracted.brand),
+          `Expected verified local photo for ${p.querySlug}`
+        ).toBe(true);
+      }
     }
 
     for (const fb of FALLBACK_WATCHES) {
-      expect(fb.images[0]?.public_url.startsWith("/watches/")).toBe(true);
+      if (fb.images.length > 0) {
+        expect(
+          isVerifiedWatchImageUrl(fb.images[0]!.public_url, fb.brand.name, fb.images[0]!.is_verified)
+        ).toBe(true);
+      }
     }
 
     for (const item of DEMO_MARKETPLACE_LISTINGS) {
-      expect((item.image_url ?? "").startsWith("/watches/")).toBe(true);
+      if (item.image_url) {
+        expect(isVerifiedWatchImageUrl(item.image_url, item.brand)).toBe(true);
+      }
     }
 
     expect(getLocalWatchImageBySlug("tissot-prx-powermatic-80")).toBe(
       "/watches/tissot-prx-powermatic-80.webp"
     );
-    expect(getBrandFallbackWatchImage("Seiko", "Alpinist SPB121").startsWith("/watches/")).toBe(
-      true
+    expect(getBrandFallbackWatchImage("Seiko", "Alpinist SPB121")).toBeNull();
+    expect(getBrandFallbackWatchImage("Tissot", "PRX Powermatic 80")).toBe(
+      "/watches/tissot-prx-powermatic-80.webp"
     );
-    expect(getCategoryStudioFallbackImage("diver", "automatic")).toBe(
-      "/watches/studio/diver.webp"
-    );
-    expect(getCategoryStudioFallbackImage("chronograph", "automatic")).toBe(
-      "/watches/studio/chronograph.jpg"
-    );
-    expect(getCategoryStudioFallbackImage("everyday", "digital")).toBe(
-      "/watches/studio/digital.webp"
-    );
-    expect(getCategoryStudioFallbackImage("dress", "manual")).toBe(
-      "/watches/studio/dress.webp"
-    );
+    // Random category fallback images are disabled so typographic studio frame renders
+    expect(getCategoryStudioFallbackImage("diver", "automatic")).toBeNull();
+    expect(getCategoryStudioFallbackImage("chronograph", "automatic")).toBeNull();
+    expect(getCategoryStudioFallbackImage("everyday", "digital")).toBeNull();
+    expect(getCategoryStudioFallbackImage("dress", "manual")).toBeNull();
 
     const sortedDefault = filterAndSortWatches(EXPANDED_WATCHES, {
       sort: "popularity",
     });
     expect(hasVerifiedWatchPhoto(sortedDefault[0]!)).toBe(true);
+    const firstUnverifiedIdx = sortedDefault.findIndex(
+      (w) => !hasVerifiedWatchPhoto(w)
+    );
+    const lastVerifiedIdx = sortedDefault.findLastIndex((w) =>
+      hasVerifiedWatchPhoto(w)
+    );
+    if (firstUnverifiedIdx !== -1 && lastVerifiedIdx !== -1) {
+      expect(lastVerifiedIdx).toBeLessThan(firstUnverifiedIdx);
+    }
   });
 
   it("supports 9 curated Google Fonts, 5 presets, Theme Studio schema, and global CSS var injection", () => {

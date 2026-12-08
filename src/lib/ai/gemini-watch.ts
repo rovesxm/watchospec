@@ -11,6 +11,7 @@ import { computeWatchSpecScore } from "@/lib/domain/specoscore";
 import {
   getLocalWatchImageBySlug,
   getVerifiedBrandModelWatchImage,
+  isVerifiedWatchImageUrl,
 } from "@/data/watchImages";
 import {
   isSafeWatchImageUrl,
@@ -192,10 +193,15 @@ export function extractedSpecsToWatchWithRelations(
   const strapMaterial = cleanOptionalText(specs.strap_material);
   const reference = cleanOptionalText(specs.reference);
   const calibre = cleanOptionalText(specs.calibre);
+  const verifiedCandidate =
+    specs.image_url &&
+    isVerifiedWatchImageUrl(specs.image_url, specs.brand)
+      ? specs.image_url
+      : null;
   const resolvedImageUrl =
-    specs.image_url ??
     getLocalWatchImageBySlug(slug) ??
-    getVerifiedBrandModelWatchImage(slug, specs.brand, specs.model_name);
+    getVerifiedBrandModelWatchImage(slug, specs.brand, specs.model_name) ??
+    verifiedCandidate;
 
   return {
     id: idOverride ?? `live:${slug}`,

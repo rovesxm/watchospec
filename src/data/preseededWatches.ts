@@ -1,6 +1,6 @@
 import {
-  getBrandFallbackWatchImage,
   getLocalWatchImageBySlug,
+  getVerifiedBrandModelWatchImage,
 } from "@/data/watchImages";
 import {
   extractedSpecsToWatchWithRelations,
@@ -679,8 +679,11 @@ export const PRESEEDED_WATCHES: PreseededWatchRecord[] =
       strap_material: seed.strap_material,
       image_url:
         getLocalWatchImageBySlug(seed.query_slug) ??
-        seed.image_url ??
-        getBrandFallbackWatchImage(seed.brand, seed.model_name),
+        getVerifiedBrandModelWatchImage(
+          seed.query_slug,
+          seed.brand,
+          seed.model_name
+        ),
       spec_score: specScore,
     };
 

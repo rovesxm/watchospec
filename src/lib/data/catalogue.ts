@@ -4,7 +4,7 @@ import { EXPANDED_BRANDS, EXPANDED_WATCHES } from "@/data/expandedCatalogue";
 import worldBrandsRaw from "@/data/worldBrands.json";
 import {
   getVerifiedBrandModelWatchImage,
-  isMismatchedLocalBrandPhoto,
+  isVerifiedWatchImageUrl,
 } from "@/data/watchImages";
 import { isSupabaseConfigured } from "@/lib/env";
 import {
@@ -177,7 +177,9 @@ function resolveWatchImagesFallback(
   existing: WatchImage[] | null | undefined
 ): WatchImage[] {
   const sorted = [...(existing ?? [])]
-    .filter((img) => !isMismatchedLocalBrandPhoto(img.public_url, brandName))
+    .filter((img) =>
+      isVerifiedWatchImageUrl(img.public_url, brandName, img.is_verified)
+    )
     .sort((a, b) => a.sort_order - b.sort_order);
 
   if (sorted.length > 0) {
@@ -200,6 +202,7 @@ function resolveWatchImagesFallback(
       license_note: "Verified horology product photograph",
       sort_order: 0,
       is_primary: true,
+      is_verified: true,
       created_at: ISO_DATE,
     },
   ];

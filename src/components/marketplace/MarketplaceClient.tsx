@@ -587,7 +587,7 @@ export function MarketplaceClient({
                   <button
                     type="button"
                     onClick={() => setSelectedListing(item)}
-                    className="relative block w-full text-left border-b border-black/10 bg-[#FFFFFF] dark:border-white/10 dark:bg-[#1A2622]"
+                    className="relative block w-full text-left border-b border-black/10 bg-[#F7F6F2] dark:border-white/10"
                   >
                     <WatchVisualCard
                       imageUrl={item.image_url}
@@ -751,7 +751,7 @@ export function MarketplaceClient({
             </div>
 
             <div className="flex-1 space-y-5 overflow-y-auto p-5 text-xs">
-              <div className="overflow-hidden rounded-2xl border border-black/10 bg-[#FFFFFF] dark:border-white/10 dark:bg-[#1A2622]">
+              <div className="overflow-hidden rounded-2xl border border-black/10 bg-[#F7F6F2] dark:border-white/10">
                 <WatchVisualCard
                   imageUrl={selectedListing.image_url}
                   brand={selectedListing.brand}

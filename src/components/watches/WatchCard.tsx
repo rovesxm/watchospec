@@ -94,7 +94,7 @@ function WatchCardComponent({
     <article className="card-cv-auto group flex flex-col justify-between overflow-hidden rounded-2xl border border-black/10 bg-[#FFFFFF] transition-[transform,border-color,box-shadow] duration-200 ease-out dark:border-white/10 dark:bg-[#1A2622] lg:hover:-translate-y-0.5 hover:border-[var(--accent-gold)]">
       <div>
         {/* 4:3 High-Contrast Studio Image Stage with Top-Right Frosted 36px Heart */}
-        <div className="relative aspect-[4/3] overflow-hidden border-b border-black/10 bg-[#FFFFFF] dark:border-white/10 dark:bg-[#1A2622]">
+        <div className="relative aspect-[4/3] overflow-hidden border-b border-black/10 bg-[#F7F6F2] dark:border-white/10">
           <Link href={`/watches/${watch.slug}`} prefetch={true} className="block h-full w-full">
             <WatchVisualCard
               imageUrl={primaryImage?.public_url ?? null}
@@ -121,8 +121,8 @@ function WatchCardComponent({
             }
             className={`absolute right-2.5 top-2.5 inline-flex h-9 w-9 items-center justify-center rounded-full border backdrop-blur-sm transition-colors duration-200 ${
               favorited
-                ? "border-[var(--accent-gold)] bg-white/90 text-[var(--accent-gold)] dark:bg-black/50"
-                : "border-black/10 bg-white/80 text-[var(--text-secondary)] hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)] dark:border-white/15 dark:bg-black/40"
+                ? "border-[var(--accent-gold)] bg-white/95 text-[var(--accent-gold)]"
+                : "border-black/10 bg-white/85 text-[#1F2A2E] hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)]"
             }`}
           >
             <Heart

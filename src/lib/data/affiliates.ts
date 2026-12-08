@@ -1,4 +1,7 @@
-import { getVerifiedBrandModelWatchImage } from "@/data/watchImages";
+import {
+  getVerifiedBrandModelWatchImage,
+  isVerifiedWatchImageUrl,
+} from "@/data/watchImages";
 import { isSupabaseConfigured } from "@/lib/env";
 import {
   cachedPublicQuery,
@@ -199,9 +202,15 @@ const fetchAffiliateProductsCached = cachedPublicQuery(
 
     const hydrated = (data as unknown as AffiliateProductWithWatch[]).map(
       (item) => {
-        const sorted = (item.watch.images ?? []).sort(
-          (a, b) => a.sort_order - b.sort_order
-        );
+        const sorted = (item.watch.images ?? [])
+          .filter((img) =>
+            isVerifiedWatchImageUrl(
+              img.public_url,
+              item.watch.brand?.name,
+              img.is_verified
+            )
+          )
+          .sort((a, b) => a.sort_order - b.sort_order);
         const localUrl = getVerifiedBrandModelWatchImage(
           item.watch.slug,
           item.watch.brand?.name,
@@ -226,6 +235,7 @@ const fetchAffiliateProductsCached = cachedPublicQuery(
                         license_note: "Verified horology product photograph",
                         sort_order: 0,
                         is_primary: true,
+                        is_verified: true,
                         created_at: item.created_at,
                       },
                     ]

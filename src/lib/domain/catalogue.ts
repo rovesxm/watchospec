@@ -1,6 +1,6 @@
 import {
   getVerifiedBrandModelWatchImage,
-  isMismatchedLocalBrandPhoto,
+  isVerifiedWatchImageUrl,
 } from "@/data/watchImages";
 import type {
   CaseMaterialTier,
@@ -361,12 +361,10 @@ export interface CatalogueFilterParams {
 }
 
 export function hasVerifiedWatchPhoto(watch: WatchWithRelations): boolean {
-  const explicit = watch.images?.[0]?.public_url?.trim() ?? "";
-  if (
-    explicit.length > 0 &&
-    !explicit.startsWith("/watches/studio/") &&
-    !isMismatchedLocalBrandPhoto(explicit, watch.brand?.name)
-  ) {
+  const verifiedImg = (watch.images ?? []).some((img) =>
+    isVerifiedWatchImageUrl(img.public_url, watch.brand?.name, img.is_verified)
+  );
+  if (verifiedImg) {
     return true;
   }
   return (

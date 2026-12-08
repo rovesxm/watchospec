@@ -12,12 +12,15 @@ export default async function OwnerWatchesPage() {
     status: string;
     is_sample: boolean;
     brand: { name: string } | null;
+    images?: Array<{ id: string; public_url: string; is_primary: boolean }>;
   }> = [];
 
   if (supabase) {
     const { data } = await supabase
       .from("watches")
-      .select("id, name, slug, reference_number, price_inr, status, is_sample, brand:brands(name)")
+      .select(
+        "id, name, slug, reference_number, price_inr, status, is_sample, brand:brands(name), images:watch_images(id, public_url, is_primary)"
+      )
       .order("updated_at", { ascending: false });
     watches = (data as unknown as typeof watches) ?? [];
   }

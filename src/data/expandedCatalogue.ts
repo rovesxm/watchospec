@@ -1,8 +1,5 @@
 import { BRAND_STORIES } from "@/data/brandStories";
-import {
-  getLocalWatchImageBySlug,
-  getVerifiedBrandModelWatchImage,
-} from "@/data/watchImages";
+import { getVerifiedBrandModelWatchImage } from "@/data/watchImages";
 import {
   inferCaseMaterialTier,
   inferCrystalTier,
@@ -136,8 +133,6 @@ function buildExpandedWatch(
   };
 
   const resolvedImageUrl =
-    getLocalWatchImageBySlug(input.slug) ??
-    input.imageUrl ??
     getVerifiedBrandModelWatchImage(input.slug, brand.name, input.name);
 
   const images: WatchImage[] = resolvedImageUrl
@@ -152,6 +147,7 @@ function buildExpandedWatch(
           license_note: "Verified horology catalogue photograph",
           sort_order: 0,
           is_primary: true,
+          is_verified: true,
           created_at: ISO_DATE,
         },
       ]
@@ -562,8 +558,6 @@ const EXPANDED_SEEDS: CatalogueSeedInput[] = [
     popularity_score: 99,
     retailerLabel: "Casio India Store",
     retailerUrl: "https://www.casio.com/in/watches/",
-    imageUrl:
-      "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Casio_F-91W_watch_%282023%29_%28front_closeup_-_time%29_%28minor_retouch%29.jpg/960px-Casio_F-91W_watch_%282023%29_%28front_closeup_-_time%29_%28minor_retouch%29.jpg",
   },
   {
     brandSlug: "casio",
@@ -682,8 +676,6 @@ const EXPANDED_SEEDS: CatalogueSeedInput[] = [
     popularity_score: 94,
     retailerLabel: "G-Shock India Official",
     retailerUrl: "https://www.casio.com/in/watches/gshock/",
-    imageUrl:
-      "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/CASIO_G-Shock_GW-M5610U.jpg/960px-CASIO_G-Shock_GW-M5610U.jpg",
   },
   {
     brandSlug: "timex",
@@ -804,8 +796,6 @@ const EXPANDED_SEEDS: CatalogueSeedInput[] = [
     popularity_score: 96,
     retailerLabel: "Seiko India Boutique",
     retailerUrl: "https://www.seikowatches.com/in-en",
-    imageUrl:
-      "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Seiko_5_Sports_SNZH53K1.jpg/960px-Seiko_5_Sports_SNZH53K1.jpg",
   },
   {
     brandSlug: "seiko",
@@ -926,8 +916,6 @@ const EXPANDED_SEEDS: CatalogueSeedInput[] = [
     popularity_score: 94,
     retailerLabel: "Orient Official / Ethos",
     retailerUrl: "https://www.orientwatchusa.com/",
-    imageUrl:
-      "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Orient_Watch_-_Bambino_%28ER24005W%29_%2829121883374%29.jpg/960px-Orient_Watch_-_Bambino_%28ER24005W%29_%2829121883374%29.jpg",
   },
   {
     brandSlug: "tissot",
@@ -958,8 +946,6 @@ const EXPANDED_SEEDS: CatalogueSeedInput[] = [
     popularity_score: 98,
     retailerLabel: "Tissot India Official",
     retailerUrl: "https://www.tissotwatches.com/en-in/",
-    imageUrl:
-      "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Tissot_watch_PRX_collection_23_January_2025_Philippines1.jpg/960px-Tissot_watch_PRX_collection_23_January_2025_Philippines1.jpg",
   },
   {
     brandSlug: "citizen",

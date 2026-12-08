@@ -831,7 +831,7 @@ export function CompareClient({
                   className="flex items-center justify-between gap-3 rounded-[5px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/40 p-3"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="relative h-12 w-16 shrink-0 overflow-hidden rounded-xl border border-black/10 bg-[#FFFFFF] dark:border-white/10 dark:bg-[#1A2622]">
+                    <div className="relative h-12 w-16 shrink-0 overflow-hidden rounded-xl border border-black/10 bg-[#F7F6F2] dark:border-white/10">
                       <WatchVisualCard
                         imageUrl={w.images[0]?.public_url ?? null}
                         slug={w.slug}
@@ -1001,7 +1001,7 @@ export function CompareClient({
                         </div>
 
                         {isLiveSpec ? (
-                          <div className="mx-auto mb-2 w-24 sm:w-28 aspect-[4/3] overflow-hidden rounded-xl border border-black/10 bg-[#FFFFFF] dark:border-white/10 dark:bg-[#1A2622]">
+                          <div className="mx-auto mb-2 w-24 sm:w-28 aspect-[4/3] overflow-hidden rounded-xl border border-black/10 bg-[#F7F6F2] dark:border-white/10">
                             <WatchVisualCard
                               imageUrl={
                                 img?.public_url ??
@@ -1030,7 +1030,7 @@ export function CompareClient({
                         ) : (
                           <Link
                             href={`/watches/${w.slug}`}
-                            className="block mx-auto mb-2 w-24 sm:w-28 aspect-[4/3] overflow-hidden rounded-xl border border-black/10 bg-[#FFFFFF] dark:border-white/10 dark:bg-[#1A2622]"
+                            className="block mx-auto mb-2 w-24 sm:w-28 aspect-[4/3] overflow-hidden rounded-xl border border-black/10 bg-[#F7F6F2] dark:border-white/10"
                           >
                             <WatchVisualCard
                               imageUrl={img?.public_url ?? null}

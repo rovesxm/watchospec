@@ -21,6 +21,7 @@ import {
   Select,
 } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
+import { OwnerPhotoManagerButton } from "@/components/watches/OwnerPhotoManagerButton";
 import { formatINR } from "@/lib/domain/format";
 
 interface OwnerWatchRow {
@@ -32,6 +33,7 @@ interface OwnerWatchRow {
   status: string;
   is_sample: boolean;
   brand: { name: string } | null;
+  images?: Array<{ id: string; public_url: string; is_primary: boolean }>;
 }
 
 interface ImportReportResponse {
@@ -164,6 +166,17 @@ export function OwnerWatchesClient({
       {w.status}
     </Badge>,
     <div key={`${w.id}-actions`} className="flex items-center gap-1.5">
+      <OwnerPhotoManagerButton
+        compact
+        watchId={w.id}
+        watchSlug={w.slug}
+        watchName={w.name}
+        brandName={w.brand?.name ?? "Watchmaker"}
+        referenceNumber={w.reference_number}
+        currentImage={
+          w.images?.find((img) => img.is_primary) ?? w.images?.[0] ?? null
+        }
+      />
       <Link
         href={`/owner/watches/${w.id}`}
         className="inline-flex h-8 items-center gap-1 rounded-[4px] px-2.5 text-xs font-medium hover:bg-[var(--bg-subtle)]"
