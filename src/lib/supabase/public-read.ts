@@ -92,6 +92,47 @@ export function cachedPublicQuery<Args extends unknown[], T>(
   };
 }
 
+/**
+ * Fetches every row from a paginated PostgREST query using `.range(from, to)`,
+ * bypassing Supabase's 1,000-row default response cap cleanly and deterministically.
+ */
+export async function fetchAllPaginatedRows<T>(
+  fetchPage: (
+    from: number,
+    to: number
+  ) => PromiseLike<{ data: T[] | null; error: { message?: string } | null }>,
+  pageSize = 1000
+): Promise<{ data: T[]; error: { message?: string } | null }> {
+  const all: T[] = [];
+  let from = 0;
+
+  while (true) {
+    const to = from + pageSize - 1;
+    const res = await withSupabaseTimeout(fetchPage(from, to), {
+      data: null,
+      error: { message: "timeout" },
+    });
+
+    if (res.error) {
+      return { data: all, error: res.error };
+    }
+
+    const pageRows = res.data ?? [];
+    if (pageRows.length === 0) {
+      break;
+    }
+
+    all.push(...pageRows);
+    if (pageRows.length < pageSize) {
+      break;
+    }
+
+    from += pageSize;
+  }
+
+  return { data: all, error: null };
+}
+
 export function safeRevalidateTag(tag: string) {
   try {
     revalidateTag(tag);

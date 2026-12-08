@@ -58,6 +58,12 @@ export function BrandStoryModal({
               <span className="inline-flex items-center gap-1">
                 <Calendar className="h-3 w-3" /> Est. {story.foundingYear}
               </span>
+              {story.founder && (
+                <>
+                  <span>·</span>
+                  <span>Founder: {story.founder}</span>
+                </>
+              )}
             </div>
             <h2
               id="brand-story-modal-title"
@@ -65,7 +71,9 @@ export function BrandStoryModal({
             >
               {story.name} Heritage Story
             </h2>
-            <p className="text-xs text-[#D8D3C8]">{story.tagline}</p>
+            <p className="text-xs text-[#D8D3C8]">
+              {story.specialty ?? story.tagline}
+            </p>
           </div>
           <button
             type="button"

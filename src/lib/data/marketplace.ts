@@ -9,7 +9,7 @@ import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import {
   cachedPublicQuery,
   createStatelessReadClient,
-  withSupabaseTimeout,
+  fetchAllPaginatedRows,
 } from "@/lib/supabase/public-read";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
@@ -63,14 +63,16 @@ const fetchApprovedMarketplaceCached = cachedPublicQuery(
     if (isSupabaseConfigured()) {
       const db = createStatelessReadClient();
       if (db) {
-        const res = await withSupabaseTimeout(
-          db
-            .from("marketplace_listings")
-            .select("*")
-            .eq("moderation_status", "approved")
-            .order("is_boosted", { ascending: false })
-            .order("created_at", { ascending: false }),
-          { data: null, error: { message: "timeout" } }
+        const res = await fetchAllPaginatedRows<Record<string, unknown>>(
+          (from, to) =>
+            db
+              .from("marketplace_listings")
+              .select("*")
+              .eq("moderation_status", "approved")
+              .order("is_boosted", { ascending: false })
+              .order("created_at", { ascending: false })
+              .order("id", { ascending: true })
+              .range(from, to)
         );
         if (!res.error && res.data && res.data.length > 0) {
           return {
@@ -109,13 +111,15 @@ export async function getMarketplaceListings(options?: {
     const db =
       createAdminSupabaseClient() ?? (await createServerSupabaseClient());
     if (db) {
-      const res = await withSupabaseTimeout(
-        db
-          .from("marketplace_listings")
-          .select("*")
-          .order("is_boosted", { ascending: false })
-          .order("created_at", { ascending: false }),
-        { data: null, error: { message: "timeout" } }
+      const res = await fetchAllPaginatedRows<Record<string, unknown>>(
+        (from, to) =>
+          db
+            .from("marketplace_listings")
+            .select("*")
+            .order("is_boosted", { ascending: false })
+            .order("created_at", { ascending: false })
+            .order("id", { ascending: true })
+            .range(from, to)
       );
       if (!res.error && res.data && res.data.length > 0) {
         return {

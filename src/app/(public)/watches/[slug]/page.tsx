@@ -124,6 +124,14 @@ export default async function WatchDetailPage({
       getAwardsForWatch(watch.id),
       getReviewsForWatch(watch.id, authUser?.userId ?? null),
     ]);
+
+  const proFitCandidateWatches = [
+    watch,
+    ...related,
+    ...allWatches.slice(0, 48),
+  ].filter(
+    (item, index, arr) => arr.findIndex((x) => x.id === item.id) === index
+  );
   const affiliateOffers = mergeWatchBuyOffers(watch, persistedOffers, {
     amazonTag: settings.amazon_affiliate_tag,
     flipkartId: settings.flipkart_affiliate_tag,
@@ -694,7 +702,7 @@ export default async function WatchDetailPage({
 
       {/* Pro Fit Wrist Size & Skin-Tone Dial Matcher */}
       <ProFitMatcher
-        watches={allWatches}
+        watches={proFitCandidateWatches}
         focusedWatch={watch}
         proGuideSettings={settings.pro_guide_settings}
         proModePriceInr={settings.pro_mode_price_inr}

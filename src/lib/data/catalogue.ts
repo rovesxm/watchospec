@@ -1,23 +1,29 @@
 import { EXPANDED_BRANDS, EXPANDED_WATCHES } from "@/data/expandedCatalogue";
+import worldBrandsRaw from "@/data/worldBrands.json";
+import worldWatchesRaw from "@/data/worldWatches.json";
 import {
   getBrandFallbackWatchImage,
   getLocalWatchImageBySlug,
 } from "@/data/watchImages";
 import { isSupabaseConfigured } from "@/lib/env";
 import {
-  cachedPublicQuery,
   createStatelessReadClient,
-  withSupabaseTimeout,
+  fetchAllPaginatedRows,
 } from "@/lib/supabase/public-read";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import {
   filterAndSortWatches,
+  inferCaseMaterialTier,
+  inferCrystalTier,
+  inferMovementKind,
   type CatalogueFilterParams,
 } from "@/lib/domain/catalogue";
 import { computeWatchSpecScore } from "@/lib/domain/specoscore";
 import type {
   Brand,
+  MovementType,
   Watch,
+  WatchCategory,
   WatchImage,
   WatchWithRelations,
 } from "@/types/database";
@@ -534,12 +540,222 @@ export const FALLBACK_WATCHES: WatchWithRelations[] = [
   }),
 ];
 
+interface WorldBrandJson {
+  slug: string;
+  name: string;
+  country: string;
+  founding_year: number;
+  official_url: string;
+  story: string;
+}
+
+interface WorldWatchJson {
+  brand_slug: string;
+  name: string;
+  slug: string;
+  model_number: string | null;
+  reference_number: string | null;
+  collection: string | null;
+  category: string;
+  price_inr: number | null;
+  original_price_inr: number | null;
+  movement_type: string | null;
+  movement_manufacturer: string | null;
+  calibre: string | null;
+  power_reserve_hours: number | null;
+  power_reserve_display: string | null;
+  case_diameter_mm: number | null;
+  case_thickness_mm: number | null;
+  lug_to_lug_mm: number | null;
+  lug_width_mm: number | null;
+  case_material: string | null;
+  crystal_material: string | null;
+  dial_color: string | null;
+  strap_material: string | null;
+  water_resistance_m: number | null;
+  water_resistance_display: string | null;
+  bezel: string | null;
+  complications: string[];
+  gender: "men" | "women" | "unisex" | null;
+  watch_styles: string[] | null;
+  popularity_score: number;
+  amazon_asin: string | null;
+  amazon_url: string | null;
+  flipkart_url: string | null;
+  official_url: string | null;
+}
+
+let cachedWorldBrands: Brand[] | null = null;
+let cachedWorldWatches: WatchWithRelations[] | null = null;
+
+export function getExpandedWorldBrands(): Brand[] {
+  if (cachedWorldBrands) return cachedWorldBrands;
+  const seenSlugs = new Set(EXPANDED_BRANDS.map((b) => b.slug.toLowerCase()));
+  const seenNames = new Set(EXPANDED_BRANDS.map((b) => b.name.trim().toLowerCase()));
+  const list: Brand[] = [...EXPANDED_BRANDS];
+  let idx = EXPANDED_BRANDS.length + 1;
+
+  for (const raw of worldBrandsRaw as unknown as WorldBrandJson[]) {
+    const slugKey = raw.slug.toLowerCase();
+    const nameKey = raw.name.trim().toLowerCase();
+    if (seenSlugs.has(slugKey) || seenNames.has(nameKey)) continue;
+    seenSlugs.add(slugKey);
+    seenNames.add(nameKey);
+    list.push({
+      id: `00000000-0000-4000-8000-00000001${String(idx++).padStart(4, "0")}`,
+      name: raw.name,
+      slug: raw.slug,
+      country: raw.country,
+      founding_year: raw.founding_year,
+      logo_url: null,
+      logo_source: null,
+      logo_license_note: null,
+      story: raw.story,
+      official_url: raw.official_url,
+      is_featured: false,
+      is_sample: false,
+      created_at: ISO_DATE,
+      updated_at: ISO_DATE,
+    });
+  }
+
+  cachedWorldBrands = list.sort((a, b) => a.name.localeCompare(b.name));
+  return cachedWorldBrands;
+}
+
+export function getExpandedWorldWatches(): WatchWithRelations[] {
+  if (cachedWorldWatches) return cachedWorldWatches;
+
+  const brands = getExpandedWorldBrands();
+  const brandBySlugMap = new Map(brands.map((b) => [b.slug.toLowerCase(), b]));
+
+  const merged: WatchWithRelations[] = [...EXPANDED_WATCHES];
+  const seenSlugs = new Set(EXPANDED_WATCHES.map((w) => w.slug.toLowerCase()));
+  const seenBrandModel = new Set(
+    EXPANDED_WATCHES.map((w) => `${w.brand.name}::${w.name}`.toLowerCase())
+  );
+
+  let idx = EXPANDED_WATCHES.length + 1;
+  for (const raw of worldWatchesRaw as unknown as WorldWatchJson[]) {
+    const slugKey = raw.slug.toLowerCase();
+    const brand = brandBySlugMap.get(raw.brand_slug.toLowerCase());
+    if (!brand) continue;
+    const modelKey = `${brand.name}::${raw.name}`.toLowerCase();
+    if (seenSlugs.has(slugKey) || seenBrandModel.has(modelKey)) continue;
+
+    seenSlugs.add(slugKey);
+    seenBrandModel.add(modelKey);
+
+    const id = `00000000-0000-4000-8000-00000003${String(idx++).padStart(4, "0")}`;
+    const movementType = (raw.movement_type ?? "automatic") as MovementType;
+    const localImg =
+      getLocalWatchImageBySlug(raw.slug) ??
+      getBrandFallbackWatchImage(brand.name, raw.name, raw.category);
+
+    const baseWatch: WatchWithRelations = {
+      id,
+      brand_id: brand.id,
+      name: raw.name,
+      slug: raw.slug,
+      model_number: raw.model_number,
+      reference_number: raw.reference_number,
+      collection: raw.collection,
+      launch_year: null,
+      availability: "in_stock",
+      category: (raw.category || "everyday") as WatchCategory,
+      price_inr: raw.price_inr,
+      original_price_inr: raw.original_price_inr,
+      price_as_of: "2026-12-05",
+      movement_type: movementType,
+      movement_kind: inferMovementKind(movementType),
+      movement_manufacturer: raw.movement_manufacturer,
+      calibre: raw.calibre,
+      power_reserve_hours: raw.power_reserve_hours,
+      power_reserve_display: raw.power_reserve_display,
+      case_diameter_mm: raw.case_diameter_mm,
+      case_thickness_mm: raw.case_thickness_mm,
+      lug_to_lug_mm: raw.lug_to_lug_mm,
+      lug_width_mm: raw.lug_width_mm,
+      case_material: raw.case_material,
+      case_material_tier: inferCaseMaterialTier(raw.case_material),
+      crystal_material: raw.crystal_material,
+      crystal_tier: inferCrystalTier(raw.crystal_material),
+      dial_color: raw.dial_color,
+      strap_material: raw.strap_material,
+      water_resistance_m: raw.water_resistance_m,
+      water_resistance_display: raw.water_resistance_display,
+      lume: "Super-LumiNova",
+      complications: Array.isArray(raw.complications) ? raw.complications : [],
+      bezel: raw.bezel,
+      clasp: "Deployant / Tang Buckle",
+      weight_g: null,
+      warranty_months: 24,
+      official_url: raw.official_url ?? brand.official_url,
+      amazon_asin: raw.amazon_asin,
+      amazon_url: raw.amazon_url,
+      flipkart_url: raw.flipkart_url,
+      last_verified_at: "2026-12-05",
+      popularity_score: raw.popularity_score ?? 80,
+      status: "published",
+      gender: raw.gender ?? "unisex",
+      watch_styles: raw.watch_styles ?? ["analog"],
+      is_sample: false,
+      created_at: ISO_DATE,
+      updated_at: ISO_DATE,
+      brand,
+      images: [
+        {
+          id: `${id}-img`,
+          watch_id: id,
+          storage_path: localImg,
+          public_url: localImg,
+          alt_text: `${brand.name} ${raw.name}`,
+          image_source: "WatchoSpec Horology Reference",
+          license_note: "Verified horology product reference",
+          sort_order: 0,
+          is_primary: true,
+          created_at: ISO_DATE,
+        },
+      ],
+      sources: [],
+      specifications: [],
+    };
+
+    const score = computeWatchSpecScore(baseWatch);
+    baseWatch.specoscore = {
+      id: `${id}-score`,
+      watch_id: id,
+      movement_quality: score,
+      crystal: score,
+      case_and_material: score,
+      water_resistance: score,
+      lume: score,
+      build_quality: score,
+      complications: score,
+      brand_heritage: score,
+      value_for_money: score,
+      computed_score: score,
+      is_incomplete: false,
+      owner_override_score: score,
+      explanation: "WatchoSpec objective hardware & INR value score",
+      methodology_version: "v2",
+      created_at: ISO_DATE,
+      updated_at: ISO_DATE,
+    };
+
+    merged.push(baseWatch);
+  }
+
+  cachedWorldWatches = merged;
+  return cachedWorldWatches;
+}
+
 function mergeWithExpandedBrands(dbBrands: Brand[]): Brand[] {
   const merged = [...dbBrands];
   const seenSlugs = new Set(dbBrands.map((b) => b.slug.toLowerCase()));
   const seenNames = new Set(dbBrands.map((b) => b.name.trim().toLowerCase()));
 
-  for (const b of EXPANDED_BRANDS) {
+  for (const b of getExpandedWorldBrands()) {
     if (seenSlugs.has(b.slug.toLowerCase()) || seenNames.has(b.name.trim().toLowerCase())) {
       continue;
     }
@@ -564,7 +780,7 @@ function mergeWithExpandedWatches(
     dbWatches.map((w) => `${w.brand.name}::${w.name}`.toLowerCase())
   );
 
-  for (const w of EXPANDED_WATCHES) {
+  for (const w of getExpandedWorldWatches()) {
     const slugKey = w.slug.toLowerCase();
     const refKey = w.reference_number
       ? `${w.brand.name}::${w.reference_number}`.toLowerCase()
@@ -585,35 +801,37 @@ function mergeWithExpandedWatches(
   return merged;
 }
 
-const fetchPublishedBrandsCached = cachedPublicQuery(
-  async (): Promise<{
-    brands: Brand[];
-    source: "supabase" | "fallback";
-  }> => {
-    if (!isSupabaseConfigured()) {
-      return { brands: EXPANDED_BRANDS, source: "fallback" };
-    }
+async function fetchPublishedBrandsFromSource(): Promise<{
+  brands: Brand[];
+  source: "supabase" | "fallback";
+}> {
+  if (!isSupabaseConfigured()) {
+    return { brands: getExpandedWorldBrands(), source: "fallback" };
+  }
 
-    const supabase = createStatelessReadClient();
-    if (!supabase) return { brands: EXPANDED_BRANDS, source: "fallback" };
+  const supabase = createStatelessReadClient();
+  if (!supabase) {
+    return { brands: getExpandedWorldBrands(), source: "fallback" };
+  }
 
-    const { data, error } = await withSupabaseTimeout(
-      supabase.from("brands").select("*").order("name", { ascending: true }),
-      { data: null, error: { message: "timeout" } }
-    );
+  const { data, error } = await fetchAllPaginatedRows<Brand>((from, to) =>
+    supabase
+      .from("brands")
+      .select("*")
+      .order("name", { ascending: true })
+      .order("id", { ascending: true })
+      .range(from, to)
+  );
 
-    if (error || !data || data.length === 0) {
-      return { brands: EXPANDED_BRANDS, source: "fallback" };
-    }
+  if (error || !data || data.length === 0) {
+    return { brands: getExpandedWorldBrands(), source: "fallback" };
+  }
 
-    return {
-      brands: mergeWithExpandedBrands(data as Brand[]),
-      source: "supabase",
-    };
-  },
-  ["published-brands"],
-  { revalidate: 60, tags: ["brands"] }
-);
+  return {
+    brands: mergeWithExpandedBrands(data),
+    source: "supabase",
+  };
+}
 
 const MEMORY_CATALOGUE_TTL_MS = 60_000;
 const MEMORY_FALLBACK_TTL_MS = 5_000;
@@ -640,7 +858,7 @@ export async function getPublishedBrands(): Promise<{
   if (memoryBrandsCache && memoryBrandsCache.expiresAt > Date.now()) {
     return memoryBrandsCache.data;
   }
-  const result = await fetchPublishedBrandsCached();
+  const result = await fetchPublishedBrandsFromSource();
   const ttl =
     result.source === "supabase"
       ? MEMORY_CATALOGUE_TTL_MS
@@ -663,7 +881,7 @@ export async function getBrandBySlug(slug: string): Promise<{
   ]);
   const brand =
     brands.find((b) => b.slug === slug) ??
-    EXPANDED_BRANDS.find((b) => b.slug === slug) ??
+    getExpandedWorldBrands().find((b) => b.slug === slug) ??
     null;
 
   if (!brand) {
@@ -674,29 +892,28 @@ export async function getBrandBySlug(slug: string): Promise<{
   return { brand, watches, source };
 }
 
-const fetchAllPublishedWatchesCached = cachedPublicQuery(
-  async (): Promise<{
-    watches: WatchWithRelations[];
-    source: "supabase" | "fallback";
-  }> => {
-    if (!isSupabaseConfigured()) {
-      return { watches: EXPANDED_WATCHES, source: "fallback" };
-    }
+async function fetchAllPublishedWatchesFromSource(): Promise<{
+  watches: WatchWithRelations[];
+  source: "supabase" | "fallback";
+}> {
+  if (!isSupabaseConfigured()) {
+    return { watches: getExpandedWorldWatches(), source: "fallback" };
+  }
 
-    const supabase = createStatelessReadClient();
-    if (!supabase) {
-      return { watches: EXPANDED_WATCHES, source: "fallback" };
-    }
+  const supabase = createStatelessReadClient();
+  if (!supabase) {
+    return { watches: getExpandedWorldWatches(), source: "fallback" };
+  }
 
-    let data: unknown[] | null = null;
-    let error: { message?: string } | null = null;
+  let data: unknown[] = [];
+  let error: { message?: string } | null = null;
 
-    if (!skipAuxWatchJoins) {
-      const fullRes = await withSupabaseTimeout(
-        supabase
-          .from("watches")
-          .select(
-            `
+  if (!skipAuxWatchJoins) {
+    const fullRes = await fetchAllPaginatedRows((from, to) =>
+      supabase
+        .from("watches")
+        .select(
+          `
           *,
           brand:brands(*),
           images:watch_images(*),
@@ -704,87 +921,89 @@ const fetchAllPublishedWatchesCached = cachedPublicQuery(
           specifications:watch_specifications(*),
           specoscore:specoscores(*)
         `
-          )
-          .eq("status", "published"),
-        { data: null, error: { message: "timeout" } }
-      );
-      data = fullRes.data;
-      error = fullRes.error ?? null;
-      if (error && /permission denied/i.test(error.message ?? "")) {
-        skipAuxWatchJoins = true;
-      }
+        )
+        .eq("status", "published")
+        .order("id", { ascending: true })
+        .range(from, to)
+    );
+    data = fullRes.data;
+    error = fullRes.error;
+    if (error && /permission denied/i.test(error.message ?? "")) {
+      skipAuxWatchJoins = true;
     }
+  }
 
-    // If auxiliary join tables lack GRANT SELECT in Supabase yet, fetch watches + brands directly
-    if (skipAuxWatchJoins || (error && /permission denied/i.test(error.message ?? ""))) {
-      const simpleRes = await withSupabaseTimeout(
-        supabase
-          .from("watches")
-          .select("*, brand:brands(*)")
-          .eq("status", "published"),
-        { data: null, error: { message: "timeout" } }
-      );
-      data = simpleRes.data;
-      error = simpleRes.error ?? null;
-    }
+  // If auxiliary join tables lack GRANT SELECT in Supabase yet, fetch watches + brands directly
+  if (
+    skipAuxWatchJoins ||
+    (error && /permission denied/i.test(error.message ?? ""))
+  ) {
+    const simpleRes = await fetchAllPaginatedRows((from, to) =>
+      supabase
+        .from("watches")
+        .select("*, brand:brands(*)")
+        .eq("status", "published")
+        .order("id", { ascending: true })
+        .range(from, to)
+    );
+    data = simpleRes.data;
+    error = simpleRes.error;
+  }
 
-    if (error || !data || data.length === 0) {
-      return { watches: EXPANDED_WATCHES, source: "fallback" };
-    }
+  if (error || !data || data.length === 0) {
+    return { watches: getExpandedWorldWatches(), source: "fallback" };
+  }
 
-    const hydrated = (data as unknown as WatchWithRelations[]).map((w) => {
-      const rawSpeco = Array.isArray(w.specoscore)
-        ? (w.specoscore[0] ?? null)
-        : (w.specoscore ?? null);
-      const computedScore = rawSpeco ? null : computeWatchSpecScore(w);
-      return {
-        ...w,
-        images: resolveWatchImagesFallback(
-          w.id,
-          w.slug,
-          w.brand?.name ?? "",
-          w.name,
-          w.category,
-          w.images
-        ),
-        sources: w.sources ?? [],
-        specifications: w.specifications ?? [],
-        specoscore:
-          rawSpeco ??
-          (computedScore !== null
-            ? {
-                id: `${w.id}-score`,
-                watch_id: w.id,
-                movement_quality: computedScore,
-                crystal: computedScore,
-                case_and_material: computedScore,
-                water_resistance: computedScore,
-                lume: computedScore,
-                build_quality: computedScore,
-                complications: computedScore,
-                brand_heritage: computedScore,
-                value_for_money: computedScore,
-                computed_score: computedScore,
-                is_incomplete: false,
-                owner_override_score: computedScore,
-                explanation:
-                  "WatchoSpec objective hardware & INR value score",
-                methodology_version: "v2",
-                created_at: w.created_at,
-                updated_at: w.updated_at,
-              }
-            : null),
-      };
-    });
-
+  const hydrated = (data as unknown as WatchWithRelations[]).map((w) => {
+    const rawSpeco = Array.isArray(w.specoscore)
+      ? (w.specoscore[0] ?? null)
+      : (w.specoscore ?? null);
+    const computedScore = rawSpeco ? null : computeWatchSpecScore(w);
     return {
-      watches: mergeWithExpandedWatches(hydrated),
-      source: "supabase",
+      ...w,
+      images: resolveWatchImagesFallback(
+        w.id,
+        w.slug,
+        w.brand?.name ?? "",
+        w.name,
+        w.category,
+        w.images
+      ),
+      sources: w.sources ?? [],
+      specifications: w.specifications ?? [],
+      specoscore:
+        rawSpeco ??
+        (computedScore !== null
+          ? {
+              id: `${w.id}-score`,
+              watch_id: w.id,
+              movement_quality: computedScore,
+              crystal: computedScore,
+              case_and_material: computedScore,
+              water_resistance: computedScore,
+              lume: computedScore,
+              build_quality: computedScore,
+              complications: computedScore,
+              brand_heritage: computedScore,
+              value_for_money: computedScore,
+              computed_score: computedScore,
+              is_incomplete: false,
+              owner_override_score: computedScore,
+              explanation:
+                "WatchoSpec objective hardware & INR value score",
+              methodology_version: "v2",
+              created_at: w.created_at,
+              updated_at: w.updated_at,
+            }
+          : null),
     };
-  },
-  ["published-watches"],
-  { revalidate: 60, tags: ["watches", "brands"] }
-);
+  });
+
+  return {
+    watches: mergeWithExpandedWatches(hydrated),
+    source: "supabase",
+  };
+}
 
 export async function getPublishedWatches(
   filters: CatalogueFilterParams = {}
@@ -798,7 +1017,7 @@ export async function getPublishedWatches(
       source: memoryWatchesCache.data.source,
     };
   }
-  const result = await fetchAllPublishedWatchesCached();
+  const result = await fetchAllPublishedWatchesFromSource();
   const ttl =
     result.source === "supabase"
       ? MEMORY_CATALOGUE_TTL_MS

@@ -6,13 +6,13 @@ import { getPublishedBrands } from "@/lib/data/catalogue";
 export const metadata: Metadata = {
   title: "A–Z Watch Brands (Alba to Zodiac)",
   description:
-    "Explore 50+ traditional watch brands from Alba to Zodiac: heritage timelines, calibres, and verified Indian wristwatches.",
+    "Explore 480+ traditional watch brands from A to Z: heritage timelines, founders, calibres, and verified Indian wristwatches.",
   openGraph: {
     type: "website",
     locale: "en_IN",
     title: "A–Z Watch Brands — WatchoSpec India",
     description:
-      "Heritage timelines, signature calibres, and linked wristwatches from Alba to Zodiac.",
+      "Heritage timelines, signature calibres, and linked wristwatches across 480+ A–Z watchmakers.",
     url: "/brands",
     images: [
       {

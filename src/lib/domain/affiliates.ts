@@ -222,8 +222,8 @@ export function getConfiguredFlipkartAffid(overrideId?: string | null): string {
 }
 
 export interface StoreLinkEntry {
-  label: "Amazon" | "Flipkart";
-  fullLabel: "Buy on Amazon" | "Buy on Flipkart";
+  label: string;
+  fullLabel: string;
   href: string;
   isDirect: boolean;
 }
@@ -231,18 +231,20 @@ export interface StoreLinkEntry {
 export interface StoreLinks {
   amazon: StoreLinkEntry;
   flipkart: StoreLinkEntry;
+  official?: StoreLinkEntry;
 }
 
 /**
  * Generates Amazon India (?tag=) and Flipkart (?affid=) purchase links for ANY watch model.
- * Uses saved custom watch URLs (with tracking tags appended/updated) or falls back
- * cleanly to exact-model retailer search URLs.
+ * Prioritizes: custom direct watch URL -> Amazon ASIN (/dp/<asin>) -> persisted direct offer -> exact-model retailer search URL.
  */
 export function buildStoreLinks(
   watch: Pick<
     WatchWithRelations,
     "name" | "reference_number" | "model_number" | "brand"
   > & {
+    official_url?: string | null;
+    amazon_asin?: string | null;
     amazon_url?: string | null;
     flipkart_url?: string | null;
   },
@@ -260,8 +262,13 @@ export function buildStoreLinks(
   const persistedAmazon = options?.persistedOffers?.find(
     (o) => o.retailer === "amazon_in"
   );
+  const cleanAsin = watch.amazon_asin?.trim() || "";
+  const asinUrl = /^[A-Za-z0-9]{10}$/.test(cleanAsin)
+    ? `https://www.amazon.in/dp/${encodeURIComponent(cleanAsin.toUpperCase())}`
+    : "";
   const customAmazon =
     watch.amazon_url?.trim() ||
+    asinUrl ||
     persistedAmazon?.direct_product_url?.trim() ||
     persistedAmazon?.affiliate_url?.trim() ||
     "";
@@ -272,7 +279,9 @@ export function buildStoreLinks(
     try {
       amazonHref = applyAffiliateTag(customAmazon, "amazon_in", amazonTag);
       amazonDirect = Boolean(
-        watch.amazon_url?.trim() || persistedAmazon?.direct_product_url?.trim()
+        watch.amazon_url?.trim() ||
+          asinUrl ||
+          persistedAmazon?.direct_product_url?.trim()
       );
     } catch {
       amazonDirect = false;
@@ -301,6 +310,13 @@ export function buildStoreLinks(
     }
   }
 
+  const officialRaw =
+    watch.official_url?.trim() ||
+    ("official_url" in watch.brand
+      ? (watch.brand as { official_url?: string | null }).official_url?.trim()
+      : "") ||
+    "";
+
   return {
     amazon: {
       label: "Amazon",
@@ -314,6 +330,16 @@ export function buildStoreLinks(
       href: flipkartHref,
       isDirect: flipkartDirect,
     },
+    ...(officialRaw
+      ? {
+          official: {
+            label: `${watch.brand.name} Official`,
+            fullLabel: `Official ${watch.brand.name} Store`,
+            href: officialRaw,
+            isDirect: Boolean(watch.official_url?.trim()),
+          },
+        }
+      : {}),
   };
 }
 
@@ -384,6 +410,7 @@ export function buildIndianAffiliateOffersForWatch(
     | "official_url"
     | "brand"
   > & {
+    amazon_asin?: string | null;
     amazon_url?: string | null;
     flipkart_url?: string | null;
   },

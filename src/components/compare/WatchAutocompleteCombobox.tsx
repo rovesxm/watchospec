@@ -146,17 +146,51 @@ export function WatchAutocompleteCombobox({
 }) {
   const [open, setOpen] = React.useState(false);
   const [highlightIdx, setHighlightIdx] = React.useState(0);
+  const [remoteWatches, setRemoteWatches] = React.useState<WatchWithRelations[]>([]);
   const wrapperRef = React.useRef<HTMLDivElement>(null);
   const debouncedValue = useDebouncedValue(value, 150);
+
+  React.useEffect(() => {
+    const q = debouncedValue.trim();
+    if (!q) {
+      setRemoteWatches([]);
+      return;
+    }
+
+    const controller = new AbortController();
+    fetch(`/api/watches/search?q=${encodeURIComponent(q)}&limit=18`, {
+      signal: controller.signal,
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && Array.isArray(data.watches)) {
+          setRemoteWatches(data.watches as WatchWithRelations[]);
+        }
+      })
+      .catch(() => {
+        // fallback cleanly to local suggestions if offline or aborted
+      });
+
+    return () => controller.abort();
+  }, [debouncedValue]);
+
+  const combinedCatalogue = React.useMemo(() => {
+    if (remoteWatches.length === 0) return catalogueWatches;
+    const seen = new Set(remoteWatches.map((w) => w.slug));
+    return [
+      ...remoteWatches,
+      ...catalogueWatches.filter((w) => !seen.has(w.slug)),
+    ];
+  }, [catalogueWatches, remoteWatches]);
 
   const grouped = React.useMemo(
     () =>
       buildWatchSuggestions({
         query: debouncedValue,
-        catalogueWatches,
+        catalogueWatches: combinedCatalogue,
         cachedWatches,
       }),
-    [debouncedValue, catalogueWatches, cachedWatches]
+    [debouncedValue, combinedCatalogue, cachedWatches]
   );
 
   const trimmed = value.trim();

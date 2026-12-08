@@ -1,6 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { verifyOwnerServerSide } from "@/lib/auth/guards";
-import { safeRevalidateTag } from "@/lib/supabase/public-read";
+import {
+  fetchAllPaginatedRows,
+  safeRevalidateTag,
+} from "@/lib/supabase/public-read";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { watchInputSchema } from "@/lib/validation/catalogue";
 import {
@@ -22,10 +25,14 @@ export async function GET() {
     return NextResponse.json({ error: "Supabase unavailable." }, { status: 503 });
   }
 
-  const { data, error } = await supabase
-    .from("watches")
-    .select("*, brand:brands(id, name, slug)")
-    .order("updated_at", { ascending: false });
+  const { data, error } = await fetchAllPaginatedRows((from, to) =>
+    supabase
+      .from("watches")
+      .select("*, brand:brands(id, name, slug)")
+      .order("updated_at", { ascending: false })
+      .order("id", { ascending: true })
+      .range(from, to)
+  );
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
@@ -107,6 +114,7 @@ export async function POST(request: NextRequest) {
     weight_g: parsed.data.weight_g,
     warranty_months: parsed.data.warranty_months,
     official_url: parsed.data.official_url,
+    amazon_asin: parsed.data.amazon_asin,
     amazon_url: parsed.data.amazon_url,
     flipkart_url: parsed.data.flipkart_url,
     last_verified_at: parsed.data.last_verified_at,
@@ -122,9 +130,15 @@ export async function POST(request: NextRequest) {
 
   if (
     error &&
-    /amazon_url|flipkart_url/i.test(error.message ?? "")
+    /amazon_asin|amazon_url|flipkart_url/i.test(error.message ?? "")
   ) {
-    const { amazon_url: _a, flipkart_url: _f, ...legacyPayload } = payload;
+    const {
+      amazon_asin: _asin,
+      amazon_url: _a,
+      flipkart_url: _f,
+      ...legacyPayload
+    } = payload;
+    void _asin;
     void _a;
     void _f;
     const retry = await supabase

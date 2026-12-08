@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { verifyOwnerServerSide } from "@/lib/auth/guards";
+import { fetchAllPaginatedRows } from "@/lib/supabase/public-read";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { exportWatchesToCsv } from "@/lib/domain/csv-watches";
 
@@ -14,10 +15,14 @@ export async function GET() {
     return NextResponse.json({ error: "Supabase unavailable." }, { status: 503 });
   }
 
-  const { data, error } = await supabase
-    .from("watches")
-    .select("*, brand:brands(name)")
-    .order("name", { ascending: true });
+  const { data, error } = await fetchAllPaginatedRows((from, to) =>
+    supabase
+      .from("watches")
+      .select("*, brand:brands(name)")
+      .order("name", { ascending: true })
+      .order("id", { ascending: true })
+      .range(from, to)
+  );
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });

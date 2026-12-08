@@ -10,7 +10,7 @@ import { isSupabaseConfigured } from "@/lib/env";
 import {
   cachedPublicQuery,
   createStatelessReadClient,
-  withSupabaseTimeout,
+  fetchAllPaginatedRows,
 } from "@/lib/supabase/public-read";
 import type { WatchWithRelations } from "@/types/database";
 
@@ -33,13 +33,14 @@ const fetchCachedLiveWatches = cachedPublicQuery(
     if (isSupabaseConfigured()) {
       const db = createStatelessReadClient();
       if (db) {
-        const { data, error } = await withSupabaseTimeout(
-          db
-            .from("live_watch_specs_cache")
-            .select("id, query_slug, brand, model_name, specs_json, created_at")
-            .order("created_at", { ascending: false })
-            .limit(200),
-          { data: null, error: { message: "timeout" } }
+        const { data, error } = await fetchAllPaginatedRows<Record<string, unknown>>(
+          (from, to) =>
+            db
+              .from("live_watch_specs_cache")
+              .select("id, query_slug, brand, model_name, specs_json, created_at")
+              .order("created_at", { ascending: false })
+              .order("id", { ascending: true })
+              .range(from, to)
         );
 
         if (!error && data) {

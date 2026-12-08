@@ -15,7 +15,7 @@ import {
 import { ThemeToggle } from "./ThemeProvider";
 import { useCompareTray } from "./CompareTrayContext";
 import { Button, ButtonLink, Drawer, Modal, Input } from "@/components/ui";
-import { EXPANDED_BRANDS, EXPANDED_WATCHES } from "@/data/expandedCatalogue";
+import { useDebouncedValue } from "@/lib/hooks/useDebouncedValue";
 
 const PRIMARY_LINKS = [
   { href: "/", label: "Home" },
@@ -49,22 +49,55 @@ export function Navbar({
   const [searchOpen, setSearchOpen] = React.useState(false);
   const [trayOpen, setTrayOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
+  const debouncedQuery = useDebouncedValue(query, 150);
+  const [searchResults, setSearchResults] = React.useState<{
+    watches: Array<{
+      slug: string;
+      name: string;
+      movement_type?: string | null;
+      brand: { name: string };
+    }>;
+    brands: Array<{ slug: string; name: string }>;
+    totalWatches: number;
+    loading: boolean;
+  }>({
+    watches: [],
+    brands: [],
+    totalWatches: 3468,
+    loading: false,
+  });
 
-  const normalizedQuery = query.trim().toLowerCase();
-  const matchedWatches = normalizedQuery
-    ? EXPANDED_WATCHES.filter(
-        (w) =>
-          w.name.toLowerCase().includes(normalizedQuery) ||
-          w.brand.name.toLowerCase().includes(normalizedQuery) ||
-          (w.reference_number ?? "").toLowerCase().includes(normalizedQuery)
-      ).slice(0, 6)
-    : EXPANDED_WATCHES.slice(0, 6);
+  React.useEffect(() => {
+    if (!searchOpen) return;
+    const controller = new AbortController();
+    const q = debouncedQuery.trim();
+    setSearchResults((prev) => ({ ...prev, loading: true }));
 
-  const matchedBrands = normalizedQuery
-    ? EXPANDED_BRANDS.filter((b) =>
-        b.name.toLowerCase().includes(normalizedQuery)
-      ).slice(0, 8)
-    : [];
+    fetch(
+      `/api/watches/search?q=${encodeURIComponent(q)}&limit=8&includeBrands=1`,
+      { signal: controller.signal }
+    )
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data) return;
+        setSearchResults((prev) => ({
+          watches: Array.isArray(data.watches) ? data.watches : [],
+          brands: Array.isArray(data.brands) ? data.brands : [],
+          totalWatches:
+            typeof data.total === "number" ? data.total : prev.totalWatches,
+          loading: false,
+        }));
+      })
+      .catch((err) => {
+        if ((err as { name?: string })?.name === "AbortError") return;
+        setSearchResults((prev) => ({ ...prev, loading: false }));
+      });
+
+    return () => controller.abort();
+  }, [searchOpen, debouncedQuery]);
+
+  const matchedWatches = searchResults.watches.slice(0, 6);
+  const matchedBrands = query.trim() ? searchResults.brands.slice(0, 8) : [];
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -361,14 +394,14 @@ export function Navbar({
         open={searchOpen}
         onClose={() => setSearchOpen(false)}
         title="Search WatchoSpec"
-        description="Search all A–Z brands (Alba to Zodiac) and verified wristwatches."
+        description="Search 480+ A–Z brands and 3,400+ traditional wristwatches."
       >
         <form onSubmit={handleSearchSubmit} className="space-y-4">
           <div className="flex gap-2">
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Try Seiko, Tissot PRX, Titan, HMT…"
+              placeholder="Try Rolex, Hublot, HMT, Seiko, Tissot PRX…"
               autoFocus
             />
             <Button type="submit" variant="primary">
@@ -400,10 +433,12 @@ export function Navbar({
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                Watches ({EXPANDED_WATCHES.length})
+                {searchResults.loading
+                  ? "Searching watches…"
+                  : `Watches (${searchResults.totalWatches})`}
               </p>
             </div>
-            {matchedWatches.length === 0 ? (
+            {matchedWatches.length === 0 && !searchResults.loading ? (
               <p className="py-4 text-center text-xs text-[var(--text-secondary)]">
                 No catalogue watches match &ldquo;{query}&rdquo;.
               </p>

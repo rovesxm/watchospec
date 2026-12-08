@@ -11,6 +11,7 @@ import type { Brand } from "@/types/database";
 export function BrandsDirectoryClient({ brands }: { brands: Brand[] }) {
   const [query, setQuery] = React.useState("");
   const [letter, setLetter] = React.useState<string>("all");
+  const [showAllUnfiltered, setShowAllUnfiltered] = React.useState(false);
 
   const letters = React.useMemo(() => {
     const set = new Set(brands.map((b) => b.name.charAt(0).toUpperCase()));
@@ -30,6 +31,13 @@ export function BrandsDirectoryClient({ brands }: { brands: Brand[] }) {
       );
     });
   }, [brands, query, letter]);
+
+  const visibleBrands = React.useMemo(() => {
+    if (query.trim() || letter !== "all" || showAllUnfiltered) {
+      return filtered;
+    }
+    return filtered.slice(0, 80);
+  }, [filtered, query, letter, showAllUnfiltered]);
 
   return (
     <div className="space-y-5">
@@ -79,7 +87,7 @@ export function BrandsDirectoryClient({ brands }: { brands: Brand[] }) {
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {filtered.map((brand) => {
+        {visibleBrands.map((brand) => {
           const story = findBrandStory(brand.slug) ?? findBrandStory(brand.name);
           const summaryText =
             brand.story ??
@@ -130,6 +138,18 @@ export function BrandsDirectoryClient({ brands }: { brands: Brand[] }) {
           );
         })}
       </div>
+
+      {visibleBrands.length < filtered.length && (
+        <div className="flex justify-center pt-4">
+          <button
+            type="button"
+            onClick={() => setShowAllUnfiltered(true)}
+            className="rounded-[5px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-5 py-2.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[#A8864A] hover:text-[var(--accent-text)]"
+          >
+            Show All {filtered.length} Watchmakers ({filtered.length - visibleBrands.length} more A–Z)
+          </button>
+        </div>
+      )}
     </div>
   );
 }

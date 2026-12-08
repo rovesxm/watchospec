@@ -32,10 +32,11 @@ import type {
   WatchWithRelations,
 } from "@/types/database";
 
-const PAGE_SIZE = 12;
+const PAGE_SIZE = 24;
 
 export function CatalogueClient({
   watches,
+  totalCount,
   brands,
   favoriteWatchIds: initialFavoriteWatchIds = [],
   isSignedIn: initialIsSignedIn = false,
@@ -49,6 +50,7 @@ export function CatalogueClient({
   initialMaxDiameter = "",
 }: {
   watches: WatchWithRelations[];
+  totalCount?: number;
   brands: Brand[];
   favoriteWatchIds?: string[];
   isSignedIn?: boolean;
@@ -155,23 +157,127 @@ export function CatalogueClient({
     [favoriteWatchIds]
   );
 
-  const filtered = React.useMemo(
+  const serverMode = typeof totalCount === "number" && totalCount > watches.length;
+  const [serverState, setServerState] = React.useState<{
+    watches: WatchWithRelations[];
+    total: number;
+    totalPages: number;
+    loading: boolean;
+  }>({
+    watches,
+    total: totalCount ?? watches.length,
+    totalPages: Math.max(1, Math.ceil((totalCount ?? watches.length) / PAGE_SIZE)),
+    loading: false,
+  });
+
+  const isDefaultFirstPage =
+    page === 1 &&
+    !debouncedQ.trim() &&
+    brand === "all" &&
+    style === "all" &&
+    movement === "all" &&
+    gender === "all" &&
+    strap === "all" &&
+    !debouncedMinPrice &&
+    !debouncedMaxPrice &&
+    !debouncedMinDiameter &&
+    !debouncedMaxDiameter &&
+    minWaterRes === "all" &&
+    sort === "popularity";
+
+  React.useEffect(() => {
+    if (!serverMode) return;
+    if (isDefaultFirstPage) {
+      setServerState({
+        watches,
+        total: totalCount ?? watches.length,
+        totalPages: Math.max(
+          1,
+          Math.ceil((totalCount ?? watches.length) / PAGE_SIZE)
+        ),
+        loading: false,
+      });
+      return;
+    }
+
+    const controller = new AbortController();
+    const params = new URLSearchParams();
+    if (debouncedQ.trim()) params.set("q", debouncedQ.trim());
+    if (brand !== "all") params.set("brand", brand);
+    if (style !== "all") params.set("style", style);
+    if (movement !== "all") params.set("movement", movement);
+    if (gender !== "all") params.set("gender", gender);
+    if (strap !== "all") params.set("strap", strap);
+    if (debouncedMinPrice) params.set("minPrice", debouncedMinPrice);
+    if (debouncedMaxPrice) params.set("maxPrice", debouncedMaxPrice);
+    if (debouncedMinDiameter) params.set("minDia", debouncedMinDiameter);
+    if (debouncedMaxDiameter) params.set("maxDia", debouncedMaxDiameter);
+    if (minWaterRes !== "all") params.set("minWr", minWaterRes);
+    params.set("sort", sort);
+    params.set("page", String(page));
+    params.set("limit", String(PAGE_SIZE));
+
+    setServerState((prev) => ({ ...prev, loading: true }));
+
+    fetch(`/api/watches/search?${params.toString()}`, {
+      signal: controller.signal,
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data || !Array.isArray(data.watches)) return;
+        setServerState({
+          watches: data.watches as WatchWithRelations[],
+          total: typeof data.total === "number" ? data.total : data.watches.length,
+          totalPages: typeof data.totalPages === "number" ? data.totalPages : 1,
+          loading: false,
+        });
+      })
+      .catch((err) => {
+        if ((err as { name?: string })?.name === "AbortError") return;
+        setServerState((prev) => ({ ...prev, loading: false }));
+      });
+
+    return () => controller.abort();
+  }, [
+    serverMode,
+    isDefaultFirstPage,
+    watches,
+    totalCount,
+    debouncedQ,
+    brand,
+    style,
+    movement,
+    gender,
+    strap,
+    debouncedMinPrice,
+    debouncedMaxPrice,
+    debouncedMinDiameter,
+    debouncedMaxDiameter,
+    minWaterRes,
+    sort,
+    page,
+  ]);
+
+  const filteredLocal = React.useMemo(
     () =>
-      filterAndSortWatches(watches, {
-        q: debouncedQ,
-        brand,
-        style,
-        movement,
-        gender,
-        strap,
-        minPrice: debouncedMinPrice ? Number(debouncedMinPrice) : null,
-        maxPrice: debouncedMaxPrice ? Number(debouncedMaxPrice) : null,
-        minDiameter: debouncedMinDiameter ? Number(debouncedMinDiameter) : null,
-        maxDiameter: debouncedMaxDiameter ? Number(debouncedMaxDiameter) : null,
-        minWaterResistance: minWaterRes !== "all" ? Number(minWaterRes) : null,
-        sort,
-      }),
+      serverMode
+        ? []
+        : filterAndSortWatches(watches, {
+            q: debouncedQ,
+            brand,
+            style,
+            movement,
+            gender,
+            strap,
+            minPrice: debouncedMinPrice ? Number(debouncedMinPrice) : null,
+            maxPrice: debouncedMaxPrice ? Number(debouncedMaxPrice) : null,
+            minDiameter: debouncedMinDiameter ? Number(debouncedMinDiameter) : null,
+            maxDiameter: debouncedMaxDiameter ? Number(debouncedMaxDiameter) : null,
+            minWaterResistance: minWaterRes !== "all" ? Number(minWaterRes) : null,
+            sort,
+          }),
     [
+      serverMode,
       watches,
       debouncedQ,
       brand,
@@ -205,9 +311,14 @@ export function CatalogueClient({
     sort,
   ]);
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const paginated = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-  const hasSampleRows = filtered.some((w) => w.is_sample);
+  const totalMatching = serverMode ? serverState.total : filteredLocal.length;
+  const totalPages = serverMode
+    ? serverState.totalPages
+    : Math.max(1, Math.ceil(filteredLocal.length / PAGE_SIZE));
+  const paginated = serverMode
+    ? serverState.watches
+    : filteredLocal.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const hasSampleRows = paginated.some((w) => w.is_sample);
 
   const resetAll = () => {
     setQ("");
@@ -330,7 +441,7 @@ export function CatalogueClient({
 
   return (
     <div className="space-y-6">
-      {usingFallback && (
+      {usingFallback && totalMatching < 30 && (
         <Alert variant="warning" title="Local Starter Sample Catalogue">
           Supabase is not configured yet, so WatchoSpec is showing starter{" "}
           <strong>SAMPLE DATA</strong> watches. Once Supabase is connected,
@@ -383,7 +494,7 @@ export function CatalogueClient({
                 Refine Catalogue
               </h2>
               <span className="text-xs text-[var(--text-secondary)] tabular-nums">
-                {filtered.length} found
+                {serverMode && serverState.loading ? "Updating…" : `${totalMatching} found`}
               </span>
             </div>
             {filterForm}
@@ -400,7 +511,7 @@ export function CatalogueClient({
               </strong>{" "}
               of{" "}
               <strong className="text-[var(--text-primary)] tabular-nums">
-                {filtered.length}
+                {totalMatching}
               </strong>{" "}
               watches
             </span>
@@ -450,7 +561,7 @@ export function CatalogueClient({
             className="w-full"
             onClick={() => setMobileFiltersOpen(false)}
           >
-            Show {filtered.length} watches
+            Show {totalMatching} watches
           </Button>
         </div>
       </Drawer>

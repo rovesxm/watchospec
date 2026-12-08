@@ -101,20 +101,31 @@ export default async function ComparePage({
     getCurrentUserContext(),
   ]);
 
+  const initialSet = new Set(initialSlugs);
+  const prioritized = watches.filter((w) => initialSet.has(w.slug));
+  const seedWatches: typeof watches = [...prioritized];
+  const seen = new Set(prioritized.map((w) => w.slug));
+  for (const w of watches) {
+    if (seen.has(w.slug)) continue;
+    seedWatches.push(w);
+    seen.add(w.slug);
+    if (seedWatches.length >= 60) break;
+  }
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 space-y-6">
       <Breadcrumb
         items={[{ label: "Home", href: "/" }, { label: "Compare" }]}
       />
       <div className="border-b border-[var(--border-hairline)] pb-4">
-        <p className="editorial-kicker">Comparison Engine</p>
+        <p className="editorial-kicker">Comparison Engine · {watches.length} Models Indexed</p>
         <h1 className="mt-1 font-editorial text-3xl text-[var(--text-primary)] sm:text-4xl">
           Compare Watches Side by Side
         </h1>
       </div>
 
       <CompareClient
-        allWatches={watches}
+        allWatches={seedWatches}
         cachedWatches={cachedWatches}
         initialSlugs={initialSlugs}
         initialQueryA={params.qA ?? ""}

@@ -39,6 +39,7 @@ export default async function ProFitPage() {
     getPublishedWatches(),
     getSiteSettings(),
   ]);
+  const proFitWatches = watches.slice(0, 60);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 space-y-6">
@@ -58,7 +59,7 @@ export default async function ProFitPage() {
       </div>
 
       <ProFitMatcher
-        watches={watches}
+        watches={proFitWatches}
         proGuideSettings={settings.pro_guide_settings}
         proModePriceInr={settings.pro_mode_price_inr}
         mode="studio"

@@ -75,6 +75,7 @@ export async function PATCH(
     weight_g: parsed.data.weight_g,
     warranty_months: parsed.data.warranty_months,
     official_url: parsed.data.official_url,
+    amazon_asin: parsed.data.amazon_asin,
     amazon_url: parsed.data.amazon_url,
     flipkart_url: parsed.data.flipkart_url,
     last_verified_at: parsed.data.last_verified_at,
@@ -88,8 +89,17 @@ export async function PATCH(
     .select("*")
     .single();
 
-  if (error && /amazon_url|flipkart_url/i.test(error.message ?? "")) {
-    const { amazon_url: _a, flipkart_url: _f, ...legacyPayload } = payload;
+  if (
+    error &&
+    /amazon_asin|amazon_url|flipkart_url/i.test(error.message ?? "")
+  ) {
+    const {
+      amazon_asin: _asin,
+      amazon_url: _a,
+      flipkart_url: _f,
+      ...legacyPayload
+    } = payload;
+    void _asin;
     void _a;
     void _f;
     const retry = await supabase

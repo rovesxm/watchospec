@@ -364,6 +364,7 @@ export interface Watch {
   weight_g: number | null;
   warranty_months: number | null;
   official_url: string | null;
+  amazon_asin?: string | null;
   amazon_url?: string | null;
   flipkart_url?: string | null;
   last_verified_at: string | null;

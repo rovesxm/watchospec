@@ -111,6 +111,9 @@ export function WatchEditorForm({
   const [officialUrl, setOfficialUrl] = React.useState(
     existing?.official_url ?? ""
   );
+  const [amazonAsin, setAmazonAsin] = React.useState(
+    existing?.amazon_asin ?? ""
+  );
   const [amazonUrl, setAmazonUrl] = React.useState(
     existing?.amazon_url ?? ""
   );
@@ -179,6 +182,7 @@ export function WatchEditorForm({
           water_resistance_input: blankToNull(waterRes),
           warranty_months: blankToNull(warrantyMonths),
           official_url: blankToNull(officialUrl),
+          amazon_asin: blankToNull(amazonAsin),
           amazon_url: blankToNull(amazonUrl),
           flipkart_url: blankToNull(flipkartUrl),
           last_verified_at: blankToNull(verifiedDate),
@@ -447,6 +451,12 @@ export function WatchEditorForm({
               type="date"
               value={verifiedDate}
               onChange={(e) => setVerifiedDate(e.target.value)}
+            />
+            <Input
+              label="Amazon India ASIN (optional)"
+              value={amazonAsin}
+              onChange={(e) => setAmazonAsin(e.target.value)}
+              placeholder="B0BG5Q74GZ"
             />
             <Input
               label="Amazon India URL (optional)"

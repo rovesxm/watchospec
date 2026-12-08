@@ -28,6 +28,11 @@ export default async function HomePage() {
     getDailyPoll(null, { skipCookie: true }),
   ]);
 
+  // Pick a balanced curated lineup (max 48 watches) for Home sections
+  // so SSR HTML remains lightweight instead of embedding 3,400+ models.
+  const featuredLineup = watches.slice(0, 48);
+  const featuredBrands = brands.filter((b) => b.is_featured);
+
   return (
     <>
       <FestivalBannerSection
@@ -36,8 +41,8 @@ export default async function HomePage() {
       />
       <HeroCarousel />
       <HomepageSections
-        watches={watches}
-        brands={brands}
+        watches={featuredLineup}
+        brands={featuredBrands.length > 0 ? featuredBrands : brands.slice(0, 54)}
         trendingComparisons={trendingComparisons}
         favoriteWatchIds={[]}
         isSignedIn={false}

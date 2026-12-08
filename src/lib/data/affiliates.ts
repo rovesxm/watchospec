@@ -6,7 +6,7 @@ import { isSupabaseConfigured } from "@/lib/env";
 import {
   cachedPublicQuery,
   createStatelessReadClient,
-  withSupabaseTimeout,
+  fetchAllPaginatedRows,
 } from "@/lib/supabase/public-read";
 import { FALLBACK_WATCHES } from "./catalogue";
 import type {
@@ -159,11 +159,12 @@ const fetchAffiliateProductsCached = cachedPublicQuery(
       return { products: FALLBACK_AFFILIATE_PRODUCTS, source: "fallback" };
     }
 
-    let { data, error } = await withSupabaseTimeout(
-      supabase
-        .from("affiliate_products")
-        .select(
-          `
+    let { data, error } = await fetchAllPaginatedRows<Record<string, unknown>>(
+      (from, to) =>
+        supabase
+          .from("affiliate_products")
+          .select(
+            `
           *,
           watch:watches!inner(
             *,
@@ -173,20 +174,23 @@ const fetchAffiliateProductsCached = cachedPublicQuery(
             specifications:watch_specifications(*)
           )
         `
-        )
-        .eq("watch.status", "published")
-        .order("is_featured", { ascending: false }),
-      { data: null, error: { message: "timeout" } }
+          )
+          .eq("watch.status", "published")
+          .order("is_featured", { ascending: false })
+          .order("id", { ascending: true })
+          .range(from, to)
     );
 
     if (error && /permission denied/i.test(error.message ?? "")) {
-      const simpleRes = await withSupabaseTimeout(
-        supabase
-          .from("affiliate_products")
-          .select("*, watch:watches!inner(*, brand:brands(*))")
-          .eq("watch.status", "published")
-          .order("is_featured", { ascending: false }),
-        { data: null, error: { message: "timeout" } }
+      const simpleRes = await fetchAllPaginatedRows<Record<string, unknown>>(
+        (from, to) =>
+          supabase
+            .from("affiliate_products")
+            .select("*, watch:watches!inner(*, brand:brands(*))")
+            .eq("watch.status", "published")
+            .order("is_featured", { ascending: false })
+            .order("id", { ascending: true })
+            .range(from, to)
       );
       data = simpleRes.data;
       error = simpleRes.error;

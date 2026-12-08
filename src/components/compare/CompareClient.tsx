@@ -92,10 +92,23 @@ export function CompareClient({
   const comparisonSectionRef = React.useRef<HTMLElement | null>(null);
   const shouldAutoScrollRef = React.useRef(false);
 
-  const watchBySlug = React.useMemo(
-    () => new Map(allWatches.map((w) => [w.slug, w])),
-    [allWatches]
-  );
+  const [remoteWatchMap, setRemoteWatchMap] = React.useState<
+    Record<string, WatchWithRelations>
+  >({});
+
+  const registerWatch = React.useCallback((watch: WatchWithRelations) => {
+    setRemoteWatchMap((prev) =>
+      prev[watch.slug]?.id === watch.id ? prev : { ...prev, [watch.slug]: watch }
+    );
+  }, []);
+
+  const watchBySlug = React.useMemo(() => {
+    const map = new Map(allWatches.map((w) => [w.slug, w]));
+    for (const [slug, w] of Object.entries(remoteWatchMap)) {
+      if (!map.has(slug)) map.set(slug, w);
+    }
+    return map;
+  }, [allWatches, remoteWatchMap]);
 
   const initialCatalogueWatches = React.useMemo(
     () =>
@@ -161,10 +174,38 @@ export function CompareClient({
       !selectionA &&
       !selectionB
     ) {
-      const fromTray = trayItems
-        .map((t) => watchBySlug.get(t.slug))
-        .filter((w): w is WatchWithRelations => Boolean(w))
-        .slice(0, 4);
+      const targetSlugs = trayItems.slice(0, 4).map((t) => t.slug);
+      const missingSlugs = targetSlugs.filter((s) => !watchBySlug.has(s));
+
+      if (missingSlugs.length > 0) {
+        let cancelled = false;
+        fetch(`/api/watches/search?slugs=${encodeURIComponent(targetSlugs.join(","))}`)
+          .then((res) => (res.ok ? res.json() : null))
+          .then((data) => {
+            if (cancelled || !data || !Array.isArray(data.watches)) return;
+            const list = data.watches as WatchWithRelations[];
+            for (const w of list) registerWatch(w);
+            if (list.length >= 2) {
+              const w1 = list[0]!;
+              const w2 = list[1]!;
+              setSelectionA(makeCatalogueSelection(w1));
+              setQueryA(`${w1.brand.name} ${w1.name}`);
+              setSelectionB(makeCatalogueSelection(w2));
+              setQueryB(`${w2.brand.name} ${w2.name}`);
+              setExtraSlugs(list.slice(2).map((w) => w.slug));
+            }
+          })
+          .catch(() => {
+            // non-fatal
+          });
+        return () => {
+          cancelled = true;
+        };
+      }
+
+      const fromTray = targetSlugs
+        .map((s) => watchBySlug.get(s))
+        .filter((w): w is WatchWithRelations => Boolean(w));
       if (fromTray.length >= 2) {
         const w1 = fromTray[0]!;
         const w2 = fromTray[1]!;
@@ -175,14 +216,14 @@ export function CompareClient({
         setExtraSlugs(fromTray.slice(2).map((w) => w.slug));
       }
     }
-  }, [initialSlugs.length, trayItems, watchBySlug, selectionA, selectionB]);
+  }, [initialSlugs.length, trayItems, watchBySlug, registerWatch, selectionA, selectionB]);
 
   const syncCatalogueUrl = React.useCallback(
     (slA: string | null, slB: string | null, extras: string[]) => {
       const clean = Array.from(
         new Set(
           [slA, slB, ...extras].filter(
-            (s): s is string => typeof s === "string" && watchBySlug.has(s)
+            (s): s is string => typeof s === "string" && s.length > 0
           )
         )
       ).slice(0, 4);
@@ -192,7 +233,7 @@ export function CompareClient({
         router.replace("/compare", { scroll: false });
       }
     },
-    [router, watchBySlug]
+    [router]
   );
 
   const runCompareLive = React.useCallback(
@@ -313,6 +354,7 @@ export function CompareClient({
   );
 
   const handleSelectSlotA = (choice: WatchComboboxSelection) => {
+    if (choice.kind === "catalogue") registerWatch(choice.watch);
     setSelectionA(choice);
     setQueryA(choice.label);
     setLiveError(null);
@@ -327,6 +369,7 @@ export function CompareClient({
   };
 
   const handleSelectSlotB = (choice: WatchComboboxSelection) => {
+    if (choice.kind === "catalogue") registerWatch(choice.watch);
     setSelectionB(choice);
     setQueryB(choice.label);
     setLiveError(null);
@@ -579,7 +622,7 @@ export function CompareClient({
 
   return (
     <div className="space-y-8">
-      {usingFallback && (
+      {usingFallback && allWatches.length < 30 && (
         <Alert variant="warning" title="Sample Catalogue Mode">
           Comparing starter <strong>SAMPLE DATA</strong> watches alongside any
           live lookup models.

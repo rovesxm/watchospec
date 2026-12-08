@@ -1,3 +1,5 @@
+import worldBrandsData from "@/data/worldBrands.json";
+
 export interface BrandMilestone {
   year: string;
   title: string;
@@ -16,6 +18,9 @@ export interface BrandStoryEntry {
   name: string;
   country: string;
   foundingYear: number;
+  founder?: string;
+  specialty?: string;
+  iconicCollections?: string[];
   tagline: string;
   officialUrl: string;
   summary: string;
@@ -1406,12 +1411,68 @@ function normalizeBrandLookup(input: string): string {
     .toLowerCase();
 }
 
+interface RawWorldBrandEntry {
+  slug: string;
+  name: string;
+  country: string;
+  founding_year: number;
+  founder?: string;
+  specialty?: string;
+  iconic_collections?: string[];
+  official_url: string;
+  tagline: string;
+  story: string;
+  india_connect: string;
+  signature_innovations?: string[];
+  milestones?: BrandMilestone[];
+  iconic_models?: IconicModelRef[];
+}
+
+const WORLD_BRAND_RAW = worldBrandsData as RawWorldBrandEntry[];
+const WORLD_BY_SLUG = new Map(WORLD_BRAND_RAW.map((b) => [b.slug, b]));
+
+// Enrich curated BRAND_STORIES in-place with founder, specialty, and iconicCollections metadata
+for (const curated of BRAND_STORIES) {
+  const match = WORLD_BY_SLUG.get(curated.slug);
+  if (match) {
+    if (!curated.founder && match.founder) curated.founder = match.founder;
+    if (!curated.specialty && match.specialty) curated.specialty = match.specialty;
+    if (!curated.iconicCollections && match.iconic_collections) {
+      curated.iconicCollections = match.iconic_collections;
+    }
+  }
+}
+
+const CURATED_STORY_BY_SLUG = new Map(BRAND_STORIES.map((b) => [b.slug, b]));
+
+export const ALL_BRAND_STORIES: BrandStoryEntry[] = [
+  ...BRAND_STORIES,
+  ...WORLD_BRAND_RAW.filter((w) => !CURATED_STORY_BY_SLUG.has(w.slug)).map(
+    (w): BrandStoryEntry => ({
+      slug: w.slug,
+      name: w.name,
+      country: w.country,
+      foundingYear: w.founding_year,
+      founder: w.founder,
+      specialty: w.specialty,
+      iconicCollections: w.iconic_collections,
+      tagline: w.tagline,
+      officialUrl: w.official_url,
+      summary: w.story,
+      indiaConnect: w.india_connect,
+      signatureInnovations: w.signature_innovations ?? [],
+      milestones: w.milestones ?? [],
+      iconicModels: w.iconic_models ?? [],
+    })
+  ),
+].sort((a, b) => a.name.localeCompare(b.name));
+
 export function findBrandStory(brandNameOrSlug: string): BrandStoryEntry | null {
   const raw = brandNameOrSlug.trim().toLowerCase();
   const normalized = normalizeBrandLookup(brandNameOrSlug);
   if (!normalized) return null;
 
-  const exact = BRAND_STORIES.find(
+  const exact = ALL_BRAND_STORIES.find(
     (b) =>
       b.slug === raw ||
       normalizeBrandLookup(b.slug) === normalized ||
@@ -1421,7 +1482,7 @@ export function findBrandStory(brandNameOrSlug: string): BrandStoryEntry | null 
 
   if (normalized.length < 3) return null;
   return (
-    BRAND_STORIES.find(
+    ALL_BRAND_STORIES.find(
       (b) =>
         normalized.includes(normalizeBrandLookup(b.slug)) ||
         normalized.includes(normalizeBrandLookup(b.name)) ||

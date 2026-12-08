@@ -195,6 +195,19 @@ describe("buildStoreLinks & A-Z Catalogue Integrity", () => {
     );
   });
 
+  it("builds direct Amazon India /dp/<ASIN> URL with tag when amazon_asin is present without custom amazon_url", () => {
+    const watch = {
+      ...EXPANDED_WATCHES[0]!,
+      amazon_asin: "b0bg5q74gz",
+      amazon_url: null,
+    };
+    const links = buildStoreLinks(watch, { amazonTag: "watchospec-21" });
+    expect(links.amazon.isDirect).toBe(true);
+    expect(links.amazon.href).toBe(
+      "https://www.amazon.in/dp/B0BG5Q74GZ?tag=watchospec-21"
+    );
+  });
+
   it("covers A-Z watch brands from Alba to Zodiac with Hublot and Rolex heritage", () => {
     expect(BRAND_STORIES[0]?.name).toBe("Alba");
     expect(BRAND_STORIES[BRAND_STORIES.length - 1]?.name).toBe("Zodiac");
