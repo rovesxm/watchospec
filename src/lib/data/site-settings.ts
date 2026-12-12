@@ -73,6 +73,13 @@ function hydrateSiteSettings(
     theme_studio: DEFAULT_SITE_SETTINGS.theme_studio,
   };
 
+  if (
+    !mergedBase.contact_gmail ||
+    mergedBase.contact_gmail.trim().toLowerCase() === "somkhandai09@gmail.com"
+  ) {
+    mergedBase.contact_gmail = "watchospec@gmail.com";
+  }
+
   const hasCloudStudio =
     primary?.theme_studio &&
     typeof primary.theme_studio === "object" &&

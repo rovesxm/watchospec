@@ -221,7 +221,7 @@ export interface SiteSettings {
 
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   id: 1,
-  contact_gmail: "somkhandai09@gmail.com",
+  contact_gmail: "watchospec@gmail.com",
   footer_tagline: "Know Your Watch. Compare Smarter. Buy Better.",
   social_links: {
     instagram: "",

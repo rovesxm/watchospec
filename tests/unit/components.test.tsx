@@ -11,6 +11,7 @@ import {
 import { WatchPlaceholder } from "@/components/watches/WatchPlaceholder";
 import { OwnerShell } from "@/components/owner/OwnerShell";
 import { FestivalBanner } from "@/components/home/FestivalBanner";
+import { Footer } from "@/components/layout/Footer";
 import { DEFAULT_SITE_SETTINGS } from "@/types/database";
 
 describe("WatchoSpec UI Component Library", () => {
@@ -106,5 +107,12 @@ describe("WatchoSpec UI Component Library", () => {
       />
     );
     expect(screen.getByText("Festival Special")).toBeInTheDocument();
+  });
+
+  it("renders Footer with public contact email watchospec@gmail.com", () => {
+    expect(DEFAULT_SITE_SETTINGS.contact_gmail).toBe("watchospec@gmail.com");
+    render(<Footer settings={DEFAULT_SITE_SETTINGS} />);
+    const emailLink = screen.getByRole("link", { name: "watchospec@gmail.com" });
+    expect(emailLink).toHaveAttribute("href", "mailto:watchospec@gmail.com");
   });
 });
