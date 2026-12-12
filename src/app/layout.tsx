@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import { Fraunces, Inter, JetBrains_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -97,6 +98,9 @@ export default async function RootLayout({
   );
 
   const fontVarsClass = `${fraunces.variable} ${inter.variable} ${jetbrainsMono.variable}`;
+  const cuelinksId = (
+    process.env.NEXT_PUBLIC_CUELINKS_ID?.trim() || "342000"
+  ).replace(/[^0-9A-Za-z_-]/g, "");
 
   return (
     <html
@@ -132,6 +136,16 @@ export default async function RootLayout({
         </ThemeProvider>
         <Analytics />
         <SpeedInsights />
+        <Script id="cuelinks-auto-affiliate" strategy="afterInteractive">
+          {`window.cId = ${JSON.stringify(cuelinksId)};
+(function(d, t) {
+  var s = d.createElement(t);
+  s.type = 'text/javascript';
+  s.async = true;
+  s.src = 'https://cdn0.cuelinks.com/js/cuelinksv2.js';
+  (d.body || d.head).appendChild(s);
+}(document, 'script'));`}
+        </Script>
       </body>
     </html>
   );

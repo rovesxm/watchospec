@@ -1084,7 +1084,8 @@ export function CompareClient({
                             href={appendEnvStoreTag(storeLinks.amazon.href, "amazon")}
                             target={STORE_LINK_TARGET}
                             rel={STORE_LINK_REL}
-                            className="inline-flex items-center justify-center gap-1 rounded-[4px] border border-[var(--accent-color)]/45 bg-[var(--accent-soft)] px-1.5 py-1 text-[10px] sm:text-[11px] font-semibold text-[var(--accent-text)] hover:opacity-85"
+                            data-cuelinks="false"
+                            className="no-cuelinks inline-flex items-center justify-center gap-1 rounded-[4px] border border-[var(--accent-color)]/45 bg-[var(--accent-soft)] px-1.5 py-1 text-[10px] sm:text-[11px] font-semibold text-[var(--accent-text)] hover:opacity-85"
                           >
                             Amazon <ExternalLink className="h-2.5 w-2.5 shrink-0" />
                           </a>
@@ -1305,7 +1306,8 @@ export function CompareClient({
                             href={appendEnvStoreTag(storeLinks.amazon.href, "amazon")}
                             target={STORE_LINK_TARGET}
                             rel={STORE_LINK_REL}
-                            className="inline-flex items-center gap-1 rounded-[4px] border border-[var(--accent-color)]/45 bg-[var(--accent-soft)] px-2 py-1 text-[10px] sm:text-[11px] font-semibold text-[var(--accent-text)] hover:opacity-85"
+                            data-cuelinks="false"
+                            className="no-cuelinks inline-flex items-center gap-1 rounded-[4px] border border-[var(--accent-color)]/45 bg-[var(--accent-soft)] px-2 py-1 text-[10px] sm:text-[11px] font-semibold text-[var(--accent-text)] hover:opacity-85"
                           >
                             Buy on Amazon <ExternalLink className="h-2.5 w-2.5" />
                           </a>

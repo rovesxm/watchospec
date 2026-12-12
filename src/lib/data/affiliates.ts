@@ -3,7 +3,11 @@ import {
   isVerifiedWatchImageUrl,
 } from "@/data/watchImages";
 import { isSupabaseConfigured } from "@/lib/env";
-import { appendEnvStoreTag, getEnvAmazonTag } from "@/lib/store-links";
+import {
+  appendEnvStoreTag,
+  getEnvAmazonTag,
+  getEnvFlipkartTag,
+} from "@/lib/store-links";
 import {
   cachedPublicQuery,
   createStatelessReadClient,
@@ -56,8 +60,11 @@ export const FALLBACK_AFFILIATE_PRODUCTS: AffiliateProductWithWatch[] = [
     retailer: "flipkart",
     product_title: "G-Shock DW-5600E-1V Classic Square (Sample)",
     direct_product_url: null,
-    affiliate_url: "https://www.flipkart.com/search?q=G-Shock+DW-5600E&affid=sample-watchospec",
-    affiliate_tag_applied: "sample-watchospec",
+    affiliate_url: appendEnvStoreTag(
+      "https://www.flipkart.com/search?q=G-Shock+DW-5600E",
+      "flipkart"
+    ),
+    affiliate_tag_applied: getEnvFlipkartTag() || null,
     price_inr: 5995,
     original_price_inr: 7995,
     price_as_of: "2026-12-04",
@@ -76,8 +83,11 @@ export const FALLBACK_AFFILIATE_PRODUCTS: AffiliateProductWithWatch[] = [
     retailer: "flipkart",
     product_title: "Titan Edge Slim Dress Sapphire Edition (Sample)",
     direct_product_url: null,
-    affiliate_url: "https://www.flipkart.com/search?q=Titan+Edge+1696NC01&affid=sample-watchospec",
-    affiliate_tag_applied: "sample-watchospec",
+    affiliate_url: appendEnvStoreTag(
+      "https://www.flipkart.com/search?q=Titan+Edge+1696NC01",
+      "flipkart"
+    ),
+    affiliate_tag_applied: getEnvFlipkartTag() || null,
     price_inr: 15995,
     original_price_inr: null,
     price_as_of: "2026-12-04",

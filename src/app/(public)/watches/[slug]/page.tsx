@@ -548,18 +548,22 @@ export default async function WatchDetailPage({
 
                     const isAmazon = offer.retailer === "amazon_in";
                     const isFlipkart = offer.retailer === "flipkart";
+                    const finalHref = appendEnvStoreTag(offer.href, offer.retailer);
+                    const isAmazonHref =
+                      isAmazon || finalHref.toLowerCase().includes("amazon.");
 
                     return (
                       <a
                         key={`hero-${offer.id}`}
-                        href={appendEnvStoreTag(offer.href, offer.retailer)}
+                        href={finalHref}
                         target={STORE_LINK_TARGET}
                         rel={
                           isAmazon || isFlipkart
                             ? STORE_LINK_REL
                             : "noopener noreferrer"
                         }
-                        className={`inline-flex h-9 items-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold transition-all duration-150 ${
+                        data-cuelinks={isAmazonHref ? "false" : undefined}
+                        className={`${isAmazonHref ? "no-cuelinks " : ""}inline-flex h-9 items-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold transition-all duration-150 ${
                           isAmazon
                             ? "bg-[#14342B] text-[#FAF8F4] shadow-xs hover:opacity-90 dark:bg-[#2E6B56] dark:text-white"
                             : isFlipkart
@@ -724,20 +728,32 @@ export default async function WatchDetailPage({
                       </p>
                     </div>
 
-                    <a
-                      href={appendEnvStoreTag(offer.href, offer.retailer)}
-                      target={STORE_LINK_TARGET}
-                      rel={
+                    {(() => {
+                      const finalHref = appendEnvStoreTag(
+                        offer.href,
+                        offer.retailer
+                      );
+                      const isAmazonHref =
                         offer.retailer === "amazon_in" ||
-                        offer.retailer === "flipkart"
-                          ? STORE_LINK_REL
-                          : "noopener noreferrer"
-                      }
-                      className="inline-flex h-8 items-center gap-1.5 rounded-[4px] bg-[var(--brand-deep)] px-3 text-xs font-medium text-[var(--brand-deep-foreground)] hover:bg-[var(--brand-deep-hover)]"
-                    >
-                      Buy on {offer.retailerLabel}
-                      <ExternalLink className="h-3 w-3" />
-                    </a>
+                        finalHref.toLowerCase().includes("amazon.");
+                      return (
+                        <a
+                          href={finalHref}
+                          target={STORE_LINK_TARGET}
+                          rel={
+                            offer.retailer === "amazon_in" ||
+                            offer.retailer === "flipkart"
+                              ? STORE_LINK_REL
+                              : "noopener noreferrer"
+                          }
+                          data-cuelinks={isAmazonHref ? "false" : undefined}
+                          className={`${isAmazonHref ? "no-cuelinks " : ""}inline-flex h-8 items-center gap-1.5 rounded-[4px] bg-[var(--brand-deep)] px-3 text-xs font-medium text-[var(--brand-deep-foreground)] hover:bg-[var(--brand-deep-hover)]`}
+                        >
+                          Buy on {offer.retailerLabel}
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
+                      );
+                    })()}
                   </div>
                 );
               })}

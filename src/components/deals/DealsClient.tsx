@@ -339,8 +339,13 @@ export function DealsClient({
                             ? STORE_LINK_REL
                             : "noopener noreferrer"
                         }
+                        data-cuelinks={
+                          item.retailer === "amazon_in" ? "false" : undefined
+                        }
                         onClick={() => recordLocalClick(item.id)}
-                        className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-[5px] bg-[var(--brand-deep)] px-4 text-xs font-medium text-[var(--brand-deep-foreground)] transition-opacity duration-150 hover:opacity-90"
+                        className={`${
+                          item.retailer === "amazon_in" ? "no-cuelinks " : ""
+                        }inline-flex h-10 w-full items-center justify-center gap-2 rounded-[5px] bg-[var(--brand-deep)] px-4 text-xs font-medium text-[var(--brand-deep-foreground)] transition-opacity duration-150 hover:opacity-90`}
                       >
                         <Tag className="h-3.5 w-3.5" />
                         Buy on {formatRetailerLabel(item.retailer)}
