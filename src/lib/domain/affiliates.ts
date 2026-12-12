@@ -259,7 +259,7 @@ export function buildStoreLinks(
     (o) => o.retailer === "amazon_in"
   );
   const directAmazonUrl =
-    watch.amazon_url?.trim() || persistedAmazon?.direct_product_url?.trim() || "";
+    persistedAmazon?.direct_product_url?.trim() || watch.amazon_url?.trim() || "";
   const amazonFallbackOfferUrl = persistedAmazon?.affiliate_url?.trim() || "";
   const builtAmazon = buildAmazonIndiaUrl({
     amazonUrl: directAmazonUrl || amazonFallbackOfferUrl,

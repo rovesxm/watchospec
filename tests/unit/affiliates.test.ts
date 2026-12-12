@@ -294,4 +294,54 @@ describe("buildStoreLinks & A-Z Catalogue Integrity", () => {
       else process.env.NEXT_PUBLIC_FLIPKART_TAG = prevFk;
     }
   });
+
+  it("populates only verified direct Amazon.in /dp/ links with watchospec-21 and leaves unconfirmed watches as clean search fallbacks", async () => {
+    const worldWatches = (await import("@/data/worldWatches.json")).default as Array<{
+      slug: string;
+      amazon_asin: string | null;
+      amazon_url: string | null;
+      flipkart_url: string | null;
+    }>;
+
+    const withAmazonUrl = worldWatches.filter((w) => w.amazon_url !== null);
+    expect(withAmazonUrl.length).toBeGreaterThanOrEqual(2);
+    for (const row of withAmazonUrl) {
+      expect(row.amazon_url).toMatch(
+        /^https:\/\/www\.amazon\.in\/dp\/B0[A-Z0-9]{8}\?tag=watchospec-21$/
+      );
+      expect(row.amazon_asin).toMatch(/^B0[A-Z0-9]{8}$/);
+    }
+
+    for (const row of worldWatches) {
+      if (row.flipkart_url) {
+        expect(row.flipkart_url).not.toContain("affid=");
+        expect(row.flipkart_url).not.toContain("tag=");
+      }
+    }
+
+    const a158 = EXPANDED_WATCHES.find((w) => w.slug === "casio-a158wa-vintage");
+    expect(a158).toBeDefined();
+    const a158Links = buildStoreLinks(a158!);
+    expect(a158Links.amazon.href).toBe(
+      "https://www.amazon.in/dp/B000GAYQJ0?tag=watchospec-21"
+    );
+    expect(a158Links.amazon.isDirect).toBe(true);
+    expect(a158Links.flipkart.href).not.toContain("affid=");
+
+    const casioak = EXPANDED_WATCHES.find((w) => w.slug === "g-shock-ga-2100-casioak");
+    expect(casioak).toBeDefined();
+    const casioakLinks = buildStoreLinks(casioak!);
+    expect(casioakLinks.amazon.href).toBe(
+      "https://www.amazon.in/dp/B07YCTCMFK?tag=watchospec-21"
+    );
+    expect(casioakLinks.amazon.isDirect).toBe(true);
+
+    const unconfirmed = EXPANDED_WATCHES.find((w) => w.slug === "rolex-submariner-124060");
+    expect(unconfirmed).toBeDefined();
+    const fallbackLinks = buildStoreLinks(unconfirmed!);
+    expect(fallbackLinks.amazon.isDirect).toBe(false);
+    expect(fallbackLinks.amazon.href).toMatch(
+      /^https:\/\/www\.amazon\.in\/s\?k=.*&tag=watchospec-21$/
+    );
+  });
 });

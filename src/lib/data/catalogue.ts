@@ -594,6 +594,46 @@ interface WorldWatchJson {
 
 let cachedWorldBrands: Brand[] | null = null;
 let cachedWorldWatches: WatchWithRelations[] | null = null;
+let cachedCatalogStoreLinks:
+  | Map<
+      string,
+      {
+        amazon_asin: string | null;
+        amazon_url: string | null;
+        flipkart_url: string | null;
+      }
+    >
+  | null = null;
+
+function getCatalogStoreLinkMap() {
+  if (cachedCatalogStoreLinks) return cachedCatalogStoreLinks;
+  const map = new Map<
+    string,
+    {
+      amazon_asin: string | null;
+      amazon_url: string | null;
+      flipkart_url: string | null;
+    }
+  >();
+  for (const raw of loadWorldWatchesJson()) {
+    map.set(raw.slug.toLowerCase(), {
+      amazon_asin: raw.amazon_asin ?? null,
+      amazon_url: raw.amazon_url ?? null,
+      flipkart_url: raw.flipkart_url ?? null,
+    });
+  }
+  for (const w of EXPANDED_WATCHES) {
+    const key = w.slug.toLowerCase();
+    const existing = map.get(key);
+    map.set(key, {
+      amazon_asin: w.amazon_asin ?? existing?.amazon_asin ?? null,
+      amazon_url: w.amazon_url ?? existing?.amazon_url ?? null,
+      flipkart_url: w.flipkart_url ?? existing?.flipkart_url ?? null,
+    });
+  }
+  cachedCatalogStoreLinks = map;
+  return cachedCatalogStoreLinks;
+}
 
 export function getExpandedWorldBrands(): Brand[] {
   if (cachedWorldBrands) return cachedWorldBrands;
@@ -982,13 +1022,18 @@ async function fetchAllPublishedWatchesFromSource(): Promise<{
     return { watches: getExpandedWorldWatches(), source: "fallback" };
   }
 
+  const storeLinkMap = getCatalogStoreLinkMap();
   const hydrated = (data as unknown as WatchWithRelations[]).map((w) => {
     const rawSpeco = Array.isArray(w.specoscore)
       ? (w.specoscore[0] ?? null)
       : (w.specoscore ?? null);
     const computedScore = rawSpeco ? null : computeWatchSpecScore(w);
+    const catalogLinks = storeLinkMap.get(w.slug.toLowerCase());
     return {
       ...w,
+      amazon_asin: w.amazon_asin ?? catalogLinks?.amazon_asin ?? null,
+      amazon_url: w.amazon_url ?? catalogLinks?.amazon_url ?? null,
+      flipkart_url: w.flipkart_url ?? catalogLinks?.flipkart_url ?? null,
       images: resolveWatchImagesFallback(
         w.id,
         w.slug,
