@@ -5,6 +5,7 @@ export interface WatchoSpecLogoProps {
   size?: number;
   className?: string;
   showBadge?: boolean;
+  responsiveMobile?: boolean;
 }
 
 interface DialTick {
@@ -135,6 +136,7 @@ export function WatchoSpecLogo({
   size = 34,
   className = "",
   showBadge = true,
+  responsiveMobile = false,
 }: WatchoSpecLogoProps) {
   if (variant === "icon") {
     return (
@@ -146,14 +148,24 @@ export function WatchoSpecLogo({
 
   return (
     <span
-      className={`group inline-flex items-center gap-2.5 select-none ${className}`}
+      className={`group inline-flex shrink-0 items-center ${
+        responsiveMobile ? "gap-1.5 sm:gap-2.5" : "gap-2.5"
+      } select-none ${className}`}
     >
       <WatchoSpecDialSvg
         size={size}
-        className="transition-transform duration-200 ease-out group-hover:scale-[1.03]"
+        className={`transition-transform duration-200 ease-out group-hover:scale-[1.03] ${
+          responsiveMobile ? "h-7 w-7 sm:h-[34px] sm:w-[34px]" : ""
+        }`}
       />
-      <span className="inline-flex items-start gap-1">
-        <span className="font-editorial text-[1.28rem] sm:text-[1.42rem] font-semibold leading-none tracking-[-0.015em] text-[var(--text-primary)] dark:text-[#F5F2EB] transition-colors duration-150 group-hover:text-[var(--accent-gold)] dark:group-hover:text-[#D6B881]">
+      <span className="inline-flex items-start gap-1 shrink-0">
+        <span
+          className={`font-editorial shrink-0 font-semibold leading-none tracking-[-0.015em] text-[var(--text-primary)] dark:text-[#F5F2EB] transition-colors duration-150 group-hover:text-[var(--accent-gold)] dark:group-hover:text-[#D6B881] ${
+            responsiveMobile
+              ? "text-base sm:text-[1.42rem]"
+              : "text-[1.28rem] sm:text-[1.42rem]"
+          }`}
+        >
           WatchoSpec
         </span>
         {showBadge && (

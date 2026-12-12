@@ -167,7 +167,7 @@ export function Navbar({
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-[var(--border-hairline)] bg-[var(--bg-primary)]/85 backdrop-blur-md [contain:layout_style]">
+      <header className="sticky top-0 z-40 w-full max-w-full overflow-x-clip border-b border-[var(--border-hairline)] bg-[var(--bg-primary)]/85 backdrop-blur-md [contain:layout_style]">
         {/* Subtle top announcement strip (hidden on mobile) */}
         <div className="hidden md:block border-b border-black/10 dark:border-white/10 bg-[var(--bg-subtle)]/70">
           <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-1.5 text-[11px] text-[var(--text-secondary)] sm:px-6 lg:px-8">
@@ -185,13 +185,13 @@ export function Navbar({
         </div>
 
         {/* Main navigation bar */}
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-          <div className="flex shrink-0 items-center gap-3">
+        <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-1.5 px-3 sm:gap-3 sm:px-6 lg:px-8">
+          <div className="flex min-w-0 shrink-0 items-center gap-1.5 sm:gap-3">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation menu"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] transition-colors hover:border-[var(--accent-gold)] lg:hidden"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] transition-colors hover:border-[var(--accent-gold)] lg:hidden"
             >
               <Menu className="h-4 w-4" strokeWidth={1.5} />
             </button>
@@ -200,17 +200,19 @@ export function Navbar({
               href="/"
               prefetch={true}
               aria-label="WatchoSpec Home"
-              className="flex items-center focus-visible:outline-none"
+              className={`flex shrink-0 items-center focus-visible:outline-none ${
+                searchExpanded ? "hidden sm:flex" : ""
+              }`}
             >
               {logoUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={logoUrl}
                   alt="WatchoSpec"
-                  className="h-8 w-auto max-w-[140px] object-contain"
+                  className="h-7 w-auto max-w-[120px] object-contain sm:h-8 sm:max-w-[140px]"
                 />
               ) : (
-                <WatchoSpecLogo variant="full" size={34} />
+                <WatchoSpecLogo variant="full" size={34} responsiveMobile />
               )}
             </Link>
           </div>
@@ -345,7 +347,7 @@ export function Navbar({
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder="Search watches…"
                     aria-label="Search watches and brands"
-                    className="h-9 w-44 rounded-full border border-[var(--accent-gold)] bg-[var(--bg-surface)] pl-8 pr-8 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] transition-[width] duration-200 focus:outline-none sm:w-60"
+                    className="h-9 w-40 rounded-full border border-[var(--accent-gold)] bg-[var(--bg-surface)] pl-8 pr-8 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] transition-[width] duration-200 focus:outline-none sm:w-60"
                   />
                   <button
                     type="button"
@@ -362,7 +364,7 @@ export function Navbar({
               )}
 
               {showQuickDropdown && (
-                <div className="absolute right-0 top-11 z-50 w-80 overflow-hidden rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-xl">
+                <div className="absolute right-0 top-11 z-50 w-64 overflow-hidden rounded-[12px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] shadow-xl sm:w-80">
                   {searchResults.brands.length > 0 && (
                     <div className="border-b border-[var(--border-hairline)] px-3 py-2">
                       <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--accent-gold)]">
@@ -421,7 +423,7 @@ export function Navbar({
               type="button"
               onClick={() => setTrayOpen(true)}
               aria-label={`Open compare tray (${compareItems.length} watches)`}
-              className="relative inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 text-xs font-medium text-[var(--text-primary)] transition-colors duration-150 ease-out hover:border-[var(--accent-gold)]"
+              className="relative inline-flex h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 text-xs font-medium text-[var(--text-primary)] transition-colors duration-150 ease-out hover:border-[var(--accent-gold)] sm:gap-1.5 sm:px-2.5"
             >
               <Scale className="h-3.5 w-3.5 shrink-0 text-[var(--accent-gold)]" strokeWidth={1.5} />
               <span className="hidden whitespace-nowrap sm:inline">Compare</span>

@@ -73,7 +73,7 @@ export function ThemeToggle() {
       title={
         theme === "light" ? "Switch to dark theme" : "Switch to light theme"
       }
-      className="inline-flex h-9 w-9 items-center justify-center rounded-[5px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] transition-colors hover:border-[var(--accent-color)] hover:bg-[var(--bg-subtle)]"
+      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[5px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] transition-colors hover:border-[var(--accent-color)] hover:bg-[var(--bg-subtle)]"
     >
       {theme === "light" ? (
         <Moon className="h-4 w-4" />
