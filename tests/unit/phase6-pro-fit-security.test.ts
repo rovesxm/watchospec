@@ -119,7 +119,10 @@ describe("Phase 6 SEO, Sitemap, Robots & Rate Limiting", () => {
     expect(rules.allow).toContain("/api/og/");
     expect(rules.disallow).toContain("/owner");
     expect(rules.disallow).toContain("/api/");
-    expect(robotsConfig.sitemap).toContain("/sitemap.xml");
+    expect(robotsConfig.sitemap).toBe("https://watchospec.vercel.app/sitemap.xml");
+    expect(urls.every((u) => u.startsWith("https://watchospec.vercel.app"))).toBe(
+      true
+    );
   });
 
   it("enforces IP rate limiting with friendly headers after 20 requests/minute", () => {

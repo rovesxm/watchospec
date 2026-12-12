@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { getSiteUrl } from "@/lib/env";
 import {
   getPublishedBrands,
   getPublishedWatches,
@@ -7,9 +8,7 @@ import {
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = (
-    process.env.NEXT_PUBLIC_SITE_URL || "https://watchospec.vercel.app"
-  ).replace(/\/+$/, "");
+  const baseUrl = getSiteUrl();
   const staticRoutes = [
     "",
     "/watches",

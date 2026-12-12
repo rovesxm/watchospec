@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Fraunces, Inter, JetBrains_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import { getSiteUrl } from "@/lib/env";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import { CompareTrayProvider } from "@/components/layout/CompareTrayContext";
 import { PersistentChrome } from "@/components/layout/PersistentChrome";
@@ -38,9 +39,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL || "https://watchospec.vercel.app"
-  ),
+  metadataBase: new URL(getSiteUrl()),
   title: {
     default: "WatchoSpec — Know Your Watch. Compare Smarter. Buy Better.",
     template: "%s | WatchoSpec India",

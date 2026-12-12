@@ -59,9 +59,11 @@ export function getOwnerEmail(): string {
 }
 
 export function getSiteUrl(): string {
-  return (
-    process.env.NEXT_PUBLIC_SITE_URL || "https://watchospec.vercel.app"
-  ).replace(/\/+$/, "");
+  const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim() ?? "";
+  if (!raw || raw.toLowerCase().includes("localhost")) {
+    return "https://watchospec.vercel.app";
+  }
+  return raw.replace(/\/+$/, "");
 }
 
 export interface IntegrationStatus {
