@@ -371,7 +371,7 @@ export default async function WatchDetailPage({
       {/* Luxury Product Hero Presentation */}
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
         {/* Left Gallery */}
-        <div className="lg:col-span-5 space-y-3">
+        <div className="lg:col-span-5 space-y-3 lg:sticky lg:top-24 lg:self-start">
           <div className="relative overflow-hidden rounded-2xl border border-black/10 bg-[#F7F6F2] dark:border-white/10 aspect-[4/3]">
             <WatchVisualCard
               imageUrl={primaryImage?.public_url ?? null}
@@ -526,6 +526,55 @@ export default async function WatchDetailPage({
                 ? `Price recorded as of ${formatIndianDate(watch.price_as_of)}. Live store price may vary.`
                 : "Retailer price has not been entered yet. Live store price may vary."}
             </p>
+
+            {/* Above-the-Fold Store Buy Links */}
+            {affiliateOffers.length > 0 && (
+              <div className="border-t border-[var(--border-hairline)] pt-3.5 mt-1 space-y-2">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-secondary)]">
+                  Buy in India
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {affiliateOffers.map((offer) => {
+                    const shortLabel =
+                      offer.retailer === "amazon_in"
+                        ? "Amazon"
+                        : offer.retailer === "flipkart"
+                        ? "Flipkart"
+                        : offer.retailer === "brand_store"
+                        ? "Official Store"
+                        : offer.retailerLabel.toLowerCase().includes("ethos")
+                        ? "Ethos"
+                        : offer.retailerLabel;
+
+                    const isAmazon = offer.retailer === "amazon_in";
+                    const isFlipkart = offer.retailer === "flipkart";
+
+                    return (
+                      <a
+                        key={`hero-${offer.id}`}
+                        href={appendEnvStoreTag(offer.href, offer.retailer)}
+                        target={STORE_LINK_TARGET}
+                        rel={
+                          isAmazon || isFlipkart
+                            ? STORE_LINK_REL
+                            : "noopener noreferrer"
+                        }
+                        className={`inline-flex h-9 items-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold transition-all duration-150 ${
+                          isAmazon
+                            ? "bg-[#14342B] text-[#FAF8F4] shadow-xs hover:opacity-90 dark:bg-[#2E6B56] dark:text-white"
+                            : isFlipkart
+                            ? "border border-[var(--accent-color)]/50 bg-[var(--accent-soft)] text-[var(--accent-text)] hover:border-[var(--accent-color)]"
+                            : "border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--accent-color)]"
+                        }`}
+                      >
+                        {shortLabel}
+                        <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                      </a>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </Card>
 
           {/* Actions */}
