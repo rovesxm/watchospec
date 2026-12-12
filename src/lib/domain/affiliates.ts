@@ -1,4 +1,5 @@
 import {
+  buildAmazonIndiaUrl,
   getEnvAmazonTag,
   getEnvFlipkartTag,
 } from "@/lib/store-links";
@@ -257,33 +258,22 @@ export function buildStoreLinks(
   const persistedAmazon = options?.persistedOffers?.find(
     (o) => o.retailer === "amazon_in"
   );
-  const cleanAsin = watch.amazon_asin?.trim() || "";
-  const asinUrl = /^[A-Za-z0-9]{10}$/.test(cleanAsin)
-    ? `https://www.amazon.in/dp/${encodeURIComponent(cleanAsin.toUpperCase())}`
-    : "";
-  const customAmazon =
-    watch.amazon_url?.trim() ||
-    asinUrl ||
-    persistedAmazon?.direct_product_url?.trim() ||
-    persistedAmazon?.affiliate_url?.trim() ||
-    "";
-
-  let amazonHref = amazonTag
-    ? `https://www.amazon.in/s?k=${encoded}&tag=${encodeURIComponent(amazonTag)}`
-    : `https://www.amazon.in/s?k=${encoded}`;
-  let amazonDirect = false;
-  if (customAmazon) {
-    try {
-      amazonHref = applyAffiliateTag(customAmazon, "amazon_in", amazonTag);
-      amazonDirect = Boolean(
-        watch.amazon_url?.trim() ||
-          asinUrl ||
-          persistedAmazon?.direct_product_url?.trim()
-      );
-    } catch {
-      amazonDirect = false;
-    }
-  }
+  const directAmazonUrl =
+    watch.amazon_url?.trim() || persistedAmazon?.direct_product_url?.trim() || "";
+  const amazonFallbackOfferUrl = persistedAmazon?.affiliate_url?.trim() || "";
+  const builtAmazon = buildAmazonIndiaUrl({
+    amazonUrl: directAmazonUrl || amazonFallbackOfferUrl,
+    amazonAsin: watch.amazon_asin,
+    query,
+    tagOverride: amazonTag,
+  });
+  const amazonHref = builtAmazon.href;
+  const amazonDirect = Boolean(
+    (watch.amazon_url?.trim() ||
+      watch.amazon_asin?.trim() ||
+      persistedAmazon?.direct_product_url?.trim()) &&
+      builtAmazon.isDirect
+  );
 
   const persistedFlipkart = options?.persistedOffers?.find(
     (o) => o.retailer === "flipkart"

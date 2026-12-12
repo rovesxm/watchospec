@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { verifyOwnerServerSide } from "@/lib/auth/guards";
+import { invalidateCatalogueMemoryCache } from "@/lib/data/catalogue";
 import {
   fetchAllPaginatedRows,
   safeRevalidateTag,
@@ -166,6 +167,7 @@ export async function POST(request: NextRequest) {
     });
   }
 
+  invalidateCatalogueMemoryCache();
   safeRevalidateTag("watches");
   return NextResponse.json({ watch }, { status: 201 });
 }

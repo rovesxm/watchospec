@@ -7,7 +7,7 @@ import {
   hasDuplicateAffiliateProduct,
   resolveOutboundAffiliateUrl,
 } from "@/lib/domain/affiliates";
-import { appendEnvStoreTag } from "@/lib/store-links";
+import { appendEnvStoreTag, buildAmazonIndiaUrl } from "@/lib/store-links";
 import { BRAND_STORIES, findBrandStory } from "@/data/brandStories";
 import { EXPANDED_WATCHES } from "@/data/expandedCatalogue";
 import { FALLBACK_AFFILIATE_PRODUCTS } from "@/lib/data/affiliates";
@@ -240,6 +240,40 @@ describe("buildStoreLinks & A-Z Catalogue Integrity", () => {
       expect(appendEnvStoreTag("https://www.amazon.in/dp/B0BG5Q74GZ", "amazon")).toBe(
         "https://www.amazon.in/dp/B0BG5Q74GZ?tag=watchospec-21"
       );
+      expect(
+        buildAmazonIndiaUrl({
+          amazonAsin: "b0bg5q74gz",
+          query: "Seiko SRPD55",
+        })
+      ).toEqual({
+        href: "https://www.amazon.in/dp/B0BG5Q74GZ?tag=watchospec-21",
+        isDirect: true,
+      });
+      expect(
+        buildAmazonIndiaUrl({
+          query: "Rolex Submariner 124060",
+        })
+      ).toEqual({
+        href: "https://www.amazon.in/s?k=Rolex+Submariner+124060&tag=watchospec-21",
+        isDirect: false,
+      });
+      const defaultLinks = buildStoreLinks({
+        ...EXPANDED_WATCHES[0]!,
+        amazon_asin: null,
+        amazon_url: null,
+      });
+      expect(defaultLinks.amazon.href).toContain("tag=watchospec-21");
+      expect(defaultLinks.amazon.isDirect).toBe(false);
+
+      const directAsinLinks = buildStoreLinks({
+        ...EXPANDED_WATCHES[0]!,
+        amazon_asin: "B0BG5Q74GZ",
+        amazon_url: null,
+      });
+      expect(directAsinLinks.amazon.href).toBe(
+        "https://www.amazon.in/dp/B0BG5Q74GZ?tag=watchospec-21"
+      );
+      expect(directAsinLinks.amazon.isDirect).toBe(true);
       expect(appendEnvStoreTag("https://www.flipkart.com/seiko/p/itm1", "flipkart")).toBe(
         "https://www.flipkart.com/seiko/p/itm1"
       );

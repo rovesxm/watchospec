@@ -13,6 +13,7 @@ import {
   Select,
 } from "@/components/ui";
 import { useToast } from "@/components/ui/Toast";
+import { buildAmazonIndiaUrl } from "@/lib/store-links";
 import {
   AVAILABILITY_VALUES,
   CATEGORY_VALUES,
@@ -496,6 +497,20 @@ export function WatchEditorForm({
               onChange={(e) => setAmazonUrl(e.target.value)}
               placeholder="https://www.amazon.in/dp/..."
             />
+            <div className="sm:col-span-2 rounded-[5px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/50 px-3 py-2 text-[11px] text-[var(--text-secondary)]">
+              <span className="font-semibold text-[var(--text-primary)]">
+                Resolved Amazon.in Link:{" "}
+              </span>
+              <span className="font-mono break-all">
+                {
+                  buildAmazonIndiaUrl({
+                    amazonUrl: amazonUrl.trim() || null,
+                    amazonAsin: amazonAsin.trim() || null,
+                    query: `${name || "Watch"} ${referenceNumber || ""}`.trim(),
+                  }).href
+                }
+              </span>
+            </div>
             <Input
               label="Flipkart URL (optional)"
               value={flipkartUrl}

@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { verifyOwnerServerSide } from "@/lib/auth/guards";
+import { invalidateCatalogueMemoryCache } from "@/lib/data/catalogue";
 import { safeRevalidateTag } from "@/lib/supabase/public-read";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { watchInputSchema } from "@/lib/validation/catalogue";
@@ -128,6 +129,7 @@ export async function PATCH(
     });
   }
 
+  invalidateCatalogueMemoryCache();
   safeRevalidateTag("watches");
   return NextResponse.json({ watch });
 }
@@ -152,6 +154,7 @@ export async function DELETE(
     return NextResponse.json({ error: error.message }, { status: 400 });
   }
 
+  invalidateCatalogueMemoryCache();
   safeRevalidateTag("watches");
   return NextResponse.json({ deleted: true });
 }
