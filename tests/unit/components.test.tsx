@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import {
   Alert,
   Badge,
@@ -12,6 +12,7 @@ import { WatchPlaceholder } from "@/components/watches/WatchPlaceholder";
 import { OwnerShell } from "@/components/owner/OwnerShell";
 import { FestivalBanner } from "@/components/home/FestivalBanner";
 import { Footer } from "@/components/layout/Footer";
+import { WatchoSpecLogo } from "@/components/WatchoSpecLogo";
 import { DEFAULT_SITE_SETTINGS } from "@/types/database";
 
 describe("WatchoSpec UI Component Library", () => {
@@ -109,10 +110,27 @@ describe("WatchoSpec UI Component Library", () => {
     expect(screen.getByText("Festival Special")).toBeInTheDocument();
   });
 
-  it("renders Footer with public contact email watchospec@gmail.com", () => {
+  it("renders Footer with public contact email watchospec@gmail.com and full WatchoSpecLogo", () => {
     expect(DEFAULT_SITE_SETTINGS.contact_gmail).toBe("watchospec@gmail.com");
-    render(<Footer settings={DEFAULT_SITE_SETTINGS} />);
-    const emailLink = screen.getByRole("link", { name: "watchospec@gmail.com" });
+    const { container } = render(<Footer settings={DEFAULT_SITE_SETTINGS} />);
+    const scoped = within(container);
+    const emailLink = scoped.getByRole("link", { name: "watchospec@gmail.com" });
     expect(emailLink).toHaveAttribute("href", "mailto:watchospec@gmail.com");
+    expect(scoped.getByRole("link", { name: "WatchoSpec Home" })).toBeInTheDocument();
+    expect(scoped.getByText("IN")).toBeInTheDocument();
+  });
+
+  it("renders WatchoSpecLogo in icon and full variants with 100x100 dial SVG", () => {
+    const { container, rerender } = render(<WatchoSpecLogo variant="icon" size={28} />);
+    const scoped = within(container);
+    const svg = container.querySelector("svg");
+    expect(svg).toHaveAttribute("viewBox", "0 0 100 100");
+    expect(svg).toHaveAttribute("width", "28");
+    expect(svg).toHaveAttribute("height", "28");
+    expect(scoped.queryByText("WatchoSpec")).not.toBeInTheDocument();
+
+    rerender(<WatchoSpecLogo variant="full" size={36} />);
+    expect(scoped.getByText("WatchoSpec")).toBeInTheDocument();
+    expect(scoped.getByText("IN")).toBeInTheDocument();
   });
 });

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { WatchoSpecLogo } from "@/components/WatchoSpecLogo";
 import type { SiteSettings } from "@/types/database";
 
 export function Footer({ settings }: { settings: SiteSettings }) {
@@ -10,14 +11,14 @@ export function Footer({ settings }: { settings: SiteSettings }) {
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
           {/* Brand summary */}
           <div className="md:col-span-5 space-y-3">
-            <div className="flex items-baseline gap-2">
-              <span className="font-sans text-xl font-semibold tracking-[-0.01em] text-[var(--text-primary)]">
-                WatchoSpec
-              </span>
-              <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--accent-gold)]">
-                India
-              </span>
-            </div>
+            <Link
+              href="/"
+              prefetch={true}
+              aria-label="WatchoSpec Home"
+              className="inline-flex items-center focus-visible:outline-none"
+            >
+              <WatchoSpecLogo variant="full" size={36} />
+            </Link>
             <p className="max-w-sm text-sm leading-relaxed text-[var(--text-secondary)]">
               {settings.footer_tagline}
             </p>

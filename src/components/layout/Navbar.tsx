@@ -18,6 +18,7 @@ import {
 import { ThemeToggle } from "./ThemeProvider";
 import { useCompareTray } from "./CompareTrayContext";
 import { Button, ButtonLink, Drawer } from "@/components/ui";
+import { WatchoSpecLogo } from "@/components/WatchoSpecLogo";
 import { useDebouncedValue } from "@/lib/hooks/useDebouncedValue";
 
 const MAIN_LINKS = [
@@ -198,7 +199,8 @@ export function Navbar({
             <Link
               href="/"
               prefetch={true}
-              className="flex items-center gap-2 focus-visible:outline-none"
+              aria-label="WatchoSpec Home"
+              className="flex items-center focus-visible:outline-none"
             >
               {logoUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -208,14 +210,7 @@ export function Navbar({
                   className="h-8 w-auto max-w-[140px] object-contain"
                 />
               ) : (
-                <>
-                  <span className="font-sans text-xl sm:text-2xl font-semibold tracking-[-0.01em] text-[var(--text-primary)]">
-                    WatchoSpec
-                  </span>
-                  <span className="hidden text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--accent-gold)] sm:inline">
-                    IN
-                  </span>
-                </>
+                <WatchoSpecLogo variant="full" size={34} />
               )}
             </Link>
           </div>
