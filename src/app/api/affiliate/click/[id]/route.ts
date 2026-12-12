@@ -3,6 +3,7 @@ import { isSupabaseConfigured } from "@/lib/env";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { FALLBACK_AFFILIATE_PRODUCTS } from "@/lib/data/affiliates";
 import { resolveOutboundAffiliateUrl } from "@/lib/domain/affiliates";
+import { appendEnvStoreTag } from "@/lib/store-links";
 import type { AffiliateRetailer } from "@/types/database";
 
 /**
@@ -26,7 +27,9 @@ export async function GET(
       retailer: sample.retailer,
       affiliate_tag_applied: sample.affiliate_tag_applied,
     });
-    return NextResponse.redirect(resolved.url);
+    return NextResponse.redirect(
+      appendEnvStoreTag(resolved.url, sample.retailer)
+    );
   };
 
   if (!isSupabaseConfigured()) {
@@ -78,5 +81,7 @@ export async function GET(
   });
 
   const resolved = resolveOutboundAffiliateUrl(product);
-  return NextResponse.redirect(resolved.url);
+  return NextResponse.redirect(
+    appendEnvStoreTag(resolved.url, product.retailer)
+  );
 }

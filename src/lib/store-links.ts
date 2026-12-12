@@ -10,7 +10,7 @@ export type OutboundStoreKind =
   | "official";
 
 export function getEnvAmazonTag(): string {
-  return process.env.NEXT_PUBLIC_AMAZON_TAG?.trim() ?? "";
+  return process.env.NEXT_PUBLIC_AMAZON_TAG?.trim() || "watchospec-21";
 }
 
 export function getEnvFlipkartTag(): string {
@@ -23,9 +23,8 @@ export function getEnvFlipkartTag(): string {
 }
 
 /**
- * Appends `tag=` (Amazon) or `affid=` (Flipkart) query parameters to outgoing
- * store links strictly when `NEXT_PUBLIC_AMAZON_TAG` or `NEXT_PUBLIC_FLIPKART_TAG`
- * environment variables are configured.
+ * Appends `tag=` (`NEXT_PUBLIC_AMAZON_TAG || "watchospec-21"`) for Amazon links
+ * and `affid=` (`NEXT_PUBLIC_FLIPKART_TAG`) for Flipkart links when configured.
  */
 export function appendEnvStoreTag(
   rawUrl: string,

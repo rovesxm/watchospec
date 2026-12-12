@@ -230,7 +230,7 @@ describe("buildStoreLinks & A-Z Catalogue Integrity", () => {
     }
   });
 
-  it("appends Amazon tag= and Flipkart affid= strictly when env vars are configured", () => {
+  it("appends Amazon watchospec-21 default (or env tag=) and Flipkart env affid=", () => {
     const prevAmz = process.env.NEXT_PUBLIC_AMAZON_TAG;
     const prevFk = process.env.NEXT_PUBLIC_FLIPKART_TAG;
     try {
@@ -238,7 +238,7 @@ describe("buildStoreLinks & A-Z Catalogue Integrity", () => {
       delete process.env.NEXT_PUBLIC_FLIPKART_TAG;
 
       expect(appendEnvStoreTag("https://www.amazon.in/dp/B0BG5Q74GZ", "amazon")).toBe(
-        "https://www.amazon.in/dp/B0BG5Q74GZ"
+        "https://www.amazon.in/dp/B0BG5Q74GZ?tag=watchospec-21"
       );
       expect(appendEnvStoreTag("https://www.flipkart.com/seiko/p/itm1", "flipkart")).toBe(
         "https://www.flipkart.com/seiko/p/itm1"
