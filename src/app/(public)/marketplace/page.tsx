@@ -6,34 +6,42 @@ import { getMarketplaceListings } from "@/lib/data/marketplace";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Pre-Owned Buy, Sell & Rent Watch Marketplace",
-  description:
-    "Buy, sell, and rent genuine pre-owned traditional wristwatches across all 28 Indian states & 8 Union Territories with Bill, Box, Papers, and Serial verification.",
-  openGraph: {
-    type: "website",
-    locale: "en_IN",
-    title: "Pan-India Pre-Owned Watch Marketplace — WatchoSpec",
-    description:
-      "Buy, sell, and rent authenticated wristwatches across India with provenance badges and insured shipping.",
-    url: "/marketplace",
-    images: [
-      {
-        url: "/api/og?title=Pre-Owned%20Watch%20Marketplace&subtitle=Pan-India%20Buy%2C%20Sell%20%26%20Rent%20with%20Provenance",
-        width: 1200,
-        height: 630,
-        alt: "Pan-India Pre-Owned Watch Marketplace — WatchoSpec",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Pan-India Pre-Owned Watch Marketplace — WatchoSpec",
-    description:
-      "Buy, sell, and rent authenticated traditional wristwatches across India.",
-    images: ["/api/og"],
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { listings } = await getMarketplaceListings();
+  const count = listings.length;
+  const title = "Pre-Owned Buy, Sell & Rent Watch Marketplace (India)";
+  const description = `Browse ${count} authenticated pre-owned wristwatches to buy, sell, or rent across 28 Indian states & 8 Union Territories with Bill, Box, Papers, and Serial checks.`;
+
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: "/marketplace",
+    },
+    openGraph: {
+      type: "website",
+      locale: "en_IN",
+      siteName: "WatchoSpec",
+      title: "Pan-India Pre-Owned Watch Marketplace — WatchoSpec",
+      description,
+      url: "/marketplace",
+      images: [
+        {
+          url: `/api/og?title=${encodeURIComponent("Pre-Owned Watch Marketplace")}&subtitle=${encodeURIComponent(`${count} Verified Listings Across India`)}`,
+          width: 1200,
+          height: 630,
+          alt: "Pan-India Pre-Owned Watch Marketplace — WatchoSpec",
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: "Pan-India Pre-Owned Watch Marketplace — WatchoSpec",
+      description,
+      images: ["/api/og"],
+    },
+  };
+}
 
 export default async function MarketplacePage() {
   const [{ listings, source }, authUser] = await Promise.all([

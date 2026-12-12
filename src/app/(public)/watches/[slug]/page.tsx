@@ -37,6 +37,13 @@ import {
   computeDiscountPercent,
   mergeWatchBuyOffers,
 } from "@/lib/domain/affiliates";
+import {
+  STORE_LINK_REL,
+  STORE_LINK_TARGET,
+  appendEnvStoreTag,
+  getEnvAmazonTag,
+  getEnvFlipkartTag,
+} from "@/lib/store-links";
 
 export const dynamic = "force-dynamic";
 
@@ -52,8 +59,16 @@ export async function generateMetadata({
   ]);
   if (!watch) return { title: "Watch Not Found" };
 
-  const fullWatchTitle = `${watch.brand.name} ${watch.name}`;
-  const title = `${fullWatchTitle} — Specs & Price in India`;
+  const baseName = `${watch.brand.name} ${watch.name}`;
+  const refCode = watch.reference_number?.trim();
+  const fullWatchTitle =
+    refCode &&
+    refCode.toLowerCase() !== "not available" &&
+    !baseName.toLowerCase().includes(refCode.toLowerCase())
+      ? `${baseName} ${refCode}`
+      : baseName;
+
+  const absoluteTitle = `${fullWatchTitle} Price in India, Specs & SpecoScore | WatchoSpec`;
   const priceText =
     watch.price_inr !== null
       ? `INR ${watch.price_inr.toLocaleString("en-IN")}`
@@ -69,11 +84,13 @@ export async function generateMetadata({
     watch.price_inr !== null
       ? ` Indicative India price ₹${watch.price_inr.toLocaleString("en-IN")}.`
       : "";
-  const description = `Verified horological specifications, dimensions, crystal, water resistance, wrist fit & INR offers for the ${fullWatchTitle}.${priceNote}`;
+  const diaText = watch.case_diameter_mm ? `${watch.case_diameter_mm} mm case, ` : "";
+  const movText = watch.movement_type ? `${watch.movement_type.replace("_", " ")} movement, ` : "";
+  const description = `${fullWatchTitle} specs & SpecoScore (${scoreVal}/100): ${movText}${diaText}${watch.water_resistance_display ?? "water resistance"}, crystal & India retailer prices.${priceNote}`;
   const ogImageUrl = `/api/og?title=${encodeURIComponent(fullWatchTitle)}&subtitle=${encodeURIComponent(ogSubtitle)}&slug=${encodeURIComponent(watch.slug)}`;
 
   return {
-    title,
+    title: { absolute: absoluteTitle },
     description,
     alternates: {
       canonical: `/watches/${watch.slug}`,
@@ -81,8 +98,9 @@ export async function generateMetadata({
     openGraph: {
       type: "website",
       locale: "en_IN",
+      siteName: "WatchoSpec",
       url: `/watches/${watch.slug}`,
-      title,
+      title: absoluteTitle,
       description,
       images: [
         {
@@ -95,7 +113,7 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title,
+      title: absoluteTitle,
       description,
       images: [ogImageUrl],
     },
@@ -134,8 +152,8 @@ export default async function WatchDetailPage({
     (item, index, arr) => arr.findIndex((x) => x.id === item.id) === index
   );
   const affiliateOffers = mergeWatchBuyOffers(watch, persistedOffers, {
-    amazonTag: settings.amazon_affiliate_tag,
-    flipkartId: settings.flipkart_affiliate_tag,
+    amazonTag: getEnvAmazonTag(),
+    flipkartId: getEnvFlipkartTag(),
   });
   const isFavorited = favoriteIds.includes(watch.id);
   const primaryImage =
@@ -658,9 +676,14 @@ export default async function WatchDetailPage({
                     </div>
 
                     <a
-                      href={offer.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      href={appendEnvStoreTag(offer.href, offer.retailer)}
+                      target={STORE_LINK_TARGET}
+                      rel={
+                        offer.retailer === "amazon_in" ||
+                        offer.retailer === "flipkart"
+                          ? STORE_LINK_REL
+                          : "noopener noreferrer"
+                      }
                       className="inline-flex h-8 items-center gap-1.5 rounded-[4px] bg-[var(--brand-deep)] px-3 text-xs font-medium text-[var(--brand-deep-foreground)] hover:bg-[var(--brand-deep-hover)]"
                     >
                       Buy on {offer.retailerLabel}

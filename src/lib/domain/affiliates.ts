@@ -1,3 +1,7 @@
+import {
+  getEnvAmazonTag,
+  getEnvFlipkartTag,
+} from "@/lib/store-links";
 import type {
   AffiliateProductWithWatch,
   AffiliateRetailer,
@@ -205,20 +209,11 @@ export function hasDuplicateAffiliateProduct(
 }
 
 export function getConfiguredAmazonTag(overrideTag?: string | null): string {
-  return (
-    overrideTag?.trim() ||
-    process.env.NEXT_PUBLIC_AMAZON_TAG?.trim() ||
-    "watchospec-21"
-  );
+  return overrideTag?.trim() || getEnvAmazonTag();
 }
 
 export function getConfiguredFlipkartAffid(overrideId?: string | null): string {
-  return (
-    overrideId?.trim() ||
-    process.env.NEXT_PUBLIC_FLIPKART_ID?.trim() ||
-    process.env.NEXT_PUBLIC_FLIPKART_AFFID?.trim() ||
-    "watchospec"
-  );
+  return overrideId?.trim() || getEnvFlipkartTag();
 }
 
 export interface StoreLinkEntry {
@@ -273,7 +268,9 @@ export function buildStoreLinks(
     persistedAmazon?.affiliate_url?.trim() ||
     "";
 
-  let amazonHref = `https://www.amazon.in/s?k=${encoded}&tag=${encodeURIComponent(amazonTag)}`;
+  let amazonHref = amazonTag
+    ? `https://www.amazon.in/s?k=${encoded}&tag=${encodeURIComponent(amazonTag)}`
+    : `https://www.amazon.in/s?k=${encoded}`;
   let amazonDirect = false;
   if (customAmazon) {
     try {
@@ -297,7 +294,9 @@ export function buildStoreLinks(
     persistedFlipkart?.affiliate_url?.trim() ||
     "";
 
-  let flipkartHref = `https://www.flipkart.com/search?q=${encoded}&affid=${encodeURIComponent(flipkartId)}`;
+  let flipkartHref = flipkartId
+    ? `https://www.flipkart.com/search?q=${encoded}&affid=${encodeURIComponent(flipkartId)}`
+    : `https://www.flipkart.com/search?q=${encoded}`;
   let flipkartDirect = false;
   if (customFlipkart) {
     try {
@@ -418,7 +417,6 @@ export function buildIndianAffiliateOffersForWatch(
 ): ResolvedWatchBuyOffer[] {
   const query = buildWatchSearchTerms(watch);
   const encoded = encodeURIComponent(query);
-  const amazonTag = getConfiguredAmazonTag(options?.amazonTag);
   const storeLinks = buildStoreLinks(watch, options);
   const brandSlug = watch.brand.slug.toLowerCase();
 
@@ -453,7 +451,7 @@ export function buildIndianAffiliateOffersForWatch(
   const officialHref =
     watch.official_url?.trim() ||
     watch.brand.official_url?.trim() ||
-    `https://www.amazon.in/s?k=${encoded}&tag=${encodeURIComponent(amazonTag)}`;
+    storeLinks.amazon.href;
 
   const officialOffer: ResolvedWatchBuyOffer = {
     id: `ind-official-${watch.slug}`,

@@ -36,7 +36,7 @@ const fetchTrendingComparisonRows = cachedPublicQuery(
     }> | null;
   },
   ["trending-comparisons"],
-  { revalidate: 60, tags: ["comparisons"] }
+  { revalidate: 3600, tags: ["comparisons"] }
 );
 
 export async function getTrendingComparisons(): Promise<{

@@ -13,7 +13,7 @@ import { getDailyPoll } from "@/lib/data/editorial";
 import { getSiteSettings } from "@/lib/data/site-settings";
 import { computeLineupTabCounts } from "@/lib/domain/lineup";
 
-export const revalidate = 60;
+export const revalidate = 3600;
 
 export default async function HomePage() {
   const [

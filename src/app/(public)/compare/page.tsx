@@ -42,18 +42,24 @@ export async function generateMetadata({
       ? `/api/og/compare?watches=${encodeURIComponent(rawWatches.join(","))}`
       : null;
 
+  const canonicalUrl =
+    rawWatches.length >= 2
+      ? `/compare?watches=${encodeURIComponent(rawWatches.join(","))}`
+      : "/compare";
+
   return {
     title,
     description,
+    alternates: {
+      canonical: canonicalUrl,
+    },
     openGraph: {
       type: "website",
       locale: "en_IN",
+      siteName: "WatchoSpec",
       title,
       description,
-      url:
-        rawWatches.length >= 2
-          ? `/compare?watches=${encodeURIComponent(rawWatches.join(","))}`
-          : "/compare",
+      url: canonicalUrl,
       ...(customOgImage
         ? {
             images: [
@@ -65,13 +71,22 @@ export async function generateMetadata({
               },
             ],
           }
-        : {}),
+        : {
+            images: [
+              {
+                url: "/api/og?title=Watch%20Spec%20Comparison%20Engine&subtitle=SpecoScore%20%C2%B7%20INR%20Offers%20%C2%B7%20Green-Bar%20Specs",
+                width: 1200,
+                height: 630,
+                alt: title,
+              },
+            ],
+          }),
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      ...(customOgImage ? { images: [customOgImage] } : {}),
+      images: [customOgImage ?? "/api/og"],
     },
   };
 }

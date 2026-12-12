@@ -6,6 +6,8 @@ import { getPublishedAffiliateProducts } from "@/lib/data/affiliates";
 import { getPublishedBrands } from "@/lib/data/catalogue";
 import { getSiteSettings } from "@/lib/data/site-settings";
 
+export const revalidate = 3600;
+
 export const metadata: Metadata = {
   title: "Watch Deals & Authorized Indian Retailers",
   description:

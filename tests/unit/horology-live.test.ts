@@ -427,8 +427,15 @@ describe("Expanded Catalogue, Brand Stories, Image Safety & Marketplace", () => 
 
       const offers = buildIndianAffiliateOffersForWatch(w);
       expect(offers.length).toBeGreaterThanOrEqual(3);
-      expect(offers.some((o) => o.href.includes("amazon.in") && o.href.includes("tag="))).toBe(true);
-      expect(offers.some((o) => o.href.includes("flipkart.com") && o.href.includes("affid="))).toBe(true);
+      expect(offers.some((o) => o.href.includes("amazon.in"))).toBe(true);
+      expect(offers.some((o) => o.href.includes("flipkart.com"))).toBe(true);
+
+      const taggedOffers = buildIndianAffiliateOffersForWatch(w, {
+        amazonTag: "watchospec-21",
+        flipkartId: "watchospec",
+      });
+      expect(taggedOffers.some((o) => o.href.includes("amazon.in") && o.href.includes("tag=watchospec-21"))).toBe(true);
+      expect(taggedOffers.some((o) => o.href.includes("flipkart.com") && o.href.includes("affid=watchospec"))).toBe(true);
 
       const primaryBuy = getPrimaryBuyLinkForWatch(w);
       expect(primaryBuy.href.startsWith("https://")).toBe(true);

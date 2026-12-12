@@ -19,6 +19,7 @@ import {
   filterAffiliateDeals,
   formatRetailerLabel,
 } from "@/lib/domain/affiliates";
+import { STORE_LINK_REL, STORE_LINK_TARGET } from "@/lib/store-links";
 import { formatAvailability } from "@/lib/domain/catalogue";
 import { formatINR, formatIndianDate } from "@/lib/domain/format";
 import type {
@@ -331,8 +332,13 @@ export function DealsClient({
                     <div className="border-t border-[var(--border-hairline)] p-4">
                       <a
                         href={`/api/affiliate/click/${item.id}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        target={STORE_LINK_TARGET}
+                        rel={
+                          item.retailer === "amazon_in" ||
+                          item.retailer === "flipkart"
+                            ? STORE_LINK_REL
+                            : "noopener noreferrer"
+                        }
                         onClick={() => recordLocalClick(item.id)}
                         className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-[5px] bg-[var(--brand-deep)] px-4 text-xs font-medium text-[var(--brand-deep-foreground)] transition-opacity duration-150 hover:opacity-90"
                       >

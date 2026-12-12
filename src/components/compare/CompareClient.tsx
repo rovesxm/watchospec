@@ -26,6 +26,11 @@ import {
 import type { LiveExtractedWatchSpecs } from "@/lib/ai/gemini-watch";
 import type { CachedWatchOption } from "@/lib/data/live-cache";
 import { buildStoreLinks } from "@/lib/domain/affiliates";
+import {
+  STORE_LINK_REL,
+  STORE_LINK_TARGET,
+  appendEnvStoreTag,
+} from "@/lib/store-links";
 import { evaluateComparison } from "@/lib/domain/comparison";
 import { slugify } from "@/lib/domain/catalogue";
 import { formatINR } from "@/lib/domain/format";
@@ -1076,17 +1081,17 @@ export function CompareClient({
 
                         <div className="mt-2 grid grid-cols-1 gap-1 sm:grid-cols-2">
                           <a
-                            href={storeLinks.amazon.href}
-                            target="_blank"
-                            rel="noopener noreferrer"
+                            href={appendEnvStoreTag(storeLinks.amazon.href, "amazon")}
+                            target={STORE_LINK_TARGET}
+                            rel={STORE_LINK_REL}
                             className="inline-flex items-center justify-center gap-1 rounded-[4px] border border-[var(--accent-color)]/45 bg-[var(--accent-soft)] px-1.5 py-1 text-[10px] sm:text-[11px] font-semibold text-[var(--accent-text)] hover:opacity-85"
                           >
                             Amazon <ExternalLink className="h-2.5 w-2.5 shrink-0" />
                           </a>
                           <a
-                            href={storeLinks.flipkart.href}
-                            target="_blank"
-                            rel="noopener noreferrer"
+                            href={appendEnvStoreTag(storeLinks.flipkart.href, "flipkart")}
+                            target={STORE_LINK_TARGET}
+                            rel={STORE_LINK_REL}
                             className="inline-flex items-center justify-center gap-1 rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-1.5 py-1 text-[10px] sm:text-[11px] font-semibold text-[var(--text-primary)] hover:border-[var(--accent-color)]"
                           >
                             Flipkart <ExternalLink className="h-2.5 w-2.5 shrink-0" />
@@ -1297,17 +1302,17 @@ export function CompareClient({
                       >
                         <div className="flex flex-wrap gap-1.5">
                           <a
-                            href={storeLinks.amazon.href}
-                            target="_blank"
-                            rel="noopener noreferrer"
+                            href={appendEnvStoreTag(storeLinks.amazon.href, "amazon")}
+                            target={STORE_LINK_TARGET}
+                            rel={STORE_LINK_REL}
                             className="inline-flex items-center gap-1 rounded-[4px] border border-[var(--accent-color)]/45 bg-[var(--accent-soft)] px-2 py-1 text-[10px] sm:text-[11px] font-semibold text-[var(--accent-text)] hover:opacity-85"
                           >
                             Buy on Amazon <ExternalLink className="h-2.5 w-2.5" />
                           </a>
                           <a
-                            href={storeLinks.flipkart.href}
-                            target="_blank"
-                            rel="noopener noreferrer"
+                            href={appendEnvStoreTag(storeLinks.flipkart.href, "flipkart")}
+                            target={STORE_LINK_TARGET}
+                            rel={STORE_LINK_REL}
                             className="inline-flex items-center gap-1 rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 py-1 text-[10px] sm:text-[11px] font-semibold text-[var(--text-primary)] hover:border-[var(--accent-color)]"
                           >
                             Buy on Flipkart <ExternalLink className="h-2.5 w-2.5" />
@@ -1315,7 +1320,7 @@ export function CompareClient({
                           {storeLinks.official && (
                             <a
                               href={storeLinks.official.href}
-                              target="_blank"
+                              target={STORE_LINK_TARGET}
                               rel="noopener noreferrer"
                               className="inline-flex items-center gap-1 rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 py-1 text-[10px] sm:text-[11px] font-medium text-[var(--text-secondary)] hover:border-[var(--accent-color)] hover:text-[var(--text-primary)]"
                             >

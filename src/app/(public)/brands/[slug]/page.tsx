@@ -8,18 +8,53 @@ import { findBrandStory } from "@/data/brandStories";
 import { getBrandBySlug, getUserFavoriteWatchIds } from "@/lib/data/catalogue";
 import { getCurrentUserContext } from "@/lib/auth/guards";
 
+export const revalidate = 3600;
+
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const { brand } = await getBrandBySlug(slug);
+  const { brand, watches } = await getBrandBySlug(slug);
   if (!brand) return { title: "Brand Not Found" };
 
+  const story = findBrandStory(brand.slug) ?? findBrandStory(brand.name);
+  const country = brand.country ?? story?.country ?? "Horology";
+  const founded = brand.founding_year ?? story?.foundingYear;
+  const title = `${brand.name} Watches in India — Price List, Models & Heritage`;
+  const description = `Explore ${watches.length} ${brand.name} wristwatches from ${country}${founded ? ` (Est. ${founded})` : ""} with INR prices, SpecoScore ratings, and verified specs on WatchoSpec.`;
+  const subtitle = `${country}${founded ? ` · Est. ${founded}` : ""} · ${watches.length} Models`;
+  const ogImageUrl = `/api/og?title=${encodeURIComponent(`${brand.name} Watches`)}&subtitle=${encodeURIComponent(subtitle)}`;
+
   return {
-    title: `${brand.name} Watches & Brand Profile`,
-    description: `Explore ${brand.name} watches, specifications, and verified models on WatchoSpec India.`,
+    title,
+    description,
+    alternates: {
+      canonical: `/brands/${brand.slug}`,
+    },
+    openGraph: {
+      type: "website",
+      locale: "en_IN",
+      siteName: "WatchoSpec",
+      url: `/brands/${brand.slug}`,
+      title: `${brand.name} Watches & SpecoScore — WatchoSpec India`,
+      description,
+      images: [
+        {
+          url: ogImageUrl,
+          width: 1200,
+          height: 630,
+          alt: `${brand.name} Watches — WatchoSpec`,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${brand.name} Watches & SpecoScore — WatchoSpec India`,
+      description,
+      images: [ogImageUrl],
+    },
   };
 }
 

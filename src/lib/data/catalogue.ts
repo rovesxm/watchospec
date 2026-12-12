@@ -861,7 +861,7 @@ async function fetchPublishedBrandsFromSource(): Promise<{
   };
 }
 
-const MEMORY_CATALOGUE_TTL_MS = 60_000;
+const MEMORY_CATALOGUE_TTL_MS = 3_600_000;
 const MEMORY_FALLBACK_TTL_MS = 5_000;
 let skipAuxWatchJoins = false;
 let memoryBrandsCache: {

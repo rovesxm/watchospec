@@ -140,7 +140,7 @@ const fetchSiteSettingsCached = cachedPublicQuery(
     };
   },
   ["site-settings"],
-  { revalidate: 60, tags: ["site-settings"] }
+  { revalidate: 3600, tags: ["site-settings"] }
 );
 
 export async function getSiteSettings(): Promise<{

@@ -8,7 +8,7 @@ import {
 } from "@/lib/data/catalogue";
 import { hasVerifiedWatchPhoto } from "@/lib/domain/catalogue";
 
-export const revalidate = 60;
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Watch Catalogue",

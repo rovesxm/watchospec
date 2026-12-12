@@ -6,6 +6,7 @@ import { Footer } from "@/components/layout/Footer";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 import { Navbar, type NavbarUser } from "@/components/layout/Navbar";
 import { StoreTagsProvider } from "@/components/layout/StoreTagsContext";
+import { getEnvAmazonTag, getEnvFlipkartTag } from "@/lib/store-links";
 import type { SiteSettings } from "@/types/database";
 
 export function PersistentChrome({
@@ -58,8 +59,8 @@ export function PersistentChrome({
 
   return (
     <StoreTagsProvider
-      amazonTag={settings.amazon_affiliate_tag}
-      flipkartId={settings.flipkart_affiliate_tag}
+      amazonTag={getEnvAmazonTag()}
+      flipkartId={getEnvFlipkartTag()}
     >
       <div className="flex min-h-screen flex-col pb-16 lg:pb-0">
         <Navbar

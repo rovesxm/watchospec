@@ -3,6 +3,8 @@ import { Alert, Badge, Breadcrumb, ButtonLink, Card, DataTable } from "@/compone
 import { getSiteSettings } from "@/lib/data/site-settings";
 import { SPECOSCORE_CATEGORIES } from "@/lib/domain/specoscore";
 
+export const revalidate = 3600;
+
 export const metadata: Metadata = {
   title: "SpecoScore Methodology",
   description:

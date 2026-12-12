@@ -7,6 +7,7 @@ import {
   hasDuplicateAffiliateProduct,
   resolveOutboundAffiliateUrl,
 } from "@/lib/domain/affiliates";
+import { appendEnvStoreTag } from "@/lib/store-links";
 import { BRAND_STORIES, findBrandStory } from "@/data/brandStories";
 import { EXPANDED_WATCHES } from "@/data/expandedCatalogue";
 import { FALLBACK_AFFILIATE_PRODUCTS } from "@/lib/data/affiliates";
@@ -226,6 +227,37 @@ describe("buildStoreLinks & A-Z Catalogue Integrity", () => {
     const watchBrandSlugs = new Set(EXPANDED_WATCHES.map((w) => w.brand.slug));
     for (const story of BRAND_STORIES) {
       expect(watchBrandSlugs.has(story.slug)).toBe(true);
+    }
+  });
+
+  it("appends Amazon tag= and Flipkart affid= strictly when env vars are configured", () => {
+    const prevAmz = process.env.NEXT_PUBLIC_AMAZON_TAG;
+    const prevFk = process.env.NEXT_PUBLIC_FLIPKART_TAG;
+    try {
+      delete process.env.NEXT_PUBLIC_AMAZON_TAG;
+      delete process.env.NEXT_PUBLIC_FLIPKART_TAG;
+
+      expect(appendEnvStoreTag("https://www.amazon.in/dp/B0BG5Q74GZ", "amazon")).toBe(
+        "https://www.amazon.in/dp/B0BG5Q74GZ"
+      );
+      expect(appendEnvStoreTag("https://www.flipkart.com/seiko/p/itm1", "flipkart")).toBe(
+        "https://www.flipkart.com/seiko/p/itm1"
+      );
+
+      process.env.NEXT_PUBLIC_AMAZON_TAG = "watcho-21";
+      process.env.NEXT_PUBLIC_FLIPKART_TAG = "watchofk";
+
+      expect(appendEnvStoreTag("https://www.amazon.in/dp/B0BG5Q74GZ", "amazon")).toBe(
+        "https://www.amazon.in/dp/B0BG5Q74GZ?tag=watcho-21"
+      );
+      expect(appendEnvStoreTag("https://www.flipkart.com/seiko/p/itm1", "flipkart")).toBe(
+        "https://www.flipkart.com/seiko/p/itm1?affid=watchofk"
+      );
+    } finally {
+      if (prevAmz === undefined) delete process.env.NEXT_PUBLIC_AMAZON_TAG;
+      else process.env.NEXT_PUBLIC_AMAZON_TAG = prevAmz;
+      if (prevFk === undefined) delete process.env.NEXT_PUBLIC_FLIPKART_TAG;
+      else process.env.NEXT_PUBLIC_FLIPKART_TAG = prevFk;
     }
   });
 });

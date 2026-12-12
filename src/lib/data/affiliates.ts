@@ -250,7 +250,7 @@ const fetchAffiliateProductsCached = cachedPublicQuery(
     return { products: hydrated, source: "supabase" };
   },
   ["published-affiliate-products"],
-  { revalidate: 60, tags: ["affiliates"] }
+  { revalidate: 3600, tags: ["affiliates"] }
 );
 
 export async function getPublishedAffiliateProducts(): Promise<{
