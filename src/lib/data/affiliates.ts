@@ -3,6 +3,7 @@ import {
   isVerifiedWatchImageUrl,
 } from "@/data/watchImages";
 import { isSupabaseConfigured } from "@/lib/env";
+import { appendEnvStoreTag, getEnvAmazonTag } from "@/lib/store-links";
 import {
   cachedPublicQuery,
   createStatelessReadClient,
@@ -28,9 +29,15 @@ export const FALLBACK_AFFILIATE_PRODUCTS: AffiliateProductWithWatch[] = [
     watch_id: findWatch("seiko-5-sports-srpj45k1").id,
     retailer: "amazon_in",
     product_title: "Seiko 5 Sports SKX Skeleton Style SRPJ45K1 (Direct Listing)",
-    direct_product_url: "https://www.amazon.in/dp/B0BG5Q74GZ?psc=1",
-    affiliate_url: "https://www.amazon.in/s?k=Seiko+5+Sports+SRPJ45K1",
-    affiliate_tag_applied: "sample-watchospec-21",
+    direct_product_url: appendEnvStoreTag(
+      "https://www.amazon.in/dp/B0BG5Q74GZ?psc=1",
+      "amazon_in"
+    ),
+    affiliate_url: appendEnvStoreTag(
+      "https://www.amazon.in/s?k=Seiko+5+Sports+SRPJ45K1",
+      "amazon_in"
+    ),
+    affiliate_tag_applied: getEnvAmazonTag(),
     price_inr: 40000,
     original_price_inr: null,
     price_as_of: "2026-12-04",
@@ -109,8 +116,11 @@ export const FALLBACK_AFFILIATE_PRODUCTS: AffiliateProductWithWatch[] = [
     retailer: "amazon_in",
     product_title: "Casio Duro MDV-106 200m Diver (Sample)",
     direct_product_url: null,
-    affiliate_url: "https://www.amazon.in/s?k=Casio+Duro+MDV-106&tag=sample-watchospec-21",
-    affiliate_tag_applied: "sample-watchospec-21",
+    affiliate_url: appendEnvStoreTag(
+      "https://www.amazon.in/s?k=Casio+Duro+MDV-106",
+      "amazon_in"
+    ),
+    affiliate_tag_applied: getEnvAmazonTag(),
     price_inr: 6995,
     original_price_inr: 8495,
     price_as_of: "2026-12-04",
@@ -129,8 +139,11 @@ export const FALLBACK_AFFILIATE_PRODUCTS: AffiliateProductWithWatch[] = [
     retailer: "amazon_in",
     product_title: "Citizen Promaster BN0150 Eco-Drive Diver (Sample)",
     direct_product_url: null,
-    affiliate_url: "https://www.amazon.in/s?k=Citizen+Promaster+BN0150&tag=sample-watchospec-21",
-    affiliate_tag_applied: "sample-watchospec-21",
+    affiliate_url: appendEnvStoreTag(
+      "https://www.amazon.in/s?k=Citizen+Promaster+BN0150",
+      "amazon_in"
+    ),
+    affiliate_tag_applied: getEnvAmazonTag(),
     price_inr: 24900,
     original_price_inr: 28900,
     price_as_of: "2026-12-04",
@@ -218,6 +231,18 @@ const fetchAffiliateProductsCached = cachedPublicQuery(
         );
         return {
           ...item,
+          ...(item.retailer === "amazon_in"
+            ? {
+                direct_product_url: item.direct_product_url
+                  ? appendEnvStoreTag(item.direct_product_url, "amazon_in")
+                  : null,
+                affiliate_url: appendEnvStoreTag(
+                  item.affiliate_url,
+                  "amazon_in"
+                ),
+                affiliate_tag_applied: getEnvAmazonTag(),
+              }
+            : {}),
           watch: {
             ...item.watch,
             images:

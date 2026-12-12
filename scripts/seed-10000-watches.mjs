@@ -342,7 +342,18 @@ async function main() {
     const searchQuery = encodeURIComponent(
       `${raw.brandName} ${raw.name}${raw.reference_number ? ` ${raw.reference_number}` : ""}`
     );
-    const amazonDirect = raw.amazon_url || (raw.amazon_asin ? `https://www.amazon.in/dp/${raw.amazon_asin}` : null);
+    const rawAmazonDirect =
+      raw.amazon_url || (raw.amazon_asin ? `https://www.amazon.in/dp/${raw.amazon_asin}` : null);
+    let amazonDirect = rawAmazonDirect;
+    if (amazonDirect) {
+      try {
+        const parsedDirect = new URL(amazonDirect);
+        parsedDirect.searchParams.set("tag", amazonTag);
+        amazonDirect = parsedDirect.toString();
+      } catch {
+        // leave unparsed if invalid
+      }
+    }
     affiliateRows.push({
       watch_id: row.id,
       retailer: "amazon_in",
