@@ -22,6 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/pro-fit",
     "/about",
     "/contact",
+    "/privacy",
   ];
 
   const [{ watches }, { brands }] = await Promise.all([

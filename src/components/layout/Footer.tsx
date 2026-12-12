@@ -109,8 +109,8 @@ export function Footer({ settings }: { settings: SiteSettings }) {
             </h3>
             <ul className="space-y-2 text-sm text-[var(--text-secondary)]">
               <li>
-                <Link href="/legal/privacy" prefetch={true} className="hover:text-[var(--text-primary)]">
-                  Privacy Policy (Draft)
+                <Link href="/privacy" prefetch={true} className="hover:text-[var(--text-primary)]">
+                  Privacy Policy
                 </Link>
               </li>
               <li>
@@ -175,8 +175,8 @@ export function Footer({ settings }: { settings: SiteSettings }) {
           <p>
             © {new Date().getFullYear()} WatchoSpec India. Verified specifications across authentic timepieces.
           </p>
-          <p>
-            Legal documents are published as drafts pending formal legal review.
+          <p className="text-[11px] text-[var(--text-secondary)]">
+            As an Amazon Associate, WatchoSpec earns from qualifying purchases.
           </p>
         </div>
       </div>
