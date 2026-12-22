@@ -58,7 +58,7 @@ export const FALLBACK_AFFILIATE_PRODUCTS: AffiliateProductWithWatch[] = [
     id: "00000000-0000-4000-8000-000000000402",
     watch_id: findWatch("g-shock-dw-5600").id,
     retailer: "flipkart",
-    product_title: "G-Shock DW-5600E-1V Classic Square (Sample)",
+    product_title: "G-Shock DW-5600E-1V Classic Square",
     direct_product_url: null,
     affiliate_url: appendEnvStoreTag(
       "https://www.flipkart.com/search?q=G-Shock+DW-5600E",
@@ -81,7 +81,7 @@ export const FALLBACK_AFFILIATE_PRODUCTS: AffiliateProductWithWatch[] = [
     id: "00000000-0000-4000-8000-000000000403",
     watch_id: findWatch("titan-edge-slim-dress").id,
     retailer: "flipkart",
-    product_title: "Titan Edge Slim Dress Sapphire Edition (Sample)",
+    product_title: "Titan Edge Slim Dress Sapphire Edition",
     direct_product_url: null,
     affiliate_url: appendEnvStoreTag(
       "https://www.flipkart.com/search?q=Titan+Edge+1696NC01",
@@ -104,7 +104,7 @@ export const FALLBACK_AFFILIATE_PRODUCTS: AffiliateProductWithWatch[] = [
     id: "00000000-0000-4000-8000-000000000404",
     watch_id: findWatch("tissot-prx-powermatic-80").id,
     retailer: "brand_store",
-    product_title: "Tissot PRX Powermatic 80 Official India Boutique (Sample)",
+    product_title: "Tissot PRX Powermatic 80 Official India Boutique",
     direct_product_url: "https://www.tissotwatches.com/en-in/",
     affiliate_url: "https://www.tissotwatches.com/en-in/",
     affiliate_tag_applied: null,
@@ -124,7 +124,7 @@ export const FALLBACK_AFFILIATE_PRODUCTS: AffiliateProductWithWatch[] = [
     id: "00000000-0000-4000-8000-000000000405",
     watch_id: findWatch("casio-duro-mdv-106").id,
     retailer: "amazon_in",
-    product_title: "Casio Duro MDV-106 200m Diver (Sample)",
+    product_title: "Casio Duro MDV-106 200m Diver",
     direct_product_url: null,
     affiliate_url: appendEnvStoreTag(
       "https://www.amazon.in/s?k=Casio+Duro+MDV-106",
@@ -147,7 +147,7 @@ export const FALLBACK_AFFILIATE_PRODUCTS: AffiliateProductWithWatch[] = [
     id: "00000000-0000-4000-8000-000000000406",
     watch_id: findWatch("citizen-promaster-eco-drive").id,
     retailer: "amazon_in",
-    product_title: "Citizen Promaster BN0150 Eco-Drive Diver (Sample)",
+    product_title: "Citizen Promaster BN0150 Eco-Drive Diver",
     direct_product_url: null,
     affiliate_url: appendEnvStoreTag(
       "https://www.amazon.in/s?k=Citizen+Promaster+BN0150",

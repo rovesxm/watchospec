@@ -107,8 +107,16 @@ export function inferCrystalTier(
 ): CrystalTier | null {
   if (!crystalMaterial) return null;
   const v = crystalMaterial.toLowerCase();
+  if (
+    v.includes("sapphire coated") ||
+    v.includes("sapphire-coated") ||
+    v.includes("k1") ||
+    v.includes("hardlex") ||
+    v.includes("mineral")
+  ) {
+    return "hardlex_mineral";
+  }
   if (v.includes("sapphire")) return "sapphire";
-  if (v.includes("hardlex") || v.includes("mineral")) return "hardlex_mineral";
   if (v.includes("acrylic") || v.includes("hesalite") || v.includes("resin")) {
     return "acrylic";
   }

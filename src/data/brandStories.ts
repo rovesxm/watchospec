@@ -315,11 +315,11 @@ export const BRAND_STORIES: BrandStoryEntry[] = [
     country: "India · New Delhi",
     foundingYear: 2021,
     tagline: "Indian Microbrand Pairing Heritage Stories with Seiko Calibres",
-    officialUrl: "https://delhiwatchcompany.in/",
+    officialUrl: "https://delhiwatchcompany.com/",
     summary:
-      "Founded in New Delhi in 2021, Delhi Watch Company pairs Indian cultural storytelling with Seiko NH35/NH34 movements, sapphire crystals, and collector-friendly 38–40mm dimensions.",
+      "Founded in New Delhi in 2021, Delhi Watch Company pairs Indian cultural storytelling with Seiko NH35/NH34 and Miyota 8215 automatic calibres, sapphire crystals, and collector-friendly 37–40mm dimensions.",
     indiaConnect:
-      "Known for rapid drop sell-outs across Indian collector forums for Everest, Vayu, and Havelock series.",
+      "Sold exclusively in small website drops on delhiwatchcompany.com—releases such as Everest, Vayu, and Havelock frequently sell out shortly after launch.",
     signatureInnovations: [
       "Seiko NH35A hacking & hand-winding automatic calibres",
       "316L steel cases with sapphire glass under ₹10,000",

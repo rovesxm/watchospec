@@ -300,7 +300,11 @@ export const FALLBACK_WATCHES: WatchWithRelations[] = [
     movement_type: "quartz",
     movement_kind: "quartz",
     movement_manufacturer: "Miyota",
-    case_diameter_mm: 44,
+    calibre: "Casio Module 2784",
+    case_diameter_mm: 44.2,
+    case_thickness_mm: 12.1,
+    lug_to_lug_mm: 48.5,
+    lug_width_mm: 22,
     case_material: "Stainless Steel",
     case_material_tier: "steel_316l",
     crystal_material: "Mineral Glass",
@@ -311,6 +315,7 @@ export const FALLBACK_WATCHES: WatchWithRelations[] = [
     water_resistance_m: 200,
     water_resistance_display: "200 m (20 ATM)",
     bezel: "Unidirectional rotating",
+    weight_g: 92,
     official_url: "https://www.casio.com/us/watches/casio/product.MDV106-1AV/",
     last_verified_at: "2026-12-04",
     popularity_score: 92,
@@ -890,13 +895,25 @@ async function fetchPublishedBrandsFromSource(): Promise<{
 
   if (data.length >= 300) {
     return {
-      brands: [...data].sort((a, b) => a.name.localeCompare(b.name)),
+      brands: [...data]
+        .map((b) =>
+          b.slug.toLowerCase() === "dwc"
+            ? { ...b, official_url: "https://delhiwatchcompany.com/" }
+            : b
+        )
+        .sort((a, b) => a.name.localeCompare(b.name)),
       source: "supabase",
     };
   }
 
   return {
-    brands: mergeWithExpandedBrands(data),
+    brands: mergeWithExpandedBrands(
+      data.map((b) =>
+        b.slug.toLowerCase() === "dwc"
+          ? { ...b, official_url: "https://delhiwatchcompany.com/" }
+          : b
+      )
+    ),
     source: "supabase",
   };
 }
@@ -1023,33 +1040,82 @@ async function fetchAllPublishedWatchesFromSource(): Promise<{
   }
 
   const storeLinkMap = getCatalogStoreLinkMap();
+  const curatedWatchOverlaySlugs = new Set([
+    "argos-apollo-3",
+    "dwc-havelock",
+    "dwc-everest",
+    "dwc-vayu",
+    "casio-duro-mdv-106",
+    "hmt-tareeq-quartz",
+  ]);
+  const curatedWatchOverlayMap = new Map(
+    EXPANDED_WATCHES.filter((ew) =>
+      curatedWatchOverlaySlugs.has(ew.slug.toLowerCase())
+    ).map((ew) => [ew.slug.toLowerCase(), ew])
+  );
   const hydrated = (data as unknown as WatchWithRelations[]).map((w) => {
-    const rawSpeco = Array.isArray(w.specoscore)
-      ? (w.specoscore[0] ?? null)
-      : (w.specoscore ?? null);
-    const computedScore = rawSpeco ? null : computeWatchSpecScore(w);
-    const catalogLinks = storeLinkMap.get(w.slug.toLowerCase());
+    const curatedOverlay = curatedWatchOverlayMap.get(w.slug.toLowerCase());
+    const normalizedBrand =
+      w.brand?.slug?.toLowerCase() === "dwc"
+        ? { ...w.brand, official_url: "https://delhiwatchcompany.com/" }
+        : w.brand;
+    const mergedWatch: WatchWithRelations = curatedOverlay
+      ? {
+          ...w,
+          brand: normalizedBrand,
+          price_inr: curatedOverlay.price_inr,
+          availability: curatedOverlay.availability,
+          movement_type: curatedOverlay.movement_type,
+          movement_kind: curatedOverlay.movement_kind,
+          movement_manufacturer: curatedOverlay.movement_manufacturer,
+          calibre: curatedOverlay.calibre,
+          power_reserve_hours: curatedOverlay.power_reserve_hours,
+          power_reserve_display: curatedOverlay.power_reserve_display,
+          case_diameter_mm: curatedOverlay.case_diameter_mm,
+          case_thickness_mm: curatedOverlay.case_thickness_mm,
+          lug_to_lug_mm: curatedOverlay.lug_to_lug_mm,
+          lug_width_mm: curatedOverlay.lug_width_mm,
+          case_material: curatedOverlay.case_material,
+          case_material_tier: curatedOverlay.case_material_tier,
+          crystal_material: curatedOverlay.crystal_material,
+          crystal_tier: curatedOverlay.crystal_tier,
+          strap_material: curatedOverlay.strap_material,
+          water_resistance_m: curatedOverlay.water_resistance_m,
+          water_resistance_display: curatedOverlay.water_resistance_display,
+          weight_g: curatedOverlay.weight_g,
+          complications: curatedOverlay.complications,
+          official_url: curatedOverlay.official_url,
+        }
+      : {
+          ...w,
+          brand: normalizedBrand,
+        };
+    const rawSpeco = Array.isArray(mergedWatch.specoscore)
+      ? (mergedWatch.specoscore[0] ?? null)
+      : (mergedWatch.specoscore ?? null);
+    const computedScore = rawSpeco ? null : computeWatchSpecScore(mergedWatch);
+    const catalogLinks = storeLinkMap.get(mergedWatch.slug.toLowerCase());
     return {
-      ...w,
-      amazon_asin: w.amazon_asin ?? catalogLinks?.amazon_asin ?? null,
-      amazon_url: w.amazon_url ?? catalogLinks?.amazon_url ?? null,
-      flipkart_url: w.flipkart_url ?? catalogLinks?.flipkart_url ?? null,
+      ...mergedWatch,
+      amazon_asin: mergedWatch.amazon_asin ?? catalogLinks?.amazon_asin ?? null,
+      amazon_url: mergedWatch.amazon_url ?? catalogLinks?.amazon_url ?? null,
+      flipkart_url: mergedWatch.flipkart_url ?? catalogLinks?.flipkart_url ?? null,
       images: resolveWatchImagesFallback(
-        w.id,
-        w.slug,
-        w.brand?.name ?? "",
-        w.name,
-        w.category,
-        w.images
+        mergedWatch.id,
+        mergedWatch.slug,
+        mergedWatch.brand?.name ?? "",
+        mergedWatch.name,
+        mergedWatch.category,
+        mergedWatch.images
       ),
-      sources: w.sources ?? [],
-      specifications: w.specifications ?? [],
+      sources: mergedWatch.sources ?? [],
+      specifications: mergedWatch.specifications ?? [],
       specoscore:
         rawSpeco ??
         (computedScore !== null
           ? {
-              id: `${w.id}-score`,
-              watch_id: w.id,
+              id: `${mergedWatch.id}-score`,
+              watch_id: mergedWatch.id,
               movement_quality: computedScore,
               crystal: computedScore,
               case_and_material: computedScore,
@@ -1065,8 +1131,8 @@ async function fetchAllPublishedWatchesFromSource(): Promise<{
               explanation:
                 "WatchoSpec objective SpecoScore across horological hardware & INR value",
               methodology_version: "v2",
-              created_at: w.created_at,
-              updated_at: w.updated_at,
+              created_at: mergedWatch.created_at,
+              updated_at: mergedWatch.updated_at,
             }
           : null),
     };

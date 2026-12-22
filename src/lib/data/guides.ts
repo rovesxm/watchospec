@@ -67,6 +67,7 @@ export const WATCH_GUIDES: WatchGuideDefinition[] = [
         badge: "Indian Heritage Quartz",
         whyPick:
           "Sunray dial dress styling in a wearable 36 mm × 8.5 mm steel case powered by a low-maintenance Miyota 2035 quartz movement.",
+        officialMrpNote: "Official HMT Reference MRP: ₹2,499",
         compareWithSlug: "hmt-kohinoor-mechanical",
       },
       {
@@ -74,6 +75,8 @@ export const WATCH_GUIDES: WatchGuideDefinition[] = [
         badge: "Classic Hand-Wound",
         whyPick:
           "Clean 35 mm vintage dress proportions housing the traditional HMT 0231 hand-wound mechanical calibre with ~42-hour power reserve.",
+        officialMrpNote:
+          "0231 Vintage / Secondary Note: ₹3,500 reflects vintage/secondary-market hand-wound availability rather than current official HMT automatic pricing (e.g., HMT Pilot Automatic MRP is ₹18,499).",
         compareWithSlug: "hmt-pilot-mechanical",
       },
       {
@@ -81,6 +84,8 @@ export const WATCH_GUIDES: WatchGuideDefinition[] = [
         badge: "Heritage Pilot Mechanical",
         whyPick:
           "Luminous Arabic numerals on a compact 36 mm case—one of the most accessible real hand-wound mechanical watches in India.",
+        officialMrpNote:
+          "0231 Vintage / Secondary Note: ₹3,600 reflects vintage/secondary-market hand-wound availability rather than current official HMT automatic pricing (official HMT Pilot Automatic MRP is ₹18,499).",
         compareWithSlug: "hmt-janata-mechanical",
       },
       {
@@ -88,6 +93,8 @@ export const WATCH_GUIDES: WatchGuideDefinition[] = [
         badge: "Sunburst Collector Pick",
         whyPick:
           "Iconic 35.5 mm cushion-adjacent vintage dress silhouette paired with HMT's hand-wound 0231 movement and stainless-steel bracelet.",
+        officialMrpNote:
+          "0231 Vintage / Secondary Note: ₹3,800 reflects vintage/secondary-market hand-wound availability rather than current official HMT automatic pricing (e.g., HMT Pilot Automatic MRP is ₹18,499).",
         compareWithSlug: "hmt-tareeq-quartz",
       },
     ],
@@ -129,9 +136,9 @@ export const WATCH_GUIDES: WatchGuideDefinition[] = [
     kicker: "Buying Guide · Under ₹10,000",
     updatedLabel: "Updated December 2026 · Verified Catalogue Only",
     intro:
-      "Crossing ₹5,000 unlocks genuine sapphire crystals, Seiko NH35A automatic movements from Indian microbrands, 200 m dive durability, and Carbon Core Guard G-Shocks. Every model listed below is verified directly against our WatchoSpec catalogue—synthetic variants are excluded.",
+      "Crossing ₹5,000 unlocks genuine sapphire crystals, Seiko NH35A and Miyota 8215 automatic movements from Indian microbrands, 200 m dive durability, and Carbon Core Guard G-Shocks. Every model listed below is verified directly against our WatchoSpec catalogue—synthetic variants are excluded.",
     priceNotice:
-      "Note: Street prices fluctuate across Amazon India, Flipkart, and brand stores, and official MRPs are shown as reference. For G-Shock GA-2100, standard black models (GA-2100-1A1 / GA-2100-1A) carry an official Casio India MRP of ₹9,195, while select colourways (such as GA-2100SB-1A, GA-2100GB-1A, and GA-2100FF-8A) carry an MRP of ₹9,995.",
+      "Note: Street prices fluctuate across Amazon India, Flipkart, and brand stores, and official MRPs are shown as reference. For G-Shock GA-2100, standard black models (GA-2100-1A1 / GA-2100-1A) carry an official Casio India MRP of ₹9,195, while select colourways (such as GA-2100SB-1A, GA-2100GB-1A, and GA-2100FF-8A) carry an MRP of ₹9,995. DWC models (delhiwatchcompany.com) release in periodic drops and frequently show Sold Out between batches; Argos Apollo 3 tiers vary by strap and warranty.",
     watchCards: [
       {
         slug: "g-shock-ga-2100-casioak",
@@ -147,41 +154,61 @@ export const WATCH_GUIDES: WatchGuideDefinition[] = [
         badge: "Square Legend · 200m",
         whyPick:
           "The purest rectangular G-Shock tool watch with 200 m water resistance, mineral crystal, and genuine beat-it-up shock protection.",
+        officialMrpNote:
+          "Updated Casio India MRP References: Classic DW-5600E-1V (₹5,995) vs updated DW-5600UE-1 (LED light, ₹6,495) and Tough Solar G-5600UE-1 (₹7,995).",
         compareWithSlug: "g-shock-ga-2100-casioak",
       },
       {
         slug: "casio-duro-mdv-106",
-        badge: "200m Quartz Diver",
+        badge: "200m Quartz Diver · 92 g",
         whyPick:
-          "Proper 200 m water resistance, unidirectional bezel, and stainless steel construction—the classic value dive watch if your wrist handles 44.2 mm.",
+          "Proper 200 m water resistance, unidirectional bezel, Casio Module 2784 quartz accuracy, and stainless steel construction—the classic value diver if your wrist handles 44.2 mm × 48.5 mm (12.1 mm thick, 92 g).",
+        officialMrpNote:
+          "Stock & Variant Disclaimer: Genuine MDV-106 (Marlin logo) stock is scarce in India and mostly reliant on importers; official Casio India retail distribution focuses on the non-Marlin MDV-107.",
+        verifiedExtras: "Module 2784 Quartz · 48.5 × 44.2 × 12.1 mm · 200 m WR · 92 g",
         compareWithSlug: "dwc-havelock",
       },
       {
         slug: "dwc-havelock",
-        badge: "Compact Sapphire Auto Diver",
+        badge: "Havelock (8215) · Drop Only",
         whyPick:
-          "Packs a Seiko NH35A automatic movement, sapphire crystal, 200 m WR, and FKM rubber strap into a compact 38 mm × 45.5 mm steel case.",
+          "Havelock (8215) runs a Miyota 8215 automatic inside a 38 mm × 13.3 mm case with 20 ATM water resistance and sapphire crystal (₹9,999 rubber / ₹10,999 bracelet). Note: Seiko NH35A applies specifically to the Havelock × DiveIndia edition.",
+        officialMrpNote:
+          "Drop-Only Disclaimer (delhiwatchcompany.com): Sold exclusively in limited drops and currently Sold Out between restocks.",
+        verifiedExtras:
+          "Havelock (8215): ₹9,999 rubber / ₹10,999 bracelet · Miyota 8215 · 38 × 13.3 mm · 20 ATM · Sold Out",
         compareWithSlug: "casio-duro-mdv-106",
       },
       {
         slug: "dwc-everest",
-        badge: "38mm Everyday Automatic",
+        badge: "NH35A / Everest III (8215) · Drop Only",
         whyPick:
-          "Clean 38 mm field/everyday proportions with a sapphire crystal, 100 m WR, and reliable Seiko NH35A automatic calibre.",
+          "Everest II uses the Seiko NH35A automatic (38 × 45.5 × 11.9 mm, 100 m), while the newer Everest III (8215) switches to a Miyota 8215 inside a compact 37 × 43 × 12.5 mm, 10 ATM steel case at ₹9,999.",
+        officialMrpNote:
+          "Drop-Only Disclaimer (delhiwatchcompany.com): Limited batch releases only—Everest series frequently shows Sold Out on delhiwatchcompany.com.",
+        verifiedExtras:
+          "Everest II: Seiko NH35A (₹8,999) · Everest III (8215): ₹9,999, Miyota 8215, 37 × 43 × 12.5 mm, 10 ATM, Sold Out",
         compareWithSlug: "argos-apollo-3",
       },
       {
         slug: "dwc-vayu",
-        badge: "Pilot Automatic · NH35A",
+        badge: "Pilot Auto (NH35A) · Drop Only",
         whyPick:
-          "Classic pilot numerals with BGW9 Super-LumiNova, sapphire crystal, 100 m water resistance, and 39.5 mm × 47 mm wearability.",
+          "Vayu 3.0 retains the Seiko NH35A automatic alongside classic pilot numerals, BGW9 Super-LumiNova, sapphire crystal, 100 m water resistance, and 39.5 mm × 47 mm wearability.",
+        officialMrpNote:
+          "Drop-Only Disclaimer (delhiwatchcompany.com): Small-batch microbrand drops—check delhiwatchcompany.com for restock windows, as units sell out quickly.",
+        verifiedExtras: "Seiko NH35A · 39.5 × 47 × 12.2 mm · 100 m WR",
         compareWithSlug: "dwc-everest",
       },
       {
         slug: "argos-apollo-3",
-        badge: "Indian Dress Automatic",
+        badge: "2706 Small Seconds · Dress Auto",
         whyPick:
-          "A formal Indian dress automatic pairing a sunray dial with exhibition mechanical character; check official brand store for current strap/warranty tier pricing.",
+          "Indian dress automatic pairing a 40 mm × 50 mm stainless steel case (20 mm lugs), 2706 Automatic Small Seconds calibre (~42 hr power reserve, 21,600 bph), 5 ATM (~50 m) WR, and K1 Scratch Resistant Sapphire Coated Crystal.",
+        officialMrpNote:
+          "Official Tiers (argoswatch.in): From ₹9,990 (Silver Italian suede, 1-yr; ₹12,490 lifetime), ₹10,490 (Silver Jubilee bracelet, 1-yr; ₹12,990 lifetime), ₹12,490–₹15,490 for gold/rose-gold/two-tone.",
+        verifiedExtras:
+          "40 mm × 50 mm L2L · 20 mm lugs · 2706 Small Seconds (21,600 bph, ~42 hr) · K1 Sapphire Coated Crystal · 5 ATM (~50 m)",
         compareWithSlug: "dwc-everest",
       },
       {
@@ -208,13 +235,13 @@ export const WATCH_GUIDES: WatchGuideDefinition[] = [
       },
     ],
     whoShouldBuy: [
-      "Enthusiasts wanting a real automatic mechanical movement + sapphire crystal under ₹10,000 (DWC Everest II, Havelock, Vayu 3.0, or Argos Apollo 3).",
+      "Enthusiasts wanting a mechanical automatic + sapphire crystal around ₹8,999–₹10,999 (DWC Everest II/Vayu 3.0 with Seiko NH35A, DWC Havelock 8215 / Everest III 8215 with Miyota 8215, or Argos Apollo 3 at ₹9,990+).",
       "Active daily wearers needing certified 200 m shock-resistant toughness (G-Shock GA-2100 or DW-5600E).",
-      "Larger wrists wanting a classic analog 200 m dive watch on a budget (Casio Duro MDV-106).",
+      "Larger wrists wanting a classic analog 200 m dive watch on a budget (Casio Duro MDV-106, 92 g).",
     ],
     whoShouldSkip: [
-      "Small wrists (under 6.2\") eyeing the Casio Duro (44.2 mm) or GA-2100 (45.4 mm)—check Pro Fit Guide first or opt for the 38 mm DWC Havelock / Everest II.",
-      "Buyers demanding effortless walk-in availability everywhere for DWC microbrand models, which release in periodic website drops.",
+      "Small wrists (under 6.2\") eyeing the Casio Duro (44.2 mm / 48.5 mm L2L), GA-2100 (45.4 mm), or Argos Apollo 3 (50 mm L2L)—check Pro Fit Guide first or opt for DWC Havelock (38 mm) / Everest III (37 × 43 mm).",
+      "Buyers demanding effortless walk-in availability for DWC microbrand models, which release in periodic drops on delhiwatchcompany.com and are frequently Sold Out.",
     ],
     faqs: [
       {
@@ -225,7 +252,7 @@ export const WATCH_GUIDES: WatchGuideDefinition[] = [
       {
         question: "Which under-₹10,000 watch gives the best specs per rupee?",
         answer:
-          "For mechanical specs on paper (Seiko NH35A + sapphire crystal + 200 m WR), the DWC Havelock 200m Diver is standout value. For zero-maintenance indestructibility, the G-Shock DW-5600E or GA-2100 leads.",
+          "On paper, DWC's Everest II / Vayu 3.0 (Seiko NH35A, 100 m, sapphire) and Havelock 8215 / Everest III 8215 (Miyota 8215, sapphire, up to 20 ATM) offer strong hardware when drops open on delhiwatchcompany.com. For zero-maintenance indestructibility and ready stock, G-Shock DW-5600E or GA-2100 leads.",
       },
     ],
   },
@@ -247,16 +274,18 @@ export const WATCH_GUIDES: WatchGuideDefinition[] = [
         slug: "casio-duro-mdv-106",
         badge: "Verified Model · MDV106-1AV",
         whyPick:
-          "Authentic Casio quartz diver featuring a 44.2 mm stainless steel case (48.5 mm lug-to-lug, 12.1 mm thick), unidirectional rotating bezel, mineral crystal, and 200 m water resistance.",
+          "Authentic Casio quartz diver featuring a 44.2 mm stainless steel case (48.5 mm lug-to-lug, 12.1 mm thick, 92 g), unidirectional rotating bezel, mineral crystal, and 200 m water resistance.",
+        officialMrpNote:
+          "India Availability Note: True MDV-106 (Marlin) stock is importer-dependent and often scarce in India; official Casio India retail distribution focuses on the non-Marlin MDV-107.",
         verifiedExtras:
-          "Quartz Module 2784 · 44.2 × 48.5 × 12.1 mm · 200 m (20 bar)",
+          "Quartz Module 2784 · 48.5 × 44.2 × 12.1 mm · 200 m (20 bar) · 92 g",
         compareWithSlug: "dwc-havelock",
       },
       {
         slug: "dwc-havelock",
         badge: "Compact 38mm Alternative",
         whyPick:
-          "If 44.2 mm feels too large or you want sapphire crystal + automatic NH35A movement with the same 200 m rating, DWC Havelock offers a 38 mm × 45.5 mm fit.",
+          "If 44.2 mm feels too large or you want sapphire crystal + automatic movement with the same 200 m (20 ATM) rating, DWC Havelock (8215) measures 38 mm × 13.3 mm with Miyota 8215 (Seiko NH35A on Havelock × DiveIndia). Frequently Sold Out between drops on delhiwatchcompany.com.",
         compareWithSlug: "casio-duro-mdv-106",
       },
     ],
@@ -295,30 +324,34 @@ export const WATCH_GUIDES: WatchGuideDefinition[] = [
     intro:
       "Mumbai-based Argos Watch Co. gained attention in India for bringing automatic dress watches with domed crystals and sunray dials to an approachable budget. Here we look strictly at the verified Argos Apollo 3 record in WatchoSpec's database—excluding synthetic placeholder variants—so you know what to verify before buying.",
     priceNotice:
-      "Note: Street prices and official D2C prices fluctuate by edition, strap bundle, and warranty plan. Recorded ₹8,999 is our database reference; check Argos Official Store (argoswatch.in) directly for current 1-year vs lifetime warranty tier pricing (typically ₹10,490–₹15,490 depending on edition).",
+      "Note: Street prices and official D2C prices depend on strap/bracelet choice, finish, and warranty plan: Apollo 3 starts at ₹9,990 on Silver Italian suede (1-yr warranty; ₹12,490 lifetime), ₹10,490 on Silver Jubilee bracelet (1-yr warranty; ₹12,990 lifetime), and runs ₹12,490–₹15,490 for gold, rose-gold, and two-tone editions on argoswatch.in.",
     watchCards: [
       {
         slug: "argos-apollo-3",
         badge: "Verified Model · Apollo 3",
         whyPick:
-          "Contemporary Indian dress automatic featuring compact lug proportions, dress-friendly slimness, and formal versatility for festive and office wear.",
+          "Indian dress automatic featuring a 40 mm case diameter, 50 mm lug-to-lug, 20 mm lug width, 2706 Automatic Small Seconds calibre (~42 hr reserve, 21,600 bph), 5 ATM (~50 m) WR, and K1 Scratch Resistant Sapphire Coated Crystal.",
+        officialMrpNote:
+          "Official Pricing Tiers (argoswatch.in): ₹9,990 Silver Italian suede (1-yr; ₹12,490 lifetime) · ₹10,490 Silver Jubilee bracelet (1-yr; ₹12,990 lifetime) · ₹12,490–₹15,490 gold/rose-gold/two-tone.",
+        verifiedExtras:
+          "40 mm × 50 mm L2L · 20 mm lugs · 2706 Small Seconds (21,600 bph, ~42 hr) · K1 Sapphire Coated Crystal · 5 ATM (~50 m)",
         compareWithSlug: "dwc-everest",
       },
       {
         slug: "dwc-everest",
         badge: "Indian Microbrand Peer",
         whyPick:
-          "If you prioritize 100 m water resistance and Seiko NH35A movement over formal dress styling, compare the Apollo 3 side-by-side with the DWC Everest II.",
+          "If you prioritize 100 m water resistance, shorter lugs (45.5 mm on Everest II NH35A; 43 mm on Everest III 8215), and pure sapphire over formal small-seconds dress styling, compare side-by-side with DWC Everest (sold in periodic drops on delhiwatchcompany.com).",
         compareWithSlug: "argos-apollo-3",
       },
     ],
     whoShouldBuy: [
-      "Indian buyers seeking an approachable automatic dress watch from a domestic brand for office wear, weddings, or gifting.",
-      "Wearers who appreciate classic dial textures and formal leather-strap aesthetics over bulky dive bezels.",
+      "Indian buyers seeking an approachable automatic small-seconds dress watch from a domestic brand for office wear, weddings, or gifting.",
+      "Wearers who appreciate classic dial textures and formal leather-strap or Jubilee-bracelet aesthetics over bulky dive bezels.",
     ],
     whoShouldSkip: [
-      "Anyone needing 100 m+ swimming water resistance or screw-down crown durability—5 ATM (50 m) is meant for splashes and rain, not swimming.",
-      "Buyers comparing strictly on Seiko NH35A/Miyota movement pedigree—verify the exact calibre revision and warranty terms on Argos's official site before checkout.",
+      "Anyone needing 100 m+ swimming water resistance, screw-down crown durability, or solid sapphire—Apollo 3 uses a pushdown crown, 5 ATM (~50 m) WR, and K1 Scratch Resistant Sapphire Coated Crystal (not pure sapphire).",
+      "Smaller wrists sensitive to 50 mm lug-to-lug—check your wrist width in our Pro Fit Guide before ordering.",
     ],
     faqs: [
       {
@@ -329,7 +362,7 @@ export const WATCH_GUIDES: WatchGuideDefinition[] = [
       {
         question: "How does the Argos Apollo 3 fit average Indian wrists?",
         answer:
-          "Formal dress proportions (around 39–40 mm diameter depending on bezel measurement) sit neatly on most 6.0\" to 7.5\" Indian wrists. Enter your wrist circumference in our Pro Fit Guide to verify lug-to-lug comfort.",
+          "The 40 mm case pairs with a longer 50 mm lug-to-lug span and 20 mm lug width. Most 6.5\"+ Indian wrists carry it comfortably; narrower wrists should check overhang in our Pro Fit Guide first.",
       },
     ],
   },
