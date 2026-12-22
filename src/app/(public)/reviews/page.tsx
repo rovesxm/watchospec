@@ -7,33 +7,43 @@ import { formatIndianDate } from "@/lib/domain/format";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Watch Reviews",
-  description:
-    "Community 1–5 star ratings and hands-on collector reviews on WatchoSpec.",
-  openGraph: {
-    type: "website",
-    locale: "en_IN",
-    title: "Collector Watch Reviews — WatchoSpec India",
+export async function generateMetadata(): Promise<Metadata> {
+  const { reviews } = await getLatestPublicReviews();
+
+  return {
+    title: "Watch Reviews",
     description:
-      "Verified 1–5 star horology community ratings and real ownership notes across India.",
-    url: "/reviews",
-    images: [
-      {
-        url: "/api/og?title=WatchoSpec%20Collector%20Reviews&subtitle=Verified%201%E2%80%935%20Star%20Ownership%20Notes",
-        width: 1200,
-        height: 630,
-        alt: "Collector Watch Reviews — WatchoSpec India",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Collector Watch Reviews — WatchoSpec India",
-    description: "Real Indian collector watch reviews and ratings.",
-    images: ["/api/og"],
-  },
-};
+      "Community 1–5 star ratings and hands-on collector reviews on WatchoSpec.",
+    alternates: {
+      canonical: "/reviews",
+    },
+    ...(reviews.length === 0
+      ? { robots: { index: false, follow: true } }
+      : {}),
+    openGraph: {
+      type: "website",
+      locale: "en_IN",
+      title: "Collector Watch Reviews — WatchoSpec India",
+      description:
+        "Verified 1–5 star horology community ratings and real ownership notes across India.",
+      url: "/reviews",
+      images: [
+        {
+          url: "/api/og?title=WatchoSpec%20Collector%20Reviews&subtitle=Verified%201%E2%80%935%20Star%20Ownership%20Notes",
+          width: 1200,
+          height: 630,
+          alt: "Collector Watch Reviews — WatchoSpec India",
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: "Collector Watch Reviews — WatchoSpec India",
+      description: "Real Indian collector watch reviews and ratings.",
+      images: ["/api/og"],
+    },
+  };
+}
 
 export default async function ReviewsPage() {
   const { reviews } = await getLatestPublicReviews();

@@ -330,6 +330,14 @@ export function MarketplaceClient({
         </Alert>
       )}
 
+      {listings.some((l) => l.is_demo) && (
+        <Alert variant="info" title="Demo / Sample Marketplace Showcase">
+          The listings marked <strong>Demo / Sample Listing</strong> below are
+          illustrative showcase entries for browsing and filter testing until real
+          community watch submissions are approved.
+        </Alert>
+      )}
+
       {/* Filter Bar + CTA */}
       <Card variant="surface" className="p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-4">
@@ -598,6 +606,9 @@ export function MarketplaceClient({
                       aspectClass="aspect-[4/3]"
                     />
                     <div className="absolute left-2.5 top-2.5 flex flex-wrap gap-1.5">
+                      {item.is_demo && (
+                        <Badge variant="sample">Demo / Sample Listing</Badge>
+                      )}
                       {item.is_boosted && (
                         <Badge variant="promoted">Promoted</Badge>
                       )}

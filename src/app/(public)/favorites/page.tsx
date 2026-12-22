@@ -11,6 +11,13 @@ import { isSupabaseConfigured } from "@/lib/env";
 export const metadata: Metadata = {
   title: "Favorites",
   description: "Your saved favorite watches on WatchoSpec.",
+  alternates: {
+    canonical: "/favorites",
+  },
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default async function FavoritesPage() {

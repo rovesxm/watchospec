@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { Badge, ButtonLink, Card } from "@/components/ui";
 import { BrandHeritageShowcase } from "@/components/brands/BrandHeritageShowcase";
+import { WATCH_GUIDES } from "@/lib/data/guides";
 import { YEAR_END_AWARD_CATEGORIES } from "@/lib/data/sample-preview";
 import type {
   Brand,
@@ -298,6 +299,50 @@ export function HomepageSections({
                 </span>
               </div>
             </Card>
+          </div>
+        </div>
+      </section>
+
+      {/* 9. Spec-Verified Buyer Guides */}
+      <section className="border-t border-[var(--border-hairline)] bg-[var(--bg-subtle)]/45">
+        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14 space-y-6">
+          <div className="flex flex-col gap-3 border-b border-[var(--border-hairline)] pb-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="editorial-kicker">09 · Buying Guides</p>
+              <h2 className="mt-1 font-editorial text-2xl text-[var(--text-primary)] sm:text-3xl">
+                India Watch Buying Guides
+              </h2>
+            </div>
+            <Link
+              href="/guides"
+              prefetch={true}
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-gold)] underline underline-offset-4 hover:opacity-80"
+            >
+              All buying guides <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {WATCH_GUIDES.map((guide) => (
+              <Link
+                key={guide.slug}
+                href={guide.href}
+                prefetch={true}
+                className="group flex flex-col justify-between rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 transition-[transform,border-color,box-shadow] duration-150 hover:-translate-y-0.5 hover:border-[var(--accent-gold)]/70 hover:shadow-sm"
+              >
+                <div className="space-y-2">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--accent-gold)]">
+                    {guide.kicker}
+                  </p>
+                  <h3 className="font-editorial text-base leading-snug text-[var(--text-primary)] group-hover:underline underline-offset-4">
+                    {guide.seoTitle}
+                  </h3>
+                </div>
+                <span className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-text)]">
+                  Read guide <ArrowRight className="h-3.5 w-3.5" />
+                </span>
+              </Link>
+            ))}
           </div>
         </div>
       </section>

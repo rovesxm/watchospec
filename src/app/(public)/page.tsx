@@ -15,6 +15,13 @@ import { computeLineupTabCounts } from "@/lib/domain/lineup";
 
 export const revalidate = 3600;
 
+const websiteJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "WatchoSpec",
+  url: "https://watchospec.vercel.app/",
+};
+
 export default async function HomePage() {
   const [
     { settings, source: settingsSource },
@@ -37,6 +44,12 @@ export default async function HomePage() {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(websiteJsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
       <FestivalBannerSection
         settings={settings}
         isSampleFallback={settingsSource === "fallback"}

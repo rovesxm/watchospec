@@ -7,10 +7,21 @@ import { formatINR } from "@/lib/domain/format";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Editorial Awards",
-  description: "WatchoSpec's owner-curated editorial badges and annual horology honours.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { awards, source } = await getAllPublishedAwards();
+
+  return {
+    title: "Editorial Awards",
+    description:
+      "WatchoSpec's owner-curated editorial badges and annual horology honours.",
+    alternates: {
+      canonical: "/awards",
+    },
+    ...(awards.length === 0 || source === "fallback"
+      ? { robots: { index: false, follow: true } }
+      : {}),
+  };
+}
 
 export default async function AwardsPage() {
   const { awards, source } = await getAllPublishedAwards();

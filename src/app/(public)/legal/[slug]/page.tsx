@@ -83,6 +83,13 @@ export async function generateMetadata({
   const doc = LEGAL_DOCS[slug];
   return {
     title: doc ? `${doc.title} (Draft)` : "Legal Document",
+    alternates: {
+      canonical: `/legal/${slug}`,
+    },
+    robots: {
+      index: false,
+      follow: true,
+    },
   };
 }
 

@@ -30,6 +30,7 @@ const MAIN_LINKS = [
 ] as const;
 
 const MORE_LINKS = [
+  { href: "/guides", label: "Buying Guides", desc: "Verified INR picks & model deep-dives" },
   { href: "/deals", label: "Deals", desc: "Owner-curated Indian store offers" },
   { href: "/brands", label: "Brands", desc: "484+ A–Z heritage watchmakers" },
 ] as const;

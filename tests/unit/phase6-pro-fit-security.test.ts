@@ -106,7 +106,24 @@ describe("Phase 6 SEO, Sitemap, Robots & Rate Limiting", () => {
     const urls = entries.map((e) => e.url);
     expect(urls.some((u) => u.endsWith("/pro-fit"))).toBe(true);
     expect(urls.some((u) => u.endsWith("/compare"))).toBe(true);
-    expect(urls.some((u) => u.endsWith("/marketplace"))).toBe(true);
+    expect(urls.some((u) => u.endsWith("/deals"))).toBe(true);
+    expect(urls.some((u) => u.endsWith("/guides"))).toBe(true);
+    expect(
+      urls.some((u) => u.endsWith("/guides/best-watches-under-5000-india"))
+    ).toBe(true);
+    expect(
+      urls.some((u) => u.endsWith("/guides/best-watches-under-10000-india"))
+    ).toBe(true);
+    expect(
+      urls.some((u) => u.endsWith("/guides/casio-duro-mdv-106-india-guide"))
+    ).toBe(true);
+    expect(
+      urls.some((u) => u.endsWith("/guides/argos-watches-india-guide"))
+    ).toBe(true);
+    expect(urls.some((u) => u.endsWith("/marketplace"))).toBe(false);
+    expect(urls.some((u) => u.endsWith("/reviews"))).toBe(false);
+    expect(urls.some((u) => u.includes("?"))).toBe(false);
+    expect(urls.some((u) => u.endsWith("/login"))).toBe(false);
     expect(urls.some((u) => u.includes("/watches/tissot-prx-powermatic-80"))).toBe(
       true
     );

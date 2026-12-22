@@ -96,6 +96,11 @@ export function Footer({ settings }: { settings: SiteSettings }) {
                 </Link>
               </li>
               <li>
+                <Link href="/guides" prefetch={true} className="hover:text-[var(--text-primary)]">
+                  Buying Guides
+                </Link>
+              </li>
+              <li>
                 <Link href="/awards" prefetch={true} className="hover:text-[var(--text-primary)]">
                   Year-End Awards
                 </Link>

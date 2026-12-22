@@ -42,10 +42,7 @@ export async function generateMetadata({
       ? `/api/og/compare?watches=${encodeURIComponent(rawWatches.join(","))}`
       : null;
 
-  const canonicalUrl =
-    rawWatches.length >= 2
-      ? `/compare?watches=${encodeURIComponent(rawWatches.join(","))}`
-      : "/compare";
+  const canonicalUrl = "/compare";
 
   return {
     title,
@@ -59,7 +56,10 @@ export async function generateMetadata({
       siteName: "WatchoSpec",
       title,
       description,
-      url: canonicalUrl,
+      url:
+        rawWatches.length >= 2
+          ? `/compare?watches=${encodeURIComponent(rawWatches.join(","))}`
+          : "/compare",
       ...(customOgImage
         ? {
             images: [

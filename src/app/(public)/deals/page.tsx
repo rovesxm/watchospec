@@ -12,6 +12,9 @@ export const metadata: Metadata = {
   title: "Watch Deals & Authorized Indian Retailers",
   description:
     "Owner-curated watch deals from Amazon India, Flipkart, and brand stores with verified INR pricing.",
+  alternates: {
+    canonical: "/deals",
+  },
   openGraph: {
     type: "website",
     locale: "en_IN",

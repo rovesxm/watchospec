@@ -4,31 +4,48 @@ import {
   getPublishedBrands,
   getPublishedWatches,
 } from "@/lib/data/catalogue";
+import {
+  getAllPublishedAwards,
+  getLatestPublicReviews,
+} from "@/lib/data/editorial";
+import { getMarketplaceListings } from "@/lib/data/marketplace";
+import { WATCH_GUIDES } from "@/lib/data/guides";
 
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = getSiteUrl();
+  const [
+    { watches },
+    { brands },
+    { reviews },
+    { awards, source: awardsSource },
+    { listings: marketplaceListings },
+  ] = await Promise.all([
+    getPublishedWatches(),
+    getPublishedBrands(),
+    getLatestPublicReviews(),
+    getAllPublishedAwards(),
+    getMarketplaceListings(),
+  ]);
+
   const staticRoutes = [
     "",
     "/watches",
     "/compare",
     "/specoscore",
-    "/reviews",
+    ...(reviews.length > 0 ? ["/reviews"] : []),
     "/deals",
-    "/marketplace",
+    "/guides",
+    ...WATCH_GUIDES.map((g) => g.href),
+    ...(marketplaceListings.some((l) => !l.is_demo) ? ["/marketplace"] : []),
     "/brands",
-    "/awards",
+    ...(awards.length > 0 && awardsSource === "supabase" ? ["/awards"] : []),
     "/pro-fit",
     "/about",
     "/contact",
     "/privacy",
   ];
-
-  const [{ watches }, { brands }] = await Promise.all([
-    getPublishedWatches(),
-    getPublishedBrands(),
-  ]);
 
   const entries: MetadataRoute.Sitemap = staticRoutes.map((route) => ({
     url: `${baseUrl}${route}`,

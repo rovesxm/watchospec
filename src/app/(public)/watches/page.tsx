@@ -14,6 +14,9 @@ export const metadata: Metadata = {
   title: "Watch Catalogue",
   description:
     "Explore traditional wristwatches on WatchoSpec with verified Indian retail prices, sourced specs, and comparison tools.",
+  alternates: {
+    canonical: "/watches",
+  },
   openGraph: {
     type: "website",
     locale: "en_IN",

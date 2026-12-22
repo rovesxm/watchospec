@@ -9,6 +9,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata(): Promise<Metadata> {
   const { listings } = await getMarketplaceListings();
   const count = listings.length;
+  const hasRealListings = listings.some((l) => !l.is_demo);
   const title = "Pre-Owned Buy, Sell & Rent Watch Marketplace (India)";
   const description = `Browse ${count} authenticated pre-owned wristwatches to buy, sell, or rent across 28 Indian states & 8 Union Territories with Bill, Box, Papers, and Serial checks.`;
 
@@ -18,6 +19,9 @@ export async function generateMetadata(): Promise<Metadata> {
     alternates: {
       canonical: "/marketplace",
     },
+    ...(!hasRealListings
+      ? { robots: { index: false, follow: true } }
+      : {}),
     openGraph: {
       type: "website",
       locale: "en_IN",
