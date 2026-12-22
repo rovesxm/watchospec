@@ -32,6 +32,7 @@ import {
   appendEnvStoreTag,
 } from "@/lib/store-links";
 import { evaluateComparison } from "@/lib/domain/comparison";
+import { trackOutboundStoreClick } from "@/lib/analytics/umami";
 import { slugify } from "@/lib/domain/catalogue";
 import { formatINR } from "@/lib/domain/format";
 import type { TrendingComparisonView } from "@/lib/data/comparisons";
@@ -1085,6 +1086,14 @@ export function CompareClient({
                             target={STORE_LINK_TARGET}
                             rel={STORE_LINK_REL}
                             data-cuelinks="false"
+                            onClick={() =>
+                              trackOutboundStoreClick({
+                                retailer: "amazon_in",
+                                watchSlug: w.slug,
+                                brand: w.brand.name,
+                                placement: "compare_card",
+                              })
+                            }
                             className="no-cuelinks inline-flex items-center justify-center gap-1 rounded-[4px] border border-[var(--accent-color)]/45 bg-[var(--accent-soft)] px-1.5 py-1 text-[10px] sm:text-[11px] font-semibold text-[var(--accent-text)] hover:opacity-85"
                           >
                             Amazon <ExternalLink className="h-2.5 w-2.5 shrink-0" />
@@ -1093,10 +1102,21 @@ export function CompareClient({
                             href={appendEnvStoreTag(storeLinks.flipkart.href, "flipkart")}
                             target={STORE_LINK_TARGET}
                             rel={STORE_LINK_REL}
+                            onClick={() =>
+                              trackOutboundStoreClick({
+                                retailer: "flipkart",
+                                watchSlug: w.slug,
+                                brand: w.brand.name,
+                                placement: "compare_card",
+                              })
+                            }
                             className="inline-flex items-center justify-center gap-1 rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-1.5 py-1 text-[10px] sm:text-[11px] font-semibold text-[var(--text-primary)] hover:border-[var(--accent-color)]"
                           >
                             Flipkart <ExternalLink className="h-2.5 w-2.5 shrink-0" />
                           </a>
+                          <span className="col-span-full text-[10px] text-[var(--text-secondary)]">
+                            (paid link)
+                          </span>
                         </div>
 
                         {isOwner && isLiveSpec && liveMeta?.extracted && (
@@ -1301,12 +1321,20 @@ export function CompareClient({
                           hideOnMobile ? "hidden md:table-cell" : ""
                         } border-r last:border-r-0 border-[var(--border-hairline)] px-2 py-2.5 sm:px-3.5`}
                       >
-                        <div className="flex flex-wrap gap-1.5">
+                        <div className="flex flex-wrap items-center gap-1.5">
                           <a
                             href={appendEnvStoreTag(storeLinks.amazon.href, "amazon")}
                             target={STORE_LINK_TARGET}
                             rel={STORE_LINK_REL}
                             data-cuelinks="false"
+                            onClick={() =>
+                              trackOutboundStoreClick({
+                                retailer: "amazon_in",
+                                watchSlug: w.slug,
+                                brand: w.brand.name,
+                                placement: "compare_table",
+                              })
+                            }
                             className="no-cuelinks inline-flex items-center gap-1 rounded-[4px] border border-[var(--accent-color)]/45 bg-[var(--accent-soft)] px-2 py-1 text-[10px] sm:text-[11px] font-semibold text-[var(--accent-text)] hover:opacity-85"
                           >
                             Buy on Amazon <ExternalLink className="h-2.5 w-2.5" />
@@ -1315,6 +1343,14 @@ export function CompareClient({
                             href={appendEnvStoreTag(storeLinks.flipkart.href, "flipkart")}
                             target={STORE_LINK_TARGET}
                             rel={STORE_LINK_REL}
+                            onClick={() =>
+                              trackOutboundStoreClick({
+                                retailer: "flipkart",
+                                watchSlug: w.slug,
+                                brand: w.brand.name,
+                                placement: "compare_table",
+                              })
+                            }
                             className="inline-flex items-center gap-1 rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 py-1 text-[10px] sm:text-[11px] font-semibold text-[var(--text-primary)] hover:border-[var(--accent-color)]"
                           >
                             Buy on Flipkart <ExternalLink className="h-2.5 w-2.5" />
@@ -1329,6 +1365,9 @@ export function CompareClient({
                               Official Site <ExternalLink className="h-2.5 w-2.5" />
                             </a>
                           )}
+                          <span className="text-[10px] text-[var(--text-secondary)]">
+                            (paid link)
+                          </span>
                         </div>
                       </td>
                     );

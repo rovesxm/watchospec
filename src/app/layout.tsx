@@ -101,6 +101,7 @@ export default async function RootLayout({
   const cuelinksId = (
     process.env.NEXT_PUBLIC_CUELINKS_ID?.trim() || "342000"
   ).replace(/[^0-9A-Za-z_-]/g, "");
+  const umamiWebsiteId = process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID?.trim();
 
   return (
     <html
@@ -136,6 +137,13 @@ export default async function RootLayout({
         </ThemeProvider>
         <Analytics />
         <SpeedInsights />
+        {umamiWebsiteId && (
+          <script
+            defer
+            src="https://cloud.umami.is/script.js"
+            data-website-id={umamiWebsiteId}
+          />
+        )}
         <Script id="cuelinks-auto-affiliate" strategy="afterInteractive">
           {`window.cId = ${JSON.stringify(cuelinksId)};
 (function(d, t) {

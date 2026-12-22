@@ -20,6 +20,7 @@ import {
   formatRetailerLabel,
 } from "@/lib/domain/affiliates";
 import { STORE_LINK_REL, STORE_LINK_TARGET } from "@/lib/store-links";
+import { trackOutboundStoreClick } from "@/lib/analytics/umami";
 import { formatAvailability } from "@/lib/domain/catalogue";
 import { formatINR, formatIndianDate } from "@/lib/domain/format";
 import type {
@@ -329,7 +330,7 @@ export function DealsClient({
                       </div>
                     </div>
 
-                    <div className="border-t border-[var(--border-hairline)] p-4">
+                    <div className="space-y-1.5 border-t border-[var(--border-hairline)] p-4">
                       <a
                         href={`/api/affiliate/click/${item.id}`}
                         target={STORE_LINK_TARGET}
@@ -342,7 +343,20 @@ export function DealsClient({
                         data-cuelinks={
                           item.retailer === "amazon_in" ? "false" : undefined
                         }
-                        onClick={() => recordLocalClick(item.id)}
+                        onClick={() => {
+                          recordLocalClick(item.id);
+                          if (
+                            item.retailer === "amazon_in" ||
+                            item.retailer === "flipkart"
+                          ) {
+                            trackOutboundStoreClick({
+                              retailer: item.retailer,
+                              watchSlug: item.watch.slug,
+                              brand: item.watch.brand.name,
+                              placement: "deals_card",
+                            });
+                          }
+                        }}
                         className={`${
                           item.retailer === "amazon_in" ? "no-cuelinks " : ""
                         }inline-flex h-10 w-full items-center justify-center gap-2 rounded-[5px] bg-[var(--brand-deep)] px-4 text-xs font-medium text-[var(--brand-deep-foreground)] transition-opacity duration-150 hover:opacity-90`}
@@ -351,6 +365,12 @@ export function DealsClient({
                         Buy on {formatRetailerLabel(item.retailer)}
                         <ExternalLink className="h-3.5 w-3.5" />
                       </a>
+                      {(item.retailer === "amazon_in" ||
+                        item.retailer === "flipkart") && (
+                        <p className="text-center text-[10px] text-[var(--text-secondary)]">
+                          Outbound store link (paid link)
+                        </p>
+                      )}
                     </div>
                   </Card>
                 );

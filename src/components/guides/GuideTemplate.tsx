@@ -10,6 +10,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { Alert, Badge, Breadcrumb, ButtonLink, Card } from "@/components/ui";
+import { TrackedStoreLink } from "@/components/analytics/TrackedStoreLink";
 import { WatchVisualCard } from "@/components/watches/WatchVisualCard";
 import type {
   HydratedGuideWatchCard,
@@ -157,7 +158,11 @@ function GuideWatchCard({ item }: { item: HydratedGuideWatchCard }) {
               Compare
             </ButtonLink>
 
-            <a
+            <TrackedStoreLink
+              retailer="amazon_in"
+              watchSlug={watch.slug}
+              brand={watch.brand.name}
+              placement="guide_card"
               href={amazonHref}
               target={STORE_LINK_TARGET}
               rel={STORE_LINK_REL}
@@ -166,9 +171,13 @@ function GuideWatchCard({ item }: { item: HydratedGuideWatchCard }) {
             >
               Amazon.in
               <ExternalLink className="h-3 w-3" />
-            </a>
+            </TrackedStoreLink>
 
-            <a
+            <TrackedStoreLink
+              retailer="flipkart"
+              watchSlug={watch.slug}
+              brand={watch.brand.name}
+              placement="guide_card"
               href={flipkartHref}
               target={STORE_LINK_TARGET}
               rel={STORE_LINK_REL}
@@ -176,7 +185,11 @@ function GuideWatchCard({ item }: { item: HydratedGuideWatchCard }) {
             >
               Flipkart
               <ExternalLink className="h-3 w-3" />
-            </a>
+            </TrackedStoreLink>
+
+            <span className="text-[11px] text-[var(--text-secondary)]">
+              (paid links)
+            </span>
 
             {officialHref && (
               <a

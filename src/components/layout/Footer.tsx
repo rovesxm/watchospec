@@ -182,7 +182,7 @@ export function Footer({ settings }: { settings: SiteSettings }) {
             © {new Date().getFullYear()} WatchoSpec India. Verified specifications across authentic timepieces.
           </p>
           <p className="text-[11px] text-[var(--text-secondary)]">
-            As an Amazon Associate, WatchoSpec earns from qualifying purchases.
+            As an Amazon Associate I earn from qualifying purchases.
           </p>
         </div>
       </div>

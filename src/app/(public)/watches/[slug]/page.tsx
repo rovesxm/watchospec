@@ -4,6 +4,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Award, ExternalLink, ShieldCheck } from "lucide-react";
 import { Alert, Badge, Breadcrumb, Card } from "@/components/ui";
+import { TrackedStoreLink } from "@/components/analytics/TrackedStoreLink";
 import { BrandStoryTriggerButton } from "@/components/brands/BrandStoryModal";
 import { WatchVisualCard } from "@/components/watches/WatchVisualCard";
 import { OwnerPhotoManagerButton } from "@/components/watches/OwnerPhotoManagerButton";
@@ -530,9 +531,14 @@ export default async function WatchDetailPage({
             {/* Above-the-Fold Store Buy Links */}
             {affiliateOffers.length > 0 && (
               <div className="border-t border-[var(--border-hairline)] pt-3.5 mt-1 space-y-2">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-secondary)]">
-                  Buy in India
-                </p>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-secondary)]">
+                    Buy in India
+                  </p>
+                  <span className="text-[11px] text-[var(--text-secondary)]">
+                    (paid links)
+                  </span>
+                </div>
                 <div className="flex flex-wrap gap-2">
                   {affiliateOffers.map((offer) => {
                     const shortLabel =
@@ -553,8 +559,12 @@ export default async function WatchDetailPage({
                       isAmazon || finalHref.toLowerCase().includes("amazon.");
 
                     return (
-                      <a
+                      <TrackedStoreLink
                         key={`hero-${offer.id}`}
+                        retailer={offer.retailer}
+                        watchSlug={watch.slug}
+                        brand={watch.brand.name}
+                        placement="watch_detail_hero"
                         href={finalHref}
                         target={STORE_LINK_TARGET}
                         rel={
@@ -573,7 +583,7 @@ export default async function WatchDetailPage({
                       >
                         {shortLabel}
                         <ExternalLink className="h-3.5 w-3.5 shrink-0" />
-                      </a>
+                      </TrackedStoreLink>
                     );
                   })}
                 </div>
@@ -694,6 +704,9 @@ export default async function WatchDetailPage({
               <h2 className="font-editorial text-lg text-[var(--text-primary)]">
                 Where to Buy in India
               </h2>
+              <span className="text-[11px] text-[var(--text-secondary)]">
+                Outbound store links (paid link)
+              </span>
             </div>
 
             <div className="divide-y divide-[var(--border-hairline)] rounded-[5px] border border-[var(--border-hairline)]">
@@ -737,7 +750,11 @@ export default async function WatchDetailPage({
                         offer.retailer === "amazon_in" ||
                         finalHref.toLowerCase().includes("amazon.");
                       return (
-                        <a
+                        <TrackedStoreLink
+                          retailer={offer.retailer}
+                          watchSlug={watch.slug}
+                          brand={watch.brand.name}
+                          placement="watch_detail_table"
                           href={finalHref}
                           target={STORE_LINK_TARGET}
                           rel={
@@ -751,7 +768,7 @@ export default async function WatchDetailPage({
                         >
                           Buy on {offer.retailerLabel}
                           <ExternalLink className="h-3 w-3" />
-                        </a>
+                        </TrackedStoreLink>
                       );
                     })()}
                   </div>
